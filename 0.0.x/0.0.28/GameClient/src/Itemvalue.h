@@ -79,7 +79,7 @@ struct ItemValue
     short required_cha;
     short weight;
     short size;
-    short spare_byte;
+    short area;
     short element;
     short element_power;
 

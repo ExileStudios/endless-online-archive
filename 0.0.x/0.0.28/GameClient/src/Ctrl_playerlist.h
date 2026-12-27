@@ -15,16 +15,16 @@ enum PlayerFilter
 // icon, or the own guild), each name with its icon, title, guild tag and class.
 struct PlayerlistController
 {
-    TStringList *shown_record_values;
+    TStringList *shown_levels;
     TStringList *shown_icon_types;
     TStringList *shown_names;
-    TStringList *shown_second_texts;
+    TStringList *shown_titles;
     TStringList *shown_guild_tags;
     TStringList *shown_class_names;
-    TStringList *all_record_values;
+    TStringList *all_levels;
     TStringList *all_icon_types;
     TStringList *all_names;
-    TStringList *all_second_texts;
+    TStringList *all_titles;
     TStringList *all_guild_tags;
     TStringList *all_class_names;
     char scroll_up_hovered;
@@ -47,7 +47,7 @@ struct PlayerlistController
     int GetFilter();
     void Clear();
     void ApplyFilter();
-    void AddPlayer(String record_value, int icon_type, String name, String second_text, String guild_tag,
+    void AddPlayer(String level, int icon_type, String name, String title, String guild_tag,
         String class_name);
     int GetTopLine();
     int GetScrollThumbOffset();

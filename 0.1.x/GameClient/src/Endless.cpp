@@ -9,11 +9,11 @@ USEFORM("TMainForm.cpp", MainForm);
 // given its title and its main form, and run until it closes.
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
-    void *h_object = CreateMutexA(0, 1, "EOINST");
+    void *instance_mutex = CreateMutexA(0, 1, "EOINST");
     if (GetLastError() == 183)
     {
-        if (h_object)
-            CloseHandle(h_object);
+        if (instance_mutex)
+            CloseHandle(instance_mutex);
         return 0;
     }
     try
@@ -27,7 +27,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     {
         Application->ShowException(&exception);
     }
-    ReleaseMutex(h_object);
-    CloseHandle(h_object);
+    ReleaseMutex(instance_mutex);
+    CloseHandle(instance_mutex);
     return 0;
 }

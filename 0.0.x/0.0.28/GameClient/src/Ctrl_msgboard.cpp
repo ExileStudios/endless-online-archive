@@ -172,8 +172,8 @@ void MsgBoardController::LoadPosts(String reply_data)
             if (post_subject == "")
                 post_subject = "****";
             int post_id = MainForm->net_client->DecodeNumber(post_id_text);
-            Msg handle(post_id, post_author, post_subject);
-            posts.insert(posts.end(), handle);
+            Msg post(post_id, post_author, post_subject);
+            posts.insert(posts.end(), post);
         }
     }
 }
@@ -186,9 +186,9 @@ void MsgBoardController::SubmitPost(String subject, String body)
     if (body.Length() > 1200)
         body = body.SubString(1, 1200);
     next_local_post_id++;
-    Msg handle(next_local_post_id, MainForm->players->GetName(MainForm->net_client->GetPlayerId()), subject);
-    handle.body = body;
-    posts.insert(posts.begin(), handle);
+    Msg post(next_local_post_id, MainForm->players->GetName(MainForm->net_client->GetPlayerId()), subject);
+    post.body = body;
+    posts.insert(posts.begin(), post);
     MainForm->net_client->sender->SendBoardPost(board_id, subject, body);
     HidePostEdits();
     ResetScroll();

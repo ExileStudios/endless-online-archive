@@ -11,8 +11,8 @@ struct ObjectWrapper
     unsigned short width;
     unsigned short height;
     char is_loaded;
-    char was_used;
-    unsigned char idle_ticks;
+    char has_resource;
+    unsigned char fail_count;
     char fetched;
     unsigned short unfetched_frames;
 
@@ -23,15 +23,15 @@ struct ObjectWrapper
 };
 
 
-// Shared body: a class defines its FreeResource with DEFINE_FREE_RESOURCE(TheClass); each class has its own was_used,
-// resource.
+// Shared body: a class defines its FreeResource with DEFINE_FREE_RESOURCE(TheClass); each class has its own
+// has_resource, resource.
 #define DEFINE_FREE_RESOURCE(Class) \
 void Class::FreeResource() \
 { \
-    if (was_used) \
+    if (has_resource) \
     { \
         delete resource; \
-        was_used = false; \
+        has_resource = false; \
     } \
 }
 

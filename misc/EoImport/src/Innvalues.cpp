@@ -213,7 +213,7 @@ DEFINE_READ_NEXT_NUMBER(InnValues)
 // The digits of the text as a number; 0 when it has none.
 DEFINE_PARSE_NUMBER(InnValues)
 
-void Innvalues_UnusedLiterals1()
+void UnusedInnFileTexts()
 {
     "";
     "serv_inns.epf";

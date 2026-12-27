@@ -551,10 +551,10 @@ void SpellController::SaveLayout()
 // Records a spell from the server's list; RestoreLayout places it on the grid.
 void SpellController::AddKnownSpell(int spell_id, int level)
 {
-    SpellItem handle(spell_id);
-    handle.level = level;
-    handle.is_placed = false;
-    known_spells.insert(known_spells.end(), handle);
+    SpellItem spell(spell_id);
+    spell.level = level;
+    spell.is_placed = false;
+    known_spells.insert(known_spells.end(), spell);
 }
 
 // Sets a raised spell's level; true when the spell is on the grid.
@@ -629,13 +629,13 @@ char SpellController::AddSpell(int spell_id, int level)
         }
         if (placed)
         {
-            SpellItem handle(spell_id);
-            handle.grid_x = free_col;
-            handle.grid_y = free_row;
-            handle.level = level;
-            spells.insert(spells.end(), handle);
-            int value = 8 * free_row + free_col;
-            MainForm->registry->WriteSlotValue(LayoutKey_Spells, value, spell_id);
+            SpellItem spell(spell_id);
+            spell.grid_x = free_col;
+            spell.grid_y = free_row;
+            spell.level = level;
+            spells.insert(spells.end(), spell);
+            int slot = 8 * free_row + free_col;
+            MainForm->registry->WriteSlotValue(LayoutKey_Spells, slot, spell_id);
             selection_dirty = true;
             is_dirty = true;
         }
@@ -660,10 +660,10 @@ void SpellController::RestoreLayout()
         {
             cell_col = i % 8;
             int cell_row = i / 8;
-            SpellItem handle(slot_spell_id);
-            handle.grid_y = cell_row;
-            handle.grid_x = cell_col;
-            saved_slots.insert(saved_slots.end(), handle);
+            SpellItem spell(slot_spell_id);
+            spell.grid_y = cell_row;
+            spell.grid_x = cell_col;
+            saved_slots.insert(saved_slots.end(), spell);
         }
     }
     it = known_spells.begin();
@@ -781,8 +781,8 @@ void SpellController::UseSpell(int col, int row, int spell_id)
             {
                 SkillValue spell = MainForm->skill_values->GetSkill(spell_id);
                 target_type = spell.target_type;
-                int held_type = spell.type;
-                if (held_type == 2)
+                int spell_type = spell.type;
+                if (spell_type == 2)
                 {
                     awaiting_target = false;
                     selected_spell_id = -1;
@@ -793,7 +793,7 @@ void SpellController::UseSpell(int col, int row, int spell_id)
                         MainForm->animation->musician->Open();
                     return;
                 }
-                if (held_type == 3)
+                if (spell_type == 3)
                 {
                 }
                 if (target_type == 0 || target_type == 2)

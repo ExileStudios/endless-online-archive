@@ -578,10 +578,10 @@ void SpellController::SaveLayout()
 // Records a spell from the server's list; RestoreLayout places it on the grid.
 void SpellController::AddKnownSpell(int spell_id, int level)
 {
-    SpellItem handle(spell_id);
-    handle.level = level;
-    handle.is_placed = false;
-    known_spells.insert(known_spells.end(), handle);
+    SpellItem spell(spell_id);
+    spell.level = level;
+    spell.is_placed = false;
+    known_spells.insert(known_spells.end(), spell);
 }
 
 // Sets a raised spell's level; true when the spell is on the grid.
@@ -658,11 +658,11 @@ char SpellController::AddSpell(int spell_id, int level)
     }
     if (free_col != -1)
     {
-        SpellItem handle(spell_id);
-        handle.grid_x = free_col;
-        handle.grid_y = free_row;
-        handle.level = level;
-        spells.insert(spells.end(), handle);
+        SpellItem spell(spell_id);
+        spell.grid_x = free_col;
+        spell.grid_y = free_row;
+        spell.level = level;
+        spells.insert(spells.end(), spell);
         int slot = 8 * free_row + free_col;
         MainForm->registry->OpenSlotKey(LayoutKey_Spells);
         MainForm->registry->WriteSlotValue(slot, spell_id);
@@ -701,10 +701,10 @@ void SpellController::RestoreLayout()
         {
             int cell_col = i % 8;
             int cell_row = i / 8;
-            SpellItem handle(slot_spell_id);
-            handle.grid_y = cell_row;
-            handle.grid_x = cell_col;
-            saved_slots.insert(saved_slots.end(), handle);
+            SpellItem spell(slot_spell_id);
+            spell.grid_y = cell_row;
+            spell.grid_x = cell_col;
+            saved_slots.insert(saved_slots.end(), spell);
         }
     }
     MainForm->registry->CloseSlotKey();
@@ -724,8 +724,8 @@ void SpellController::RestoreLayout()
                 placed_spell.grid_y = saved_slot->grid_y;
                 placed_spell.level = (int)it->level;
                 spells.insert(spells.end(), placed_spell);
-                SkillValue *restored_icon = MainForm->skill_values->GetSkill(it->spell_id - 1);
-                MainForm->gfx->icons->RequestGraphic(restored_icon->icon);
+                SkillValue *restored_skill = MainForm->skill_values->GetSkill(it->spell_id - 1);
+                MainForm->gfx->icons->RequestGraphic(restored_skill->icon);
             }
             saved_slot++;
         }

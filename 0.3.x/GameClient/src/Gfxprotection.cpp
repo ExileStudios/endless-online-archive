@@ -580,7 +580,7 @@ void GfxController::LoadMenuGraphics(char single_panel)
         if (single_panel)
         {
             menu->LoadLowerPanel(menu_library_copy, MenuBitmap_SingleLowerPanel);
-            menu->LoadCheckboxSheet(menu_library_copy, MenuBitmap_CheckboxSheet);
+            menu->LoadForgotPasswordSheet(menu_library_copy, MenuBitmap_ForgotPasswordSheet);
             menu->LoadFormSheet(menu_library_copy, MenuBitmap_FormSheet);
         }
         else

@@ -14,7 +14,7 @@ struct BossBars
     void HideAll();
     void RenderNames();
     void Update();
-    void ApplyHealth(int npc_index, int percent, char was_hit);
+    void ApplyHealth(int npc_index, int percent, char was_killed);
     int FindFreeBar();
     int FindBar(int npc_index);
     int ScanNpcs();

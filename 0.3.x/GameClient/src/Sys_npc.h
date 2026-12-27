@@ -13,7 +13,7 @@ struct Npc
     bool hidden;
     unsigned char idle_frame;
     char dying;
-    bool killed_by_hit;
+    bool killed_by_player;
     short death_countdown;
     char out_of_range;
     char graphics_pending;

@@ -18,8 +18,7 @@ TileGraphics::~TileGraphics()
 {
 }
 
-// On a map change: frees the ground tile library while loads are pending and zeroes the pending count.
-// A kept library is opened again.
+// Does nothing; the packets of a map change call it.
 void TileGraphics::ReopenLibrary()
 {
 }
@@ -50,11 +49,11 @@ void TileGraphics::LoadPendingGraphic()
         {
             if (!it->is_loaded)
             {
-                if (it->idle_ticks > 1)
+                if (it->fail_count > 1)
                 {
-                    if (it->idle_ticks == 2)
+                    if (it->fail_count == 2)
                     {
-                        it->idle_ticks = 250;
+                        it->fail_count = 250;
                         it->FreeResource();
                         pending_count--;
                     }
@@ -65,12 +64,12 @@ void TileGraphics::LoadPendingGraphic()
                     it->CreateResource();
                     TPoint size = it->resource->LoadSurface(open_library, it->graphic_id + 100);
                     if (size.x == -1)
-                        it->idle_ticks++;
+                        it->fail_count++;
                     else
                     {
                         it->is_loaded = true;
                         it->unfetched_frames = 0;
-                        it->idle_ticks = 0;
+                        it->fail_count = 0;
                         pending_count--;
                     }
                     break;
@@ -153,8 +152,8 @@ TileWrapper *TileGraphics::GetGraphic(int graphic_id)
 
 void TileGraphics::QueueGraphic(int graphic_id)
 {
-    TileWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    TileWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }
 

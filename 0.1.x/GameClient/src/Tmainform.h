@@ -201,7 +201,7 @@ public:
     bool flip_needed;
     bool animation_tick_due;
     char keyboard_acquired;
-    TTimeStamp start_time;
+    TTimeStamp start_stamp;
     int time_value_a;
     int time_value_b;
 

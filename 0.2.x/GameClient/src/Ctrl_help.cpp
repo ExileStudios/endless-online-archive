@@ -114,9 +114,9 @@ void HelpController::LoadPage(String page_name)
     Clear();
     try
     {
-        String lp_file_name = "./help/" + page_name + ".ehf";
-        if (!access(lp_file_name.c_str(), 0))
-            file_lines->LoadFromFile(lp_file_name.c_str());
+        String file_path = "./help/" + page_name + ".ehf";
+        if (!access(file_path.c_str(), 0))
+            file_lines->LoadFromFile(file_path.c_str());
         for (int i = 0; i < file_lines->Count; i++)
         {
             if (file_lines->Strings[i].Length() > 1)

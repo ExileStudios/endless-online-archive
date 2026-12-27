@@ -212,7 +212,7 @@ void SkillController::MouseDown(int x, int y, int button)
     char found;
     HDC dc;
     int col;
-    int row;
+    int view_row;
     int drag_col;
     cancel_drag = false;
     if (x >= 201 && x <= 560)
@@ -220,8 +220,8 @@ void SkillController::MouseDown(int x, int y, int button)
         if (y >= 339 && y <= 440)
         {
             col = (x - 201) / SLOT_GRID_CELL_WIDTH;
-            row = (y - 339) / SLOT_GRID_CELL_HEIGHT;
-            if (row >= 0 && row <= 1 && col >= 0 && col <= 7)
+            view_row = (y - 339) / SLOT_GRID_CELL_HEIGHT;
+            if (view_row >= 0 && view_row <= 1 && col >= 0 && col <= 7)
             {
                 if (!button)
                 {
@@ -232,7 +232,7 @@ void SkillController::MouseDown(int x, int y, int button)
                             vector<SkillItem>::iterator it;
                             for (it = skills.begin(); it != skills.end(); it++)
                             {
-                                int grid_row = row + top_row;
+                                int grid_row = view_row + top_row;
                                 if (col == it->grid_x && grid_row == it->grid_y)
                                 {
                                     has_selection = true;
@@ -252,7 +252,7 @@ void SkillController::MouseDown(int x, int y, int button)
                         swapped = false;
                         drag_row = -1;
                         drag_col = -1;
-                        row += top_row;
+                        view_row += top_row;
                         for (it = skills.begin(); it != skills.end(); it++)
                         {
                             if (drag_skill_id == it->skill_id)
@@ -263,7 +263,7 @@ void SkillController::MouseDown(int x, int y, int button)
                         }
                         for (vector<SkillItem>::iterator it = skills.begin(); it != skills.end(); it++)
                         {
-                            if (col == it->grid_x && row == it->grid_y && drag_skill_id != it->skill_id)
+                            if (col == it->grid_x && view_row == it->grid_y && drag_skill_id != it->skill_id)
                             {
                                 it->grid_x = drag_col;
                                 it->grid_y = drag_row;
@@ -280,7 +280,7 @@ void SkillController::MouseDown(int x, int y, int button)
                                 if (drag_skill_id != it->skill_id)
                                     continue;
                                 it->grid_x = col;
-                                it->grid_y = row;
+                                it->grid_y = view_row;
                                 it->is_visible = true;
                                 cancel_drag = true;
                             }
@@ -293,7 +293,7 @@ void SkillController::MouseDown(int x, int y, int button)
                                 if (drag_skill_id != it->skill_id)
                                     continue;
                                 it->grid_x = col;
-                                it->grid_y = row;
+                                it->grid_y = view_row;
                                 it->is_visible = true;
                                 cancel_drag = true;
                             }
@@ -305,12 +305,12 @@ void SkillController::MouseDown(int x, int y, int button)
                         vector<SkillItem>::iterator it;
                         click_ticks = 0;
                         click_col = col;
-                        click_row = row;
-                        row += top_row;
+                        click_row = view_row;
+                        view_row += top_row;
                         found = false;
                         for (it = skills.begin(); it != skills.end(); it++)
                         {
-                            if (col == it->grid_x && row == it->grid_y)
+                            if (col == it->grid_x && view_row == it->grid_y)
                             {
                                 MainForm->sfx->PlaySfx(SfxSound_ItemPickup);
                                 found = true;
@@ -476,22 +476,22 @@ void SkillController::CancelDrag()
 void SkillController::SaveLayout()
 {
     int j;
-    int slot_skill_id;
+    int skill_id;
     for (int i = 0; i < 4; i++)
     {
         for (j = 0; j < 8; j++)
         {
-            slot_skill_id = 0;
+            skill_id = 0;
             for (vector<SkillItem>::iterator it = skills.begin(); it != skills.end(); it++)
             {
                 if (j == it->grid_x && i == it->grid_y)
                 {
-                    slot_skill_id = it->skill_id;
+                    skill_id = it->skill_id;
                     break;
                 }
             }
             int slot = j + 8 * i;
-            MainForm->registry->WriteSlotValue(LayoutKey_Skills, slot, slot_skill_id);
+            MainForm->registry->WriteSlotValue(LayoutKey_Skills, slot, skill_id);
         }
     }
 }

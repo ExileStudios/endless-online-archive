@@ -36,7 +36,7 @@ void PacketOperator::SendFindPlayer(String name)
 void PacketOperator::SendAccountCreate(String account_name, String password, String real_name, String location,
     String email)
 {
-    unsigned long n_size;
+    unsigned long name_size;
     unsigned long volume_serial_number;
     unsigned long maximum_component_length;
     unsigned long file_system_flags;
@@ -45,9 +45,9 @@ void PacketOperator::SendAccountCreate(String account_name, String password, Str
     char file_system_name_buffer[FILE_SYSTEM_NAME_BUFFER_SIZE];
     if (MainForm->net_client->GetSessionId() >= 1)
     {
-        n_size = 16;
+        name_size = 16;
         buffer[0] = 0;
-        GetComputerNameA(buffer, &n_size);
+        GetComputerNameA(buffer, &name_size);
         String computer_name = buffer;
         GetVolumeInformationA("c:\\", volume_name_buffer, 1000, &volume_serial_number, &maximum_component_length,
             &file_system_flags, file_system_name_buffer, 1000);
@@ -614,12 +614,12 @@ void PacketOperator::RequestQuestDialog(int npc_index, int quest_id)
 }
 
 // Answers a quest dialog with OK.
-void PacketOperator::SendQuestDialogOk(int dialog_echo_a, int quest_id, int dialog_echo_b)
+void PacketOperator::SendQuestDialogOk(int dialog_id, int quest_id, int behavior_id)
 {
     String packet = MainForm->net_client->EncodeNumber(MainForm->net_client->GetSessionId(), 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_a, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(dialog_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(quest_id, 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_b, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(behavior_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(1, 1);
     packet = packet + MainForm->net_client->EncodeNumber(0, 1);
     if (packet.Length() >= 1)
@@ -627,12 +627,12 @@ void PacketOperator::SendQuestDialogOk(int dialog_echo_a, int quest_id, int dial
 }
 
 // Answers a quest dialog with the link the player clicked; the values come back as the dialog sent them.
-void PacketOperator::SendQuestDialogLink(int dialog_echo_a, int quest_id, int dialog_echo_b, int link_id)
+void PacketOperator::SendQuestDialogLink(int dialog_id, int quest_id, int behavior_id, int link_id)
 {
     String packet = MainForm->net_client->EncodeNumber(MainForm->net_client->GetSessionId(), 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_a, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(dialog_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(quest_id, 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_b, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(behavior_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(2, 1);
     packet = packet + MainForm->net_client->EncodeNumber(link_id, 1);
     if (packet.Length() >= 1)
@@ -679,8 +679,8 @@ void PacketOperator::RequestLawOpen(int npc_index)
         MainForm->net_client->SendPacket(AC_OPEN, OP_LAW, packet);
 }
 
-// The first request of the law window: kind 1, session_value, then the text typed in, of 4 letters or more.
-void PacketOperator::SendLawMenuOption1Request(int session_value, String name)
+// Asks for the approval of a marriage: kind 1, session_value, then the name typed in, of 4 letters or more.
+void PacketOperator::RequestMarriageApproval(int session_value, String name)
 {
     String packet = MainForm->net_client->EncodeNumber(1, 1);
     packet = packet + MainForm->net_client->EncodeNumber(session_value, 4);
@@ -690,8 +690,8 @@ void PacketOperator::SendLawMenuOption1Request(int session_value, String name)
         MainForm->net_client->SendPacket(AC_REQUEST, OP_LAW, packet);
 }
 
-// The second request of the law window: kind 2, session_value, then the text typed in, of 4 letters or more.
-void PacketOperator::SendLawMenuOption2Request(int session_value, String name)
+// Asks for a divorce: kind 2, session_value, then the name typed in, of 4 letters or more.
+void PacketOperator::RequestDivorce(int session_value, String name)
 {
     String packet = MainForm->net_client->EncodeNumber(2, 1);
     packet = packet + MainForm->net_client->EncodeNumber(session_value, 4);
@@ -981,20 +981,20 @@ void PacketOperator::RequestJukeboxOpen(TPoint position)
 }
 
 // Asks the jukebox at a tile to play a song.
-void PacketOperator::SendJukeboxRequest(TPoint x, int y)
+void PacketOperator::SendJukeboxRequest(TPoint position, int song_id)
 {
-    String packet = MainForm->net_client->EncodeNumber(x.x, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(x.y, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(y, 2);
+    String packet = MainForm->net_client->EncodeNumber(position.x, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(position.y, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(song_id, 2);
     if (packet.Length() >= 1)
         MainForm->net_client->SendPacket(AC_PLAY, OP_MUSIC, packet);
 }
 
 // Opens the door at a tile.
-void PacketOperator::SendOpenDoor(int instrument_id, int note_id)
+void PacketOperator::SendOpenDoor(int x, int y)
 {
-    String packet = MainForm->net_client->EncodeNumber(instrument_id, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(note_id, 1);
+    String packet = MainForm->net_client->EncodeNumber(x, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(y, 1);
     if (packet.Length() >= 1)
         MainForm->net_client->SendPacket(AC_OPEN, OP_DOOR, packet);
 }
@@ -1151,10 +1151,10 @@ void PacketOperator::RequestGameData()
 }
 
 // Opens the chest at a tile.
-void PacketOperator::RequestChestOpen(TPoint player_id)
+void PacketOperator::RequestChestOpen(TPoint position)
 {
-    String packet = MainForm->net_client->EncodeNumber(player_id.x, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(player_id.y, 1);
+    String packet = MainForm->net_client->EncodeNumber(position.x, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(position.y, 1);
     if (packet.Length() >= 1)
         MainForm->net_client->SendPacket(AC_OPEN, OP_CHEST, packet);
 }
@@ -1171,20 +1171,20 @@ void PacketOperator::SendChestAddItem(TPoint position, int item_id, int amount)
 }
 
 // Takes an item out of the chest at a tile.
-void PacketOperator::SendChestTakeItem(TPoint item_id, int amount)
+void PacketOperator::SendChestTakeItem(TPoint position, int item_id)
 {
-    String packet = MainForm->net_client->EncodeNumber(item_id.x, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(item_id.y, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(amount, 2);
+    String packet = MainForm->net_client->EncodeNumber(position.x, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(position.y, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(item_id, 2);
     if (packet.Length() >= 1)
         MainForm->net_client->SendPacket(AC_GET, OP_CHEST, packet);
 }
 
 // Opens the locker at a tile.
-void PacketOperator::RequestLockerOpen(TPoint item_id)
+void PacketOperator::RequestLockerOpen(TPoint position)
 {
-    String packet = MainForm->net_client->EncodeNumber(item_id.x, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(item_id.y, 1);
+    String packet = MainForm->net_client->EncodeNumber(position.x, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(position.y, 1);
     if (packet.Length() >= 1)
         MainForm->net_client->SendPacket(AC_OPEN, OP_LOCKER, packet);
 }

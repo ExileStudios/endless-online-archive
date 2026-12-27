@@ -10463,7 +10463,7 @@ void Packets::PacketReader_Init(String data, char break_byte)
     reader_break_byte = break_byte;
 }
 
-void Packets_UnusedLiterals1()
+void UnusedPacketTexts()
 {
     "";
     "";

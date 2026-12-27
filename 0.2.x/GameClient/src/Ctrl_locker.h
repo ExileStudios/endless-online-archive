@@ -52,7 +52,7 @@ struct LockerController
     int GetTopRow();
     void ClearItems();
     void ClearList();
-    void AdjustScroll();
+    void UpdateScrollThumb();
     void MouseDown(int x, int y, int button);
     void MouseMove(int x, int y);
     void UpdateScrollHover(int x, int y);

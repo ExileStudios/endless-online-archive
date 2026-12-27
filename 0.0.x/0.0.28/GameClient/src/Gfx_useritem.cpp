@@ -15,10 +15,10 @@ SubItemWrapper::SubItemWrapper(int requested_id)
 {
     graphic_id = requested_id;
     is_loaded = false;
-    was_used = false;
+    fetched = false;
     width = 0;
     height = 0;
-    idle_ticks = 0;
+    unfetched_frames = 0;
 }
 
 SubItemWrapper::~SubItemWrapper()

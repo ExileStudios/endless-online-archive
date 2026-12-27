@@ -135,7 +135,7 @@ int WinRegister::ReadSlotValue(int slot_index)
     return value;
 }
 
-void Register_UnusedLiterals1()
+void UnusedRegistryValueTexts()
 {
     "";
     "";

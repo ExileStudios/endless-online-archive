@@ -48,12 +48,12 @@ TradeController::~TradeController()
 // Adds an item with its amount to the partner's offer or to the own offer.
 void TradeController::AddItem(int side, int item_id, int amount)
 {
-    InventoryItem handle(item_id);
-    handle.amount = amount;
+    InventoryItem item(item_id);
+    item.amount = amount;
     if (side == 1)
-        partner_items.insert(partner_items.end(), handle);
+        partner_items.insert(partner_items.end(), item);
     else
-        own_items.insert(own_items.end(), handle);
+        own_items.insert(own_items.end(), item);
 }
 
 void TradeController::SetAcceptDelay(int delay_ticks)

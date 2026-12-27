@@ -61,18 +61,18 @@ CreditsController::~CreditsController()
 void CreditsController::LoadCredits()
 {
     String file_text;
-    int hFile;
+    int file_handle;
     int file_size;
     char *buffer;
     TStringList *lines = new Classes::TStringList();
     try
     {
-        hFile = FileOpen(MainForm->strings->GetDataFilePath(DataFile_Credits), fmOpenRead);
-        file_size = FileSeek(hFile, 0, 2);
-        FileSeek(hFile, 0, 0);
+        file_handle = FileOpen(MainForm->strings->GetDataFilePath(DataFile_Credits), fmOpenRead);
+        file_size = FileSeek(file_handle, 0, 2);
+        FileSeek(file_handle, 0, 0);
         buffer = new char[file_size + 1];
-        FileRead(hFile, buffer, file_size);
-        FileClose(hFile);
+        FileRead(file_handle, buffer, file_size);
+        FileClose(file_handle);
         data_file_size = file_size;
         file_text = buffer;
         file_text.SetLength(file_size);
@@ -80,7 +80,7 @@ void CreditsController::LoadCredits()
     }
     catch (...)
     {
-        FileClose(hFile);
+        FileClose(file_handle);
     }
     try
     {
@@ -146,7 +146,7 @@ void CreditsController::LoadCredits()
 bool CreditsController::VerifyCredits()
 {
     bool valid;
-    int hFile;
+    int file_handle;
     DWORD file_size;
     char *buffer;
     int colon_count;
@@ -155,19 +155,19 @@ bool CreditsController::VerifyCredits()
     String file_text;
     try
     {
-        hFile = FileOpen(MainForm->strings->GetDataFilePath(DataFile_CreditsCheck), fmOpenRead);
-        file_size = FileSeek(hFile, 0, 2);
-        FileSeek(hFile, 0, 0);
+        file_handle = FileOpen(MainForm->strings->GetDataFilePath(DataFile_CreditsCheck), fmOpenRead);
+        file_size = FileSeek(file_handle, 0, 2);
+        FileSeek(file_handle, 0, 0);
         buffer = new char[file_size + 1];
-        FileRead(hFile, buffer, file_size);
-        FileClose(hFile);
+        FileRead(file_handle, buffer, file_size);
+        FileClose(file_handle);
         file_text = buffer;
         file_text.SetLength(file_size);
         delete[] buffer;
     }
     catch (...)
     {
-        FileClose(hFile);
+        FileClose(file_handle);
     }
     if (file_text.Length() <= 14)
         valid = false;

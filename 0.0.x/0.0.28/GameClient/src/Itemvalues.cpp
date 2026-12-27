@@ -125,15 +125,15 @@ void ItemValues::ReadHeader()
 // Writes one part of the item file as the server sent it.
 void ItemValues::SaveFilePart(int part_number, String data)
 {
-    String lpFileName = file_prefix;
+    String part_path = file_prefix;
     if (part_number < 10)
-        lpFileName = lpFileName + "00" + IntToStr(part_number) + ".eif";
+        part_path = part_path + "00" + IntToStr(part_number) + ".eif";
     else
-        lpFileName = lpFileName + "0" + IntToStr(part_number) + ".eif";
-    std::ofstream handle;
-    handle.open(lpFileName.c_str(), std::ios::binary);
-    handle << data.c_str();
-    handle.close();
+        part_path = part_path + "0" + IntToStr(part_number) + ".eif";
+    std::ofstream file;
+    file.open(part_path.c_str(), std::ios::binary);
+    file << data.c_str();
+    file.close();
 }
 
 // Reads every item part file into the list, once until the files change.
@@ -145,7 +145,7 @@ void ItemValues::Load()
         int file_number = 1;
         int loaded_count = 0;
         int record_total = 1;
-        int hFile;
+        int file_handle;
         do
         {
             String file_name;
@@ -159,12 +159,12 @@ void ItemValues::Load()
             {
                 DWORD file_size;
                 char *buffer;
-                hFile = FileOpen(file_name.c_str(), fmOpenRead);
-                file_size = FileSeek(hFile, 0, 2);
-                FileSeek(hFile, 0, 0);
+                file_handle = FileOpen(file_name.c_str(), fmOpenRead);
+                file_size = FileSeek(file_handle, 0, 2);
+                FileSeek(file_handle, 0, 0);
                 buffer = new char[file_size + 1];
-                FileRead(hFile, buffer, file_size);
-                FileClose(hFile);
+                FileRead(file_handle, buffer, file_size);
+                FileClose(file_handle);
                 file_text = buffer;
                 file_text.SetLength(file_size);
                 delete[] buffer;
@@ -230,7 +230,7 @@ void ItemValues::Load()
             }
             catch (...)
             {
-                FileClose(hFile);
+                FileClose(file_handle);
                 is_loaded = false;
             }
             file_number++;
@@ -243,18 +243,18 @@ void ItemValues::Load()
 void ItemValues::DeleteFiles()
 {
     char file_found = true;
-    String lpFileName;
+    String part_path;
     try
     {
         for (int i = 1; i <= 100 && file_found; i++)
         {
-            lpFileName = file_prefix;
+            part_path = file_prefix;
             if (i < 10)
-                lpFileName = lpFileName + "00" + IntToStr(i) + ".eif";
+                part_path = part_path + "00" + IntToStr(i) + ".eif";
             else
-                lpFileName = lpFileName + "0" + IntToStr(i) + ".eif";
-            if (!access(lpFileName.c_str(), 0))
-                remove(lpFileName.c_str());
+                part_path = part_path + "0" + IntToStr(i) + ".eif";
+            if (!access(part_path.c_str(), 0))
+                remove(part_path.c_str());
             else
                 file_found = false;
         }
@@ -268,51 +268,51 @@ void ItemValues::AddItem(int item_id, String name, short graphic, short type, sh
     short max_damage, short accuracy, short evade, short armor, short return_damage, short bonus_str, short bonus_int, short bonus_wis, short bonus_agi, short bonus_con,
     short bonus_cha, short light_resist, short dark_resist, short earth_resist, short air_resist, short water_resist, short fire_resist, int spec_value, short gender, short spec3,
     short required_level, short required_class, short required_str, short required_int, short required_wis, short required_agi, short required_con, short required_cha, short element, short element_power,
-    short weight, short spare_byte, short size)
+    short weight, short area, short size)
 {
-    ItemValue handle(item_id);
-    handle.name = name;
-    handle.graphic = graphic;
-    handle.type = type;
-    handle.subtype = subtype;
-    handle.special = special;
-    handle.hp = hp;
-    handle.tp = tp;
-    handle.min_damage = min_damage;
-    handle.max_damage = max_damage;
-    handle.accuracy = accuracy;
-    handle.evade = evade;
-    handle.armor = armor;
-    handle.return_damage = return_damage;
-    handle.bonus_str = bonus_str;
-    handle.bonus_int = bonus_int;
-    handle.bonus_wis = bonus_wis;
-    handle.bonus_agi = bonus_agi;
-    handle.bonus_con = bonus_con;
-    handle.bonus_cha = bonus_cha;
-    handle.light_resist = light_resist;
-    handle.dark_resist = dark_resist;
-    handle.earth_resist = earth_resist;
-    handle.air_resist = air_resist;
-    handle.water_resist = water_resist;
-    handle.fire_resist = fire_resist;
-    handle.spec_value = spec_value;
-    handle.gender = gender;
-    handle.spec3 = spec3;
-    handle.required_level = required_level;
-    handle.required_class = required_class;
-    handle.required_str = required_str;
-    handle.required_int = required_int;
-    handle.required_wis = required_wis;
-    handle.required_agi = required_agi;
-    handle.required_con = required_con;
-    handle.required_cha = required_cha;
-    handle.size = size;
-    handle.spare_byte = spare_byte;
-    handle.weight = weight;
-    handle.element = element;
-    handle.element_power = element_power;
-    records.insert(records.end(), handle);
+    ItemValue item_value(item_id);
+    item_value.name = name;
+    item_value.graphic = graphic;
+    item_value.type = type;
+    item_value.subtype = subtype;
+    item_value.special = special;
+    item_value.hp = hp;
+    item_value.tp = tp;
+    item_value.min_damage = min_damage;
+    item_value.max_damage = max_damage;
+    item_value.accuracy = accuracy;
+    item_value.evade = evade;
+    item_value.armor = armor;
+    item_value.return_damage = return_damage;
+    item_value.bonus_str = bonus_str;
+    item_value.bonus_int = bonus_int;
+    item_value.bonus_wis = bonus_wis;
+    item_value.bonus_agi = bonus_agi;
+    item_value.bonus_con = bonus_con;
+    item_value.bonus_cha = bonus_cha;
+    item_value.light_resist = light_resist;
+    item_value.dark_resist = dark_resist;
+    item_value.earth_resist = earth_resist;
+    item_value.air_resist = air_resist;
+    item_value.water_resist = water_resist;
+    item_value.fire_resist = fire_resist;
+    item_value.spec_value = spec_value;
+    item_value.gender = gender;
+    item_value.spec3 = spec3;
+    item_value.required_level = required_level;
+    item_value.required_class = required_class;
+    item_value.required_str = required_str;
+    item_value.required_int = required_int;
+    item_value.required_wis = required_wis;
+    item_value.required_agi = required_agi;
+    item_value.required_con = required_con;
+    item_value.required_cha = required_cha;
+    item_value.size = size;
+    item_value.area = area;
+    item_value.weight = weight;
+    item_value.element = element;
+    item_value.element_power = element_power;
+    records.insert(records.end(), item_value);
 }
 
 DEFINE_CLEAR(ItemValues)

@@ -31,11 +31,11 @@
 
 KeyBoard::KeyBoard()
 {
-    tab_delay = 0;
-    backspace_delay = 0;
+    tab_wait = 0;
+    backspace_wait = 0;
     repeat_interval = 0;
     repeat_delay = 0;
-    key_delay = 0;
+    grid_key_wait = 0;
 }
 
 KeyBoard::~KeyBoard()
@@ -62,8 +62,8 @@ void KeyBoard::PollKeyboard()
     int played_minutes;
     try
     {
-        if (key_delay > 0)
-            key_delay--;
+        if (grid_key_wait > 0)
+            grid_key_wait--;
         if (MainForm->active)
         {
             MainForm->Dx_InputDevice1->Poll();
@@ -124,32 +124,32 @@ void KeyBoard::PollKeyboard()
                         if ((MainForm->DIKeyboardState1->Keys[DIK_RETURN] & 0x80) != 0)
                         {
                             key_flag = false;
-                            if (key_delay <= 0)
+                            if (grid_key_wait <= 0)
                             {
-                                key_delay = 12;
+                                grid_key_wait = 12;
                                 MainForm->animation->menu->AddSelectedLetter();
                             }
                             else
-                                key_delay = 12;
+                                grid_key_wait = 12;
                         }
                         if ((MainForm->DIKeyboardState1->Keys[DIK_BACK] & 0x80) != 0)
                         {
                             key_flag = false;
-                            if (key_delay <= 0)
+                            if (grid_key_wait <= 0)
                             {
-                                key_delay = 12;
+                                grid_key_wait = 12;
                                 MainForm->sfx->PlaySfx(SfxSound_Send);
                                 MainForm->animation->menu->DeleteLastLetter();
                             }
                             else
-                                key_delay = 12;
+                                grid_key_wait = 12;
                         }
                         if ((MainForm->DIKeyboardState1->Keys[DIK_LEFT] & 0x80) != 0)
                         {
                             key_flag = false;
-                            if (key_delay <= 0)
+                            if (grid_key_wait <= 0)
                             {
-                                key_delay = 8;
+                                grid_key_wait = 8;
                                 if (MainForm->animation->menu->grid_column > 0)
                                 {
                                     MainForm->sfx->PlaySfx(SfxSound_ItemPickup);
@@ -161,9 +161,9 @@ void KeyBoard::PollKeyboard()
                         if ((MainForm->DIKeyboardState1->Keys[DIK_RIGHT] & 0x80) != 0)
                         {
                             key_flag = false;
-                            if (key_delay <= 0)
+                            if (grid_key_wait <= 0)
                             {
-                                key_delay = 8;
+                                grid_key_wait = 8;
                                 if (MainForm->animation->menu->grid_column < 5)
                                 {
                                     MainForm->sfx->PlaySfx(SfxSound_ItemPickup);
@@ -175,9 +175,9 @@ void KeyBoard::PollKeyboard()
                         if ((MainForm->DIKeyboardState1->Keys[DIK_UP] & 0x80) != 0)
                         {
                             key_flag = false;
-                            if (key_delay <= 0)
+                            if (grid_key_wait <= 0)
                             {
-                                key_delay = 8;
+                                grid_key_wait = 8;
                                 if (MainForm->animation->menu->grid_row > 0)
                                 {
                                     MainForm->sfx->PlaySfx(SfxSound_ItemPickup);
@@ -189,9 +189,9 @@ void KeyBoard::PollKeyboard()
                         if ((MainForm->DIKeyboardState1->Keys[DIK_DOWN] & 0x80) != 0)
                         {
                             key_flag = false;
-                            if (key_delay <= 0)
+                            if (grid_key_wait <= 0)
                             {
-                                key_delay = 8;
+                                grid_key_wait = 8;
                                 if (MainForm->animation->menu->grid_row < 5)
                                 {
                                     MainForm->sfx->PlaySfx(SfxSound_ItemPickup);
@@ -240,7 +240,7 @@ void KeyBoard::PollKeyboard()
                             MainForm->edits->caret_enabled = false;
                         }
                         if (key_flag)
-                            key_delay = 0;
+                            grid_key_wait = 0;
                     }
                 }
                 if (MainForm->animation->GetScreenMode() == ScreenMode_Game)
@@ -536,14 +536,14 @@ void KeyBoard::PollKeyboard()
                     if (MainForm->edits->caret_enabled)
                     {
                         String typed_text = "";
-                        if (tab_delay >= 1)
-                            tab_delay--;
-                        if ((MainForm->DIKeyboardState1->Keys[DIK_TAB] & 0x80) != 0 && !tab_delay &&
+                        if (tab_wait >= 1)
+                            tab_wait--;
+                        if ((MainForm->DIKeyboardState1->Keys[DIK_TAB] & 0x80) != 0 && !tab_wait &&
                             MainForm->edits->GetCount() >= 2)
                         {
                             MainForm->edits->FocusNext();
                             MainForm->sfx->PlaySfx(SfxSound_Select);
-                            tab_delay = 32;
+                            tab_wait = 32;
                         }
                         if ((MainForm->DIKeyboardState1->Keys[DIK_RETURN] & 0x80) != 0)
                         {
@@ -1047,7 +1047,7 @@ void KeyBoard::PollKeyboard()
                                         MainForm->edits->Clear();
                                         MainForm->net_client->login_failure_count = 0;
                                         MainForm->gfx->LoadPasswordScreen();
-                                        MainForm->keyboard->key_delay = 12;
+                                        MainForm->keyboard->grid_key_wait = 12;
                                         MainForm->animation->SetSubState(MenuScreen_PasswordGrid);
                                         if (MainForm->animation->menu->retry_ticks > 0)
                                         {
@@ -1646,16 +1646,16 @@ void KeyBoard::PollKeyboard()
                                 MainForm->edits->TypeLineBreak();
                             if ((MainForm->DIKeyboardState1->Keys[DIK_ESCAPE] & 0x80) != 0)
                                 MainForm->edits->ClearFocusedText();
-                            if (backspace_delay >= 1)
-                                backspace_delay--;
+                            if (backspace_wait >= 1)
+                                backspace_wait--;
                             if ((MainForm->DIKeyboardState1->Keys[DIK_BACK] & 0x80) != 0)
                             {
-                                if (!typed_text.Length() && backspace_delay <= 2)
+                                if (!typed_text.Length() && backspace_wait <= 2)
                                 {
-                                    if (backspace_delay >= 1)
-                                        backspace_delay = 6;
+                                    if (backspace_wait >= 1)
+                                        backspace_wait = 6;
                                     else
-                                        backspace_delay = 24;
+                                        backspace_wait = 24;
                                     MainForm->edits->Backspace();
                                 }
                             }

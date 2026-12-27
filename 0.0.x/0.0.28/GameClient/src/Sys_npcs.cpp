@@ -483,10 +483,10 @@ void Npcs::Animate()
                 if (it->queued_balloon_count > 0)
                 {
                     it->queued_balloon_count--;
-                    String FileHandle[6];
+                    String lines[6];
                     for (int j = 0; j < 6; j++)
-                        FileHandle[j] = it->queued_balloon_lines[j][0];
-                    it->ShowBalloon(FileHandle, it->queued_balloon_widths[0], it->queued_balloon_heights[0],
+                        lines[j] = it->queued_balloon_lines[j][0];
+                    it->ShowBalloon(lines, it->queued_balloon_widths[0], it->queued_balloon_heights[0],
                         it->queued_balloon_tinted[0]);
                     for (int queue_slot = 1; queue_slot < 5; queue_slot++)
                     {
@@ -623,7 +623,7 @@ void Npcs::LoadPendingGraphics()
     int loaded_count;
     int base_resource;
     int library;
-    int j = 0;
+    int frame_index = 0;
     loaded_count = 0;
     for (vector<Npc>::iterator i = npcs.begin(); i != npcs.end() && loaded_count <= 2; i++)
     {
@@ -669,10 +669,10 @@ void Npcs::LoadPendingGraphics()
                     library = (int)graphics_library;
                     if (graphics_library)
                     {
-                        for (j = 0; j < 4; j++)
+                        for (frame_index = 0; frame_index < 4; frame_index++)
                         {
-                            i->resources->LoadFrontFrame(j + 2, library, j + base_resource + 4);
-                            i->resources->LoadBackFrame(j + 2, library, j + base_resource + 8);
+                            i->resources->LoadFrontFrame(frame_index + 2, library, frame_index + base_resource + 4);
+                            i->resources->LoadBackFrame(frame_index + 2, library, frame_index + base_resource + 8);
                         }
                     }
                 }
@@ -753,22 +753,22 @@ void Npcs::SortByPosition()
         swapped = false;
         for (int i = 0; i < (int)GetCount() - 1; i++)
         {
-            Npc handle;
+            Npc swap;
             if (npcs[i].y == npcs[i + 1].y)
             {
                 if (npcs[i].x > npcs[i + 1].x)
                 {
-                    handle = npcs[i];
+                    swap = npcs[i];
                     npcs[i] = npcs[i + 1];
-                    npcs[i + 1] = handle;
+                    npcs[i + 1] = swap;
                     swapped = true;
                 }
             }
             if (npcs[i].y > npcs[i + 1].y)
             {
-                handle = npcs[i];
+                swap = npcs[i];
                 npcs[i] = npcs[i + 1];
-                npcs[i + 1] = handle;
+                npcs[i + 1] = swap;
                 swapped = true;
             }
         }
@@ -941,10 +941,10 @@ void Npcs::AddNpc(int index, int npc_id, int graphic, String name, int x, int y,
 {
     if (!HasNpc(index))
     {
-        Npc handle(index, npc_id, graphic, name, x, y, direction);
-        handle.hidden = false;
-        handle.CreateResources();
-        npcs.insert(npcs.end(), handle);
+        Npc npc(index, npc_id, graphic, name, x, y, direction);
+        npc.hidden = false;
+        npc.CreateResources();
+        npcs.insert(npcs.end(), npc);
         SortByPosition();
     }
 }

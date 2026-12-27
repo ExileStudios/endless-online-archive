@@ -18,8 +18,7 @@ WallGraphics::~WallGraphics()
 {
 }
 
-// On a map change: frees the wall library while loads are pending and zeroes the pending count.
-// A kept library is opened again.
+// Does nothing; the packets of a map change call it.
 void WallGraphics::ReopenLibrary()
 {
 }
@@ -50,11 +49,11 @@ void WallGraphics::LoadPendingGraphic()
         {
             if (!it->is_loaded)
             {
-                if (it->idle_ticks > 1)
+                if (it->fail_count > 1)
                 {
-                    if (it->idle_ticks == 2)
+                    if (it->fail_count == 2)
                     {
-                        it->idle_ticks = 250;
+                        it->fail_count = 250;
                         it->FreeResource();
                         pending_count--;
                     }
@@ -67,12 +66,12 @@ void WallGraphics::LoadPendingGraphic()
                     it->width = size.x;
                     it->height = size.y;
                     if (size.x == -1)
-                        it->idle_ticks++;
+                        it->fail_count++;
                     else
                     {
                         it->is_loaded = true;
                         it->unfetched_frames = 0;
-                        it->idle_ticks = 0;
+                        it->fail_count = 0;
                         pending_count--;
                     }
                     break;
@@ -129,8 +128,8 @@ void WallGraphics::LoadGraphicNow(int graphic_id)
     }
     if (!result && (Application->Active || !MainForm->config->GetFullscreen()))
     {
-        WallWrapper handle(graphic_id);
-        entries.insert(entries.end(), handle);
+        WallWrapper wrapper(graphic_id);
+        entries.insert(entries.end(), wrapper);
         it = entries.begin();
         while (it != entries.end())
         {
@@ -206,8 +205,8 @@ GraphicSize WallGraphics::GetGraphicSize(int graphic_id)
 
 void WallGraphics::QueueGraphic(int graphic_id)
 {
-    WallWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    WallWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }
 

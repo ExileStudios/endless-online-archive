@@ -64,9 +64,9 @@ Config::Config()
             }
         }
     }
-    String lp_file_name = exe_dir + "screen";
+    String screen_path = exe_dir + "screen";
     screen_folder_exists = false;
-    if (!access(lp_file_name.c_str(), 0))
+    if (!access(screen_path.c_str(), 0))
         screen_folder_exists = true;
 }
 
@@ -167,7 +167,7 @@ bool Config::LoadSettings()
     int file_size;
     TStringList *lines;
     char *file_bytes;
-    int handle;
+    int file_handle;
     String path = "./config/setup.ini";
     if (access(path.c_str(), 0))
         return false;
@@ -175,14 +175,14 @@ bool Config::LoadSettings()
     lines = new TStringList();
     try
     {
-        handle = FileOpen(path.c_str(), fmOpenRead);
+        file_handle = FileOpen(path.c_str(), fmOpenRead);
         while (true)
         {
-            file_size = FileSeek(handle, 0, 2);
-            FileSeek(handle, 0, 0);
+            file_size = FileSeek(file_handle, 0, 2);
+            FileSeek(file_handle, 0, 0);
             file_bytes = new char[file_size + 1];
-            FileRead(handle, file_bytes, file_size);
-            FileClose(handle);
+            FileRead(file_handle, file_bytes, file_size);
+            FileClose(file_handle);
             file_text = file_bytes;
             file_text.SetLength(file_size);
             delete[] file_bytes;
@@ -191,7 +191,7 @@ bool Config::LoadSettings()
     }
     catch (...)
     {
-        FileClose(handle);
+        FileClose(file_handle);
         return false;
     }
     try
@@ -459,14 +459,14 @@ void Config::SetUseBitBltDraw(char use_bit_blt)
     use_bit_blt_draw = use_bit_blt;
 }
 
-void Config::SetMusicEnabled(int enabled)
+void Config::SetMusicVolume(int volume)
 {
-    music_volume = enabled;
+    music_volume = volume;
 }
 
-void Config::SetSoundVolume(int enabled)
+void Config::SetSoundVolume(int volume)
 {
-    sound_volume = enabled;
+    sound_volume = volume;
 }
 
 void Config::SetLanguage(int new_language)

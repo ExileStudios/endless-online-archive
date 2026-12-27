@@ -22,9 +22,9 @@ struct DialogController
     int request_cooldown;
     String npc_name;
     String quest_name;
-    int dialog_echo_a;
+    int dialog_id;
     int quest_id;
-    int dialog_echo_b;
+    int behavior_id;
     int npc_index;
     char scroll_up_hovered;
     char scroll_down_hovered;

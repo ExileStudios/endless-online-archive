@@ -12,14 +12,14 @@
 ClassValues::ClassValues(String folder, char keep)
 {
     file_prefix = folder + "dat";
-    kept_files = new TStringList();
-    keep_files = keep;
+    file_parts = new TStringList();
+    keep_file_parts = keep;
     is_loaded = false;
-    has_long_name = false;
+    has_bad_record = false;
     file_missing = false;
     checksum_high = 0;
     checksum_high = 0;
-    header_record_count = 0;
+    record_count = 0;
 }
 
 ClassValues::~ClassValues()
@@ -29,25 +29,25 @@ ClassValues::~ClassValues()
 // Reads the checksum and record count from the head of the first class file; a missing file is marked.
 void ClassValues::ReadHeader()
 {
-    int handle;
+    int file_handle;
     char *header_bytes;
-    int file_length;
-    String path = file_prefix + "001.ecf";
+    int file_size;
+    String header_path = file_prefix + "001.ecf";
     try
     {
-        handle = FileOpen(path.c_str(), fmOpenRead);
-        file_length = FileSeek(handle, 0, 2);
-        if (file_length < 0)
+        file_handle = FileOpen(header_path.c_str(), fmOpenRead);
+        file_size = FileSeek(file_handle, 0, 2);
+        if (file_size < 0)
         {
             file_missing = true;
             return;
         }
-        FileSeek(handle, 0, 0);
+        FileSeek(file_handle, 0, 0);
         header_bytes = new char[11];
-        FileRead(handle, header_bytes, 10);
-        FileClose(handle);
+        FileRead(file_handle, header_bytes, 10);
+        FileClose(file_handle);
         file_text = header_bytes;
-        file_text.SetLength(file_length);
+        file_text.SetLength(file_size);
         delete[] header_bytes;
         if (file_text.Length() < 10)
             return;
@@ -57,35 +57,35 @@ void ClassValues::ReadHeader()
         read_position = 4;
         checksum_high = DecodeNumber(2);
         checksum_low = DecodeNumber(2);
-        header_record_count = DecodeNumber(2);
+        record_count = DecodeNumber(2);
     }
     catch (...)
     {
         checksum_high = 0;
         checksum_low = 0;
-        header_record_count = 0;
+        record_count = 0;
     }
 }
 
 // Writes one part of the class file as the server sent it.
 void ClassValues::SaveFilePart(int part_number, String data)
 {
-    String lp_file_name = file_prefix;
+    String part_path = file_prefix;
     if (part_number < 10)
-        lp_file_name = lp_file_name + "00" + IntToStr(part_number) + ".ecf";
+        part_path = part_path + "00" + IntToStr(part_number) + ".ecf";
     else
-        lp_file_name = lp_file_name + "0" + IntToStr(part_number) + ".ecf";
-    basic_ofstream<char, char_traits<char> > handle;
-    handle.open(lp_file_name.c_str(), std::ios::binary);
-    handle << data.c_str();
-    handle.close();
+        part_path = part_path + "0" + IntToStr(part_number) + ".ecf";
+    basic_ofstream<char, char_traits<char> > file;
+    file.open(part_path.c_str(), std::ios::binary);
+    file << data.c_str();
+    file.close();
 }
 
 // Loads the class records from the numbered .ecf files, checking each file's mark and reading up to 900 records from
 // each, until the count the headers give is read.
 void ClassValues::Load()
 {
-    int handle;
+    int file_handle;
     int file_size;
     short part_number;
     char *buffer;
@@ -96,28 +96,28 @@ void ClassValues::Load()
         ClearKeptFiles();
         part_number = 0;
         records_read = 0;
-        record_count = 0;
+        records_expected = 0;
         do
         {
             part_number++;
             if (part_number < 10)
-                part_file_name = "00" + IntToStr(part_number) + ".ecf";
+                file_name = "00" + IntToStr(part_number) + ".ecf";
             else
-                part_file_name = "0" + IntToStr(part_number) + ".ecf";
-            part_file_path = file_prefix + part_file_name;
+                file_name = "0" + IntToStr(part_number) + ".ecf";
+            file_path = file_prefix + file_name;
             try
             {
-                handle = FileOpen(part_file_path.c_str(), fmOpenRead);
-                file_size = FileSeek(handle, 0, 2);
+                file_handle = FileOpen(file_path.c_str(), fmOpenRead);
+                file_size = FileSeek(file_handle, 0, 2);
                 if (file_size < 0)
                 {
                     file_missing = true;
                     return;
                 }
-                FileSeek(handle, 0, 0);
+                FileSeek(file_handle, 0, 0);
                 buffer = new char[file_size + 1];
-                FileRead(handle, buffer, file_size);
-                FileClose(handle);
+                FileRead(file_handle, buffer, file_size);
+                FileClose(file_handle);
                 file_text = buffer;
                 file_text.SetLength(file_size);
                 delete[] buffer;
@@ -125,24 +125,24 @@ void ClassValues::Load()
                     return;
                 if (file_text[1] != 'E' || file_text[2] != 'C' || file_text[3] != 'F')
                     return;
-                if (keep_files)
-                    kept_files->Add(file_text);
+                if (keep_file_parts)
+                    file_parts->Add(file_text);
                 read_position = 4;
-                PubfileHeader *header = new PubfileHeader(part_file_name);
+                PubfileHeader *header = new PubfileHeader(file_name);
                 header->file_length = file_text.Length();
                 header->checksum_high = DecodeNumber(2);
                 header->checksum_low = DecodeNumber(2);
                 header->record_count = DecodeNumber(2);
                 header->version = ReadByte();
-                part_headers.insert(part_headers.end(), header);
+                headers.insert(headers.end(), header);
                 if (!records_read)
-                    record_count = header->record_count;
-                for (int part_record = 0; records_read < record_count && part_record < 900; part_record++)
+                    records_expected = header->record_count;
+                for (int part_record = 0; records_read < records_expected && part_record < 900; part_record++)
                 {
                     unsigned char name_length = ReadByte();
                     if (name_length > 50)
                     {
-                        has_long_name = true;
+                        has_bad_record = true;
                         header->load_state = 3;
                     }
                     String name = file_text.SubString(read_position, name_length);
@@ -173,7 +173,7 @@ void ClassValues::Load()
                 is_loaded = false;
                 return;
             }
-        } while (records_read < record_count);
+        } while (records_read < records_expected);
         is_loaded = true;
     }
 }
@@ -182,18 +182,18 @@ void ClassValues::Load()
 void ClassValues::DeleteFiles()
 {
     char file_found = true;
-    String lp_file_name;
+    String part_path;
     try
     {
         for (int i = 1; i <= 100 && file_found; i++)
         {
-            lp_file_name = file_prefix;
+            part_path = file_prefix;
             if (i < 10)
-                lp_file_name = lp_file_name + "00" + IntToStr(i) + ".ecf";
+                part_path = part_path + "00" + IntToStr(i) + ".ecf";
             else
-                lp_file_name = lp_file_name + "0" + IntToStr(i) + ".ecf";
-            if (!access(lp_file_name.c_str(), 0))
-                remove(lp_file_name.c_str());
+                part_path = part_path + "0" + IntToStr(i) + ".ecf";
+            if (!access(part_path.c_str(), 0))
+                remove(part_path.c_str());
             else
                 file_found = false;
         }
@@ -209,7 +209,7 @@ void ClassValues::LoadFrom(String folder)
     file_prefix = folder + "dat";
     Clear();
     is_loaded = false;
-    has_long_name = false;
+    has_bad_record = false;
     file_missing = false;
     Load();
 }
@@ -253,14 +253,14 @@ int ClassValues::Count()
 // Deletes the part headers.
 void ClassValues::ClearHeaders()
 {
-    for (int i = 0; i < part_headers.size(); i++)
-        delete part_headers[i];
-    part_headers.clear();
+    for (int i = 0; i < headers.size(); i++)
+        delete headers[i];
+    headers.clear();
 }
 
 void ClassValues::ClearKeptFiles()
 {
-    kept_files->Clear();
+    file_parts->Clear();
 }
 
 // Reads one byte at the read position, stored plus one; a value past 252 reads as 0.
@@ -283,13 +283,13 @@ char ClassValues::ReadByte()
 }
 
 // Reads a number of length bytes at the read position, each a base-253 digit plus one; a 254 ends it early.
-int ClassValues::DecodeNumber(unsigned char encoded)
+int ClassValues::DecodeNumber(unsigned char byte_count)
 {
     int digit;
-    int number = 0;
+    int value = 0;
     try
     {
-        for (int i = 0; i < encoded; i++)
+        for (int i = 0; i < byte_count; i++)
         {
             unsigned char raw_byte = file_text[read_position + i];
             if (raw_byte == 254)
@@ -297,19 +297,19 @@ int ClassValues::DecodeNumber(unsigned char encoded)
             digit = raw_byte;
             digit--;
             if (!i)
-                number += digit;
+                value += digit;
             if (i == 1)
-                number += 253 * digit;
+                value += 253 * digit;
             if (i == 2)
-                number += 64009 * digit;
+                value += 64009 * digit;
             if (i == 3)
-                number += digit * 0xF71AE5;
+                value += digit * 0xF71AE5;
         }
     }
     catch (...)
     {
-        number = 0;
+        value = 0;
     }
-    read_position += encoded;
-    return number;
+    read_position += byte_count;
+    return value;
 }

@@ -88,7 +88,7 @@ void WinRegister::WriteSlotValue(int slot_type, int slot_index, int value)
 // Reads one slot the same way; -1 when it is not there.
 int WinRegister::ReadSlotValue(int slot_type, int slot_index)
 {
-    int Integer = -1;
+    int value = -1;
     if (!slot_type)
         current_key = "";
     if (slot_type == LayoutKey_Inventory)
@@ -103,16 +103,16 @@ int WinRegister::ReadSlotValue(int slot_type, int slot_index)
     registry->RootKey = HKEY_CURRENT_USER;
     try
     {
-        Integer = registry->ReadInteger("", value_prefix + IntToStr(slot_index), Integer);
+        value = registry->ReadInteger("", value_prefix + IntToStr(slot_index), value);
     }
     __finally
     {
         delete registry;
     }
-    return Integer;
+    return value;
 }
 
-void Register_UnusedLiterals1()
+void UnusedRegistryValueTexts()
 {
     "";
     "";

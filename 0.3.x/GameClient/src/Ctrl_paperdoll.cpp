@@ -17,7 +17,7 @@ PaperdollController::PaperdollController()
 {
     window_x = 120;
     window_y = 16;
-    frame_index = 0;
+    gender = 0;
     admin_level = 0;
     is_visible = false;
     close_hovered = false;
@@ -247,7 +247,7 @@ void PaperdollController::EquipDroppedItem(int item_id, int x, int y)
 }
 
 // Shows the paperdoll from the paperdoll reply: the info lines, and every box empty until the slot setters fill it.
-void PaperdollController::Open(int frame_row, String name_text, String home_text, String partner_text,
+void PaperdollController::Open(int new_gender, String name_text, String home_text, String partner_text,
     String title_text, String player_class_name, String guild_text, String guild_rank_text, int new_icon_type,
     int new_admin_level, char own_character_flag)
 {
@@ -260,7 +260,7 @@ void PaperdollController::Open(int frame_row, String name_text, String home_text
     class_name = player_class_name;
     guild_name = guild_text;
     guild_rank_name = guild_rank_text;
-    frame_index = frame_row;
+    gender = new_gender;
     icon_type = new_icon_type;
     admin_level = new_admin_level;
     // A text shorter than four characters is not shown
@@ -847,14 +847,14 @@ void PaperdollController::MouseMove(int x, int y)
     }
     if (x >= window_x + 151 && y >= window_y + 187 && x <= window_x + 173 && y <= window_y + 209)
     {
-        if (SetHoveredSlot(PaperdollSlot_Text71Left))
+        if (SetHoveredSlot(PaperdollSlot_Ring1))
             ShowSlotInfo(GameText_RingEquipment, ring1_item_id, 173, 187);
         if (ring1_item_id > 0)
             return;
     }
     if (x >= window_x + 184 && y >= window_y + 187 && x <= window_x + 206 && y <= window_y + 209)
     {
-        if (SetHoveredSlot(PaperdollSlot_Text71Right))
+        if (SetHoveredSlot(PaperdollSlot_Ring2))
             ShowSlotInfo(GameText_RingEquipment, ring2_item_id, 206, 187);
         if (ring2_item_id > 0)
             return;
@@ -868,35 +868,35 @@ void PaperdollController::MouseMove(int x, int y)
     }
     if (x >= window_x + 151 && y >= window_y + 218 && x <= window_x + 173 && y <= window_y + 240)
     {
-        if (SetHoveredSlot(PaperdollSlot_Text72Left))
+        if (SetHoveredSlot(PaperdollSlot_Armlet1))
             ShowSlotInfo(GameText_ArmletEquipment, armlet1_item_id, 173, 218);
         if (armlet1_item_id > 0)
             return;
     }
     if (x >= window_x + 184 && y >= window_y + 218 && x <= window_x + 206 && y <= window_y + 240)
     {
-        if (SetHoveredSlot(PaperdollSlot_Text72Right))
+        if (SetHoveredSlot(PaperdollSlot_Armlet2))
             ShowSlotInfo(GameText_ArmletEquipment, armlet2_item_id, 206, 218);
         if (armlet2_item_id > 0)
             return;
     }
     if (x >= window_x + 151 && y >= window_y + 249 && x <= window_x + 173 && y <= window_y + 271)
     {
-        if (SetHoveredSlot(PaperdollSlot_Text73Left))
+        if (SetHoveredSlot(PaperdollSlot_Bracer1))
             ShowSlotInfo(GameText_BracerEquipment, bracer1_item_id, 173, 249);
         if (bracer1_item_id > 0)
             return;
     }
     if (x >= window_x + 184 && y >= window_y + 249 && x <= window_x + 206 && y <= window_y + 271)
     {
-        if (SetHoveredSlot(PaperdollSlot_Text73Right))
+        if (SetHoveredSlot(PaperdollSlot_Bracer2))
             ShowSlotInfo(GameText_BracerEquipment, bracer2_item_id, 206, 249);
         if (bracer2_item_id > 0)
             return;
     }
     if (x >= window_x + 54 && y >= window_y + 249 && x <= window_x + 76 && y <= window_y + 271)
     {
-        if (SetHoveredSlot(PaperdollSlot_Text76))
+        if (SetHoveredSlot(PaperdollSlot_Accessory))
             ShowSlotInfo(76, accessory_item_id, 76, 249);
         if (accessory_item_id > 0)
             return;

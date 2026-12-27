@@ -52,7 +52,7 @@ void Client::LoadWordFilter()
     int file_handle;
     int file_size;
     char *buffer;
-    String str;
+    String file_text;
     try
     {
         file_handle = FileOpen(MainForm->files->GetDataFilePath(DataFile_WordFilter), fmOpenRead);
@@ -61,17 +61,17 @@ void Client::LoadWordFilter()
         buffer = new char[file_size + 1];
         FileRead(file_handle, buffer, file_size);
         FileClose(file_handle);
-        str = buffer;
-        str.SetLength(file_size);
+        file_text = buffer;
+        file_text.SetLength(file_size);
         delete[] buffer;
     }
     catch (...)
     {
     }
-    string file_bytes = str.c_str();
-    str = UnscrambleBytes(26, file_bytes.begin(), file_bytes.end());
+    string file_bytes = file_text.c_str();
+    file_text = UnscrambleBytes(26, file_bytes.begin(), file_bytes.end());
     String filter_word;
-    BeginTokens(str, 58);
+    BeginTokens(file_text, 58);
     do
     {
         filter_word = NextToken();
@@ -447,7 +447,7 @@ unsigned int Client::DecodeLength(String encoded)
     return length;
 }
 
-void Packetcontrols_UnusedLiterals1()
+void UnusedConnectionText()
 {
     "";
     "";
@@ -462,31 +462,31 @@ DEFINE_ENCODE_NUMBER(Client)
 int Client::DecodeNumber(String encoded)
 {
     int digit;
-    int result = 0;
+    int value = 0;
     try
     {
         for (int i = 1; i <= encoded.Length(); i++)
         {
-            unsigned char exact_quotient = encoded[i];
-            if (exact_quotient == 254)
+            unsigned char raw_byte = encoded[i];
+            if (raw_byte == 254)
                 break;
-            digit = exact_quotient;
+            digit = raw_byte;
             digit--;
             if (i == 1)
-                result += digit;
+                value += digit;
             if (i == 2)
-                result += NUMBER_ENCODING_BASE * digit;
+                value += NUMBER_ENCODING_BASE * digit;
             if (i == 3)
-                result += 64009 * digit;
+                value += 64009 * digit;
             if (i == 4)
-                result += digit * 0xF71AE5;
+                value += digit * 0xF71AE5;
         }
     }
     catch (...)
     {
-        result = 0;
+        value = 0;
     }
-    return result;
+    return value;
 }
 
 // The answer the server must give to the client's init challenge; the login and account replies check it.
@@ -513,7 +513,7 @@ String Client::EncryptPacket(int key, String packet)
     return result;
 }
 
-void Packetcontrols_UnusedLiterals2()
+void UnusedChallengeTexts()
 {
     "";
     "";
@@ -733,8 +733,8 @@ void Client::ShowPendingScreen()
 {
     if (MainForm->animation->GetScreenMode() == ScreenMode_Menu)
     {
-        if (MainForm->animation->menu->connect_for_login)
-            MainForm->animation->menu->connect_for_login = false;
+        if (MainForm->animation->menu->connect_for_recovery)
+            MainForm->animation->menu->connect_for_recovery = false;
         if (MainForm->animation->menu->connect_for_create_account)
         {
             MainForm->animation->menu->connect_for_create_account = 0;
@@ -749,9 +749,9 @@ void Client::ShowPendingScreen()
                 ACCOUNT_PASSWORD_EDIT_Y, 242, EDIT_LINE_HEIGHT);
             MainForm->edits->AddEdit(EditId_ConfirmPassword, EditGroup_Menu, ACCOUNT_FORM_EDIT_X,
                 ACCOUNT_CONFIRM_EDIT_Y, 242, EDIT_LINE_HEIGHT);
-            MainForm->edits->AddEdit(EditId_AccountDetailA, EditGroup_Menu, ACCOUNT_FORM_EDIT_X, ACCOUNT_EDIT8_Y, 242,
+            MainForm->edits->AddEdit(EditId_AccountRealName, EditGroup_Menu, ACCOUNT_FORM_EDIT_X, ACCOUNT_EDIT8_Y, 242,
                 EDIT_LINE_HEIGHT);
-            MainForm->edits->AddEdit(EditId_AccountDetailB, EditGroup_Menu, ACCOUNT_FORM_EDIT_X, ACCOUNT_EDIT9_Y, 242,
+            MainForm->edits->AddEdit(EditId_AccountLocation, EditGroup_Menu, ACCOUNT_FORM_EDIT_X, ACCOUNT_EDIT9_Y, 242,
                 EDIT_LINE_HEIGHT);
             MainForm->edits->AddEdit(EditId_Email, EditGroup_Menu, ACCOUNT_FORM_EDIT_X, ACCOUNT_EDIT10_Y, 221,
                 EDIT_LINE_HEIGHT);
@@ -764,16 +764,16 @@ void Client::ShowPendingScreen()
             MainForm->edits->SetAllowSpaces(EditId_ConfirmPassword, false);
             MainForm->edits->SetAllowSpaces(EditId_Email, false);
             MainForm->edits->DisallowLeadingSpace(EditId_AccountName);
-            MainForm->edits->DisallowLeadingSpace(EditId_AccountDetailA);
-            MainForm->edits->DisallowLeadingSpace(EditId_AccountDetailB);
+            MainForm->edits->DisallowLeadingSpace(EditId_AccountRealName);
+            MainForm->edits->DisallowLeadingSpace(EditId_AccountLocation);
             MainForm->edits->DisallowDoubleSpaces(EditId_AccountName);
-            MainForm->edits->DisallowDoubleSpaces(EditId_AccountDetailA);
-            MainForm->edits->DisallowDoubleSpaces(EditId_AccountDetailB);
+            MainForm->edits->DisallowDoubleSpaces(EditId_AccountRealName);
+            MainForm->edits->DisallowDoubleSpaces(EditId_AccountLocation);
             MainForm->edits->SetCharFilter(EditId_AccountName, EditCharFilter_Alphanumeric);
             MainForm->edits->SetCharFilter(EditId_AccountPassword, EditCharFilter_Password);
             MainForm->edits->SetCharFilter(EditId_ConfirmPassword, EditCharFilter_Password);
-            MainForm->edits->SetCharFilter(EditId_AccountDetailA, EditCharFilter_Letters);
-            MainForm->edits->SetCharFilter(EditId_AccountDetailB, EditCharFilter_Letters);
+            MainForm->edits->SetCharFilter(EditId_AccountRealName, EditCharFilter_Letters);
+            MainForm->edits->SetCharFilter(EditId_AccountLocation, EditCharFilter_Letters);
             MainForm->edits->SetCharFilter(EditId_Email, EditCharFilter_Email);
             MainForm->edits->SetMaxLength(EditId_AccountName, 16);
             MainForm->edits->SetMaxLength(EditId_AccountPassword, 16);
@@ -786,9 +786,9 @@ void Client::ShowPendingScreen()
                 false);
             MainForm->edits->FocusEdit(EditId_AccountName);
         }
-        if (MainForm->animation->menu->connect_for_recovery)
+        if (MainForm->animation->menu->connect_for_login)
         {
-            MainForm->animation->menu->connect_for_recovery = false;
+            MainForm->animation->menu->connect_for_login = false;
             if (MainForm->animation->credits->is_running)
                 MainForm->animation->credits->Stop();
             MainForm->edits->Clear();
@@ -980,8 +980,8 @@ void Client::HandleDisconnect()
     version_rejected = false;
     is_banned = false;
     MainForm->animation->menu->connect_for_create_account = 0;
-    MainForm->animation->menu->connect_for_recovery = false;
     MainForm->animation->menu->connect_for_login = false;
+    MainForm->animation->menu->connect_for_recovery = false;
     MainForm->client->Active = false;
 }
 
@@ -1211,7 +1211,7 @@ int Client::GetSessionId()
     return session_id;
 }
 
-void Packetcontrols_UnusedLiterals3()
+void UnusedSendTexts()
 {
     "";
     "";

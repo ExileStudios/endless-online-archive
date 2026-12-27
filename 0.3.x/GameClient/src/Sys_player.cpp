@@ -17,7 +17,7 @@ Player::Player()
     balloon = 0;
     name = "";
     player_id = PlayerId_Unset;
-    record_value_d = 0;
+    second_unused_value = 0;
     direction = FacingDirection_Down;
     draw_group = CharacterSlotState_Empty;
     effect_start = false;

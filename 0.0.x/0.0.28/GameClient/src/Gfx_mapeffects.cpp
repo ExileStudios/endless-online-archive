@@ -31,15 +31,15 @@ void EffectGraphics::AgeGraphics()
 {
     for (vector<EffectWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
     {
-        if (!it->was_used && it->is_loaded)
-            it->idle_ticks++;
+        if (!it->fetched && it->is_loaded)
+            it->unfetched_frames++;
         else
-            it->idle_ticks = 0;
-        it->was_used = false;
+            it->unfetched_frames = 0;
+        it->fetched = false;
     }
 }
 
-void Gfx_mapeffects_UnusedLiterals1()
+void UnusedEffectTexts()
 {
     "";
 }
@@ -77,7 +77,7 @@ void EffectGraphics::LoadPendingGraphic()
                 if (size.width != -1 && size.height != 1)
                 {
                     it->is_loaded = true;
-                    it->idle_ticks = 0;
+                    it->unfetched_frames = 0;
                     pending_count--;
                 }
                 if (!pending_count)
@@ -98,7 +98,7 @@ void EffectGraphics::PurgeUnusedGraphics()
         result = 0;
         for (vector<EffectWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
         {
-            if (it->idle_ticks >= 120)
+            if (it->unfetched_frames >= 120)
             {
                 it->FreeResource();
                 entries.erase(it);
@@ -137,7 +137,7 @@ EffectWrapper EffectGraphics::GetGraphic(int graphic_id)
     {
         if (graphic_id == i->graphic_id && i->is_loaded)
         {
-            i->was_used = true;
+            i->fetched = true;
             break;
         }
     }
@@ -161,7 +161,7 @@ GraphicSize EffectGraphics::GetGraphicSize(int graphic_id)
 
 void EffectGraphics::QueueGraphic(int graphic_id)
 {
-    EffectWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    EffectWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }

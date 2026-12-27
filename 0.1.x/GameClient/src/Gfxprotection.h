@@ -40,7 +40,7 @@ enum MenuBitmap
 {
     MenuBitmap_Intro = 101,
     MenuBitmap_SingleLowerPanel = 102,
-    MenuBitmap_CheckboxSheet = 103,
+    MenuBitmap_ForgotPasswordSheet = 103,
     MenuBitmap_FormSheet = 104,
     MenuBitmap_SlotFrame = 111,
     MenuBitmap_LabelSheet = 112,

@@ -62,8 +62,8 @@ struct Config
     bool LoadSettings();
     void SetFullscreen(char enabled);
     void SetUseBitBltDraw(char use_bit_blt);
-    void SetMusicEnabled(int enabled);
-    void SetSoundVolume(int enabled);
+    void SetMusicVolume(int volume);
+    void SetSoundVolume(int volume);
     void SetLanguage(int new_language);
     char SetShowBalloons(char show);
     char SetShowShadows(char show);

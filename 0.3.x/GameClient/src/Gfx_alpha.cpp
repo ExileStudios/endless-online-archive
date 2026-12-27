@@ -2939,7 +2939,7 @@ int ExtBlts::HalfBlendBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface,
 {
     char *dest_words;
     char *rgb555_source;
-    int remaining;
+    int columns_left;
     TDDSurfaceDesc *source_desc;
     TDDSurfaceDesc *dest_desc;
     unsigned short half_mask;
@@ -2975,8 +2975,8 @@ int ExtBlts::HalfBlendBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface,
             rgb555_source = (char *)(int)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
             do
             {
-                remaining = width;
-                while (remaining-- > 0)
+                columns_left = width;
+                while (columns_left-- > 0)
                 {
                     tint_color = *(int *)rgb555_source;
                     if (tint_color)
@@ -3028,8 +3028,8 @@ int ExtBlts::HalfBlendBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface,
             rgb555_source = (char *)(int)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
             do
             {
-                remaining = width;
-                while (remaining-- > 0)
+                columns_left = width;
+                while (columns_left-- > 0)
                 {
                     tint_color = *(int *)rgb555_source;
                     if (tint_color)
@@ -3089,8 +3089,8 @@ int ExtBlts::HalfBlendBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface,
             rgb555_source = (char *)(int)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
             do
             {
-                remaining = width;
-                while (remaining-- > 0)
+                columns_left = width;
+                while (columns_left-- > 0)
                 {
                     tint_color = *(int *)rgb555_source;
                     if (tint_color)
@@ -3133,8 +3133,8 @@ int ExtBlts::HalfBlendBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface,
             rgb555_source = (char *)(int)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
             do
             {
-                remaining = width;
-                while (remaining-- > 0)
+                columns_left = width;
+                while (columns_left-- > 0)
                 {
                     tint_color = *(int *)rgb555_source;
                     if ((tint_color & 0xFFFFFF) != 0)
@@ -3162,8 +3162,8 @@ int ExtBlts::HalfBlendBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface,
             rgb555_source = (char *)(int)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
             do
             {
-                remaining = width;
-                while (remaining-- > 0)
+                columns_left = width;
+                while (columns_left-- > 0)
                 {
                     tint_color = *(int *)rgb555_source;
                     if ((tint_color & 0xFFFFFF) != 0)

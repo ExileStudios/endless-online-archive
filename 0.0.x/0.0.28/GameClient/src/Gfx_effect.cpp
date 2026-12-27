@@ -40,9 +40,9 @@ Windows::TRect EffectResource::GetFrameRect(int frame)
 {
     TRect frame_rect;
     int right;
-    EffectResource *third_self_copy = this;
-    EffectResource *second_self_copy = this;
-    EffectResource *self_copy = this;
+    EffectResource *this_copy = this;
+    EffectResource *second_this_copy = this;
+    EffectResource *third_this_copy = this;
     right = sheet_width;
     if (right > 80)
     {
@@ -180,13 +180,13 @@ GraphicSize EffectResource::LoadSurfaces(int library, int base_resource_id)
             }
             else
             {
-                HDC CompatibleDC = CreateCompatibleDC(0);
-                SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle);
+                HDC compatible_dc = CreateCompatibleDC(0);
+                SelectObject(compatible_dc, MainForm->resource_bitmap->Handle);
                 if (!layer && layer0_surface->GetDC(&dc))
                 {
                     try
                     {
-                        BitBlt(dc, 0, 0, size.width * frame_count, size.height, CompatibleDC, 0, 0, SRCCOPY);
+                        BitBlt(dc, 0, 0, size.width * frame_count, size.height, compatible_dc, 0, 0, SRCCOPY);
                     }
                     catch (...)
                     {
@@ -200,7 +200,7 @@ GraphicSize EffectResource::LoadSurfaces(int library, int base_resource_id)
                 {
                     try
                     {
-                        BitBlt(dc, 0, 0, size.width * frame_count, size.height, CompatibleDC, 0, 0, SRCCOPY);
+                        BitBlt(dc, 0, 0, size.width * frame_count, size.height, compatible_dc, 0, 0, SRCCOPY);
                     }
                     catch (...)
                     {
@@ -214,7 +214,7 @@ GraphicSize EffectResource::LoadSurfaces(int library, int base_resource_id)
                 {
                     try
                     {
-                        BitBlt(dc, 0, 0, size.width * frame_count, size.height, CompatibleDC, 0, 0, SRCCOPY);
+                        BitBlt(dc, 0, 0, size.width * frame_count, size.height, compatible_dc, 0, 0, SRCCOPY);
                     }
                     catch (...)
                     {
@@ -224,7 +224,7 @@ GraphicSize EffectResource::LoadSurfaces(int library, int base_resource_id)
                     }
                     layer2_surface->ReleaseDC(dc);
                 }
-                DeleteDC(CompatibleDC);
+                DeleteDC(compatible_dc);
             }
             if (size.width > 0)
             {

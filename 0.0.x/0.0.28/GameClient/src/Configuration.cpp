@@ -54,9 +54,9 @@ Config::Config()
             position--;
         }
     }
-    String lpFileName = exe_dir + "screen";
+    String screen_path = exe_dir + "screen";
     screen_folder_exists = false;
-    if (!access(lpFileName.c_str(), 0))
+    if (!access(screen_path.c_str(), 0))
         screen_folder_exists = true;
 }
 
@@ -68,26 +68,26 @@ Config::~Config()
 // Only O, N and F of a value are kept, so it reads as ON or OFF.
 void Config::LoadSettings()
 {
-    int hFile;
-    DWORD nNumberOfBytesToRead = 0;
+    int file_handle;
+    DWORD file_size = 0;
     String file_text;
-    char *FileHandle;
+    char *file_bytes;
     TStringList *lines = new Classes::TStringList();
     try
     {
-        hFile = FileOpen("./config/setup.ini", fmOpenRead);
-        nNumberOfBytesToRead = FileSeek(hFile, 0, 2);
-        FileSeek(hFile, 0, 0);
-        FileHandle = new char[nNumberOfBytesToRead + 1];
-        FileRead(hFile, FileHandle, nNumberOfBytesToRead);
-        FileClose(hFile);
-        file_text = FileHandle;
-        file_text.SetLength(nNumberOfBytesToRead);
-        delete[] FileHandle;
+        file_handle = FileOpen("./config/setup.ini", fmOpenRead);
+        file_size = FileSeek(file_handle, 0, 2);
+        FileSeek(file_handle, 0, 0);
+        file_bytes = new char[file_size + 1];
+        FileRead(file_handle, file_bytes, file_size);
+        FileClose(file_handle);
+        file_text = file_bytes;
+        file_text.SetLength(file_size);
+        delete[] file_bytes;
     }
     catch (...)
     {
-        FileClose(hFile);
+        FileClose(file_handle);
     }
     try
     {
@@ -122,9 +122,9 @@ void Config::LoadSettings()
                 }
             }
         } while (file_text.Length() >= line_start);
-        for (int j = 0; j < lines->Count; j++)
+        for (int line_index = 0; line_index < lines->Count; line_index++)
         {
-            String config_line = lines->Strings[j];
+            String config_line = lines->Strings[line_index];
             String key_name = "";
             String value_text = "";
             for (int k = 1; k <= config_line.Length(); k++)

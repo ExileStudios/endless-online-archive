@@ -607,7 +607,7 @@ TRect InterfaceGraphics::GetStatusIconRect(int icon, bool small_icon)
 }
 
 // One frame of the tile cursor.
-TRect InterfaceGraphics::GetWideCellRect(int frame)
+TRect InterfaceGraphics::GetTileCursorRect(int frame)
 {
     TRect tile_cursor_rect;
     tile_cursor_rect.left = 64 * frame;
@@ -791,7 +791,7 @@ void InterfaceGraphics::SaveScreenshot()
         {
             String screen_folder = MainForm->config->GetAppPath() + "/screen/";
             String relative_folder = ".\\screen\\";
-            String lp_file_name;
+            String file_path;
             // Numbers are tried in order; with every name taken nothing is saved.
             for (int file_number = 1; file_number <= 999; file_number++)
             {
@@ -802,10 +802,10 @@ void InterfaceGraphics::SaveScreenshot()
                     number_text = "0" + IntToStr(file_number);
                 if (file_number >= 100 && file_number <= 999)
                     number_text = IntToStr(file_number);
-                lp_file_name = relative_folder + "ENDL" + number_text + ".BMP";
-                if (access(lp_file_name.c_str(), 0))
+                file_path = relative_folder + "ENDL" + number_text + ".BMP";
+                if (access(file_path.c_str(), 0))
                 {
-                    MainForm->OffscreenSurface->SaveToFile(MainForm->Dx_Draw1, lp_file_name);
+                    MainForm->OffscreenSurface->SaveToFile(MainForm->Dx_Draw1, file_path);
                     MainForm->sfx->PlaySfx(SfxSound_ScreenCapture);
                     break;
                 }
@@ -823,7 +823,7 @@ void InterfaceGraphics::LoadSurface(TDx_DrawSurface *surface, int library, int r
     LoadResourceSurface(surface, library, resource_id, 0, 0);
 }
 
-bool InterfaceGraphics::LoadResourceSurface(TDx_DrawSurface *emote_sheet, int library, int resource_id,
+bool InterfaceGraphics::LoadResourceSurface(TDx_DrawSurface *surface, int library, int resource_id,
     int fallback_width, int fallback_height)
 {
     HDC dc;
@@ -840,7 +840,7 @@ bool InterfaceGraphics::LoadResourceSurface(TDx_DrawSurface *emote_sheet, int li
         MainForm->resource_bitmap->Height = fallback_height;
         return false;
     }
-    if (emote_sheet->GetDC(&dc))
+    if (surface->GetDC(&dc))
     {
         try
         {
@@ -851,7 +851,7 @@ bool InterfaceGraphics::LoadResourceSurface(TDx_DrawSurface *emote_sheet, int li
         {
             return false;
         }
-        emote_sheet->ReleaseDC(dc);
+        surface->ReleaseDC(dc);
     }
     return true;
 }
@@ -1098,8 +1098,8 @@ void InterfaceGraphics::DrawChatModeIcon()
         }
         if (!prefix_matched && input_text[1] == '~')
         {
-            // A global message on the restricted map, or while global messages are not allowed, clears the input.
-            if (MainForm->map->GetMapId() == MainForm->animation->game->restricted_map_id)
+            // A global message on the jail map, or while global messages are not allowed, clears the input.
+            if (MainForm->map->GetMapId() == MainForm->animation->game->jail_map_id)
             {
                 MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Warning,
                     MainForm->strings->GetText(GameText_YouCannotUseGlobal));
@@ -1390,7 +1390,7 @@ void InterfaceGraphics::DrawPlayerListText()
         MainForm->text_canvas->TextOut(124, 14 * row + 350,
             MainForm->animation->interface_controller->player_list->shown_names->Strings[i]);
         MainForm->text_canvas->TextOut(236, 14 * row + 350,
-            MainForm->animation->interface_controller->player_list->shown_second_texts->Strings[i]);
+            MainForm->animation->interface_controller->player_list->shown_titles->Strings[i]);
         MainForm->text_canvas->TextOut(348, 14 * row + 350,
             MainForm->animation->interface_controller->player_list->shown_guild_tags->Strings[i]);
         MainForm->text_canvas->TextOut(460, 14 * row + 350,
@@ -1412,7 +1412,7 @@ void InterfaceGraphics::DrawChatPanel()
     if (MainForm->animation->interface_controller->chat->active_tab == 1)
     {
         first_private_top_line = MainForm->animation->interface_controller->chat->GetScrollOffset();
-        int first_private_line_count = MainForm->animation->interface_controller->chat->private_tab_lines[0]->Count;
+        int first_private_line_count = MainForm->animation->interface_controller->chat->private_lines[0]->Count;
         int first_private_row = 0;
         for (int i = first_private_top_line; i < first_private_line_count && first_private_top_line + 7 > i; i++)
         {
@@ -1439,8 +1439,7 @@ void InterfaceGraphics::DrawChatPanel()
     if (MainForm->animation->interface_controller->chat->active_tab == 2)
     {
         int second_private_top_line = MainForm->animation->interface_controller->chat->GetScrollOffset();
-        int second_private_line_count =
-            MainForm->animation->interface_controller->chat->last_private_tab_lines[0]->Count;
+        int second_private_line_count = MainForm->animation->interface_controller->chat->private_lines[1]->Count;
         int second_private_row = 0;
         for (int j = second_private_top_line; j < second_private_line_count && second_private_top_line + 7 > j; j++)
         {
@@ -1644,32 +1643,32 @@ void InterfaceGraphics::DrawChatText()
     {
         private_top_line = MainForm->animation->interface_controller->chat->GetScrollOffset();
         private_line_count =
-            MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab]->Count;
+            MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab - 1]->Count;
         private_row = 0;
         i = private_top_line;
         while (i < private_line_count && private_top_line + 7 > i)
         {
-            if (MainForm->animation->interface_controller->chat->last_private_tab_lines[MainForm->animation->interface_controller->chat->active_tab]->Strings[i] ==
+            if (MainForm->animation->interface_controller->chat->private_colors[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[i] ==
                 "0")
                 MainForm->text_canvas->Font->Color = (TColor)GetThemeColor(MainForm->config->GetTextTheme(), 0);
-            if (MainForm->animation->interface_controller->chat->last_private_tab_lines[MainForm->animation->interface_controller->chat->active_tab]->Strings[i] ==
+            if (MainForm->animation->interface_controller->chat->private_colors[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[i] ==
                 "1")
                 MainForm->text_canvas->Font->Color = (TColor)GetThemeColor(MainForm->config->GetTextTheme(), 1);
-            if (MainForm->animation->interface_controller->chat->last_private_tab_lines[MainForm->animation->interface_controller->chat->active_tab]->Strings[i] ==
+            if (MainForm->animation->interface_controller->chat->private_colors[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[i] ==
                 "2")
                 MainForm->text_canvas->Font->Color = (TColor)GetThemeColor(MainForm->config->GetTextTheme(), 2);
-            if (MainForm->animation->interface_controller->chat->last_private_tab_lines[MainForm->animation->interface_controller->chat->active_tab]->Strings[i] ==
+            if (MainForm->animation->interface_controller->chat->private_colors[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[i] ==
                 "3")
                 MainForm->text_canvas->Font->Color = (TColor)GetThemeColor(MainForm->config->GetTextTheme(), 3);
-            if (MainForm->animation->interface_controller->chat->last_private_tab_lines[MainForm->animation->interface_controller->chat->active_tab]->Strings[i] ==
+            if (MainForm->animation->interface_controller->chat->private_colors[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[i] ==
                 "4")
                 MainForm->text_canvas->Font->Color = (TColor)GetThemeColor(MainForm->config->GetTextTheme(), 4);
-            if (MainForm->animation->interface_controller->chat->last_private_tab_lines[MainForm->animation->interface_controller->chat->active_tab]->Strings[i] ==
+            if (MainForm->animation->interface_controller->chat->private_colors[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[i] ==
                 "5")
                 MainForm->text_canvas->Font->Color = (TColor)GetThemeColor(MainForm->config->GetTextTheme(), 5);
-            MainForm->text_canvas->TextOut(StrToInt(MainForm->animation->interface_controller->chat->last_private_colors[MainForm->animation->interface_controller->chat->active_tab]->Strings[i]) +
+            MainForm->text_canvas->TextOut(StrToInt(MainForm->animation->interface_controller->chat->private_indents[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[i]) +
                 124, 14 * private_row + 332,
-                MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab]->Strings[i]);
+                MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[i]);
             private_row++;
             i++;
         }
@@ -1748,7 +1747,7 @@ void InterfaceGraphics::DrawChatText()
                 MainForm->text_canvas->Font->Color = (TColor)GetThemeColor(MainForm->config->GetTextTheme(), 4);
             if (MainForm->animation->interface_controller->chat->group_colors->Strings[m] == "5")
                 MainForm->text_canvas->Font->Color = (TColor)GetThemeColor(MainForm->config->GetTextTheme(), 5);
-            MainForm->text_canvas->TextOut(StrToInt(MainForm->animation->interface_controller->chat->private_lines[0]->Strings[m]) +
+            MainForm->text_canvas->TextOut(StrToInt(MainForm->animation->interface_controller->chat->group_indents->Strings[m]) +
                 124, 14 * group_row + 332, MainForm->animation->interface_controller->chat->group_lines->Strings[m]);
             group_row++;
             m++;

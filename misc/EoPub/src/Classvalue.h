@@ -6,8 +6,8 @@ struct ClassValue
 {
     int class_id;
     String name;
-    unsigned char parent_class_id;
     unsigned char stat_group;
+    unsigned char parent_class_id;
     unsigned short strength;
     unsigned short intelligence;
     unsigned short wisdom;

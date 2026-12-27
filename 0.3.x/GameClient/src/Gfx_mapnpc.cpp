@@ -17,8 +17,8 @@ NpcWrapper::NpcWrapper(int requested_id)
     has_resource = false;
     fail_count = 0;
     load_stage = 0;
-    was_used = false;
-    idle_ticks = 0;
+    fetched = false;
+    unfetched_frames = 0;
 }
 
 NpcWrapper::~NpcWrapper()

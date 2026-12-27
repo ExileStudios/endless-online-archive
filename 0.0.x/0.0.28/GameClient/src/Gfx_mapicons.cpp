@@ -45,11 +45,11 @@ void IconGraphics::AgeGraphics()
 {
     for (vector<IconWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
     {
-        if (!it->was_used && it->is_loaded)
-            it->idle_ticks++;
+        if (!it->fetched && it->is_loaded)
+            it->unfetched_frames++;
         else
-            it->idle_ticks = 0;
-        it->was_used = false;
+            it->unfetched_frames = 0;
+        it->fetched = false;
     }
 }
 
@@ -81,7 +81,7 @@ void IconGraphics::LoadPendingGraphic()
                 it->CreateResource();
                 GraphicSize size = it->resource->LoadSurface((int)open_library, it->graphic_id + 100);
                 it->is_loaded = true;
-                it->idle_ticks = 0;
+                it->unfetched_frames = 0;
                 pending_count--;
                 if (!pending_count)
                     queue_drained = true;
@@ -123,7 +123,7 @@ IconWrapper IconGraphics::GetGraphic(int graphic_id)
     {
         if (graphic_id == i->graphic_id && i->is_loaded)
         {
-            i->was_used = true;
+            i->fetched = true;
             break;
         }
     }
@@ -132,7 +132,7 @@ IconWrapper IconGraphics::GetGraphic(int graphic_id)
 
 void IconGraphics::QueueGraphic(int graphic_id)
 {
-    IconWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    IconWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }

@@ -43,9 +43,9 @@ LockerController::~LockerController()
 // Adds an item with its amount from the server's locker list.
 void LockerController::AddItem(int item_id, int amount)
 {
-    InventoryItem handle(item_id);
-    handle.amount = amount;
-    items.insert(items.end(), handle);
+    InventoryItem item(item_id);
+    item.amount = amount;
+    items.insert(items.end(), item);
 }
 
 // Shows the locker at the map tile with an empty list, closing other npc windows.

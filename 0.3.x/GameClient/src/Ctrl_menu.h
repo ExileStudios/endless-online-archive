@@ -30,8 +30,8 @@ enum MessageBoxKind
 struct MenuController
 {
     char connect_for_create_account;
-    char connect_for_login;
-    bool connect_for_recovery;
+    char connect_for_recovery;
+    bool connect_for_login;
     short new_gender;
     short new_hair_style;
     short new_hair_color;
@@ -78,9 +78,9 @@ struct MenuController
     bool hair_color_arrow_hover;
     bool skin_arrow_hover;
     bool corner_close_hover;
-    bool confirm_ok_hover;
     bool login_ok_button_hover;
     bool login_cancel_button_hover;
+    bool forgot_password_hover;
     bool intro_finished;
     int unused_value;
     bool create_account_enabled;
@@ -142,7 +142,7 @@ struct MenuController
     char is_entering_game;
     char map_needed;
     char item_file_needed;
-    char reserved_file_needed;
+    char guild_file_needed;
     char class_file_needed;
     char npc_file_needed;
     char skill_file_needed;
@@ -162,13 +162,13 @@ struct MenuController
     void StartRequestDelay();
     bool IsRequestDelayDone();
     void SetMapNeeded(char needed);
-    void SetReservedFileNeeded(char needed);
+    void SetGuildFileNeeded(char needed);
     void SetClassFileNeeded(char needed);
     void SetItemFileNeeded(char needed);
     void SetNpcFileNeeded(char needed);
     void SetSkillFileNeeded(char needed);
     char IsMapNeeded();
-    char IsReservedFileNeeded();
+    char IsGuildFileNeeded();
     char IsClassFileNeeded();
     char IsItemFileNeeded();
     char IsNpcFileNeeded();

@@ -134,9 +134,9 @@ GroupController::~GroupController()
 void GroupController::AddMember(int player_id, String name, int level, int leader_flag, int health_percent,
     char removable)
 {
-    GroupMember handle(player_id, name, level, leader_flag, health_percent);
-    handle.removable = removable;
-    members.insert(members.end(), handle);
+    GroupMember member(player_id, name, level, leader_flag, health_percent);
+    member.removable = removable;
+    members.insert(members.end(), member);
     OnMemberAdded();
     list_dirty = true;
 }

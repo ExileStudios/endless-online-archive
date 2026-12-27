@@ -636,7 +636,7 @@ TRect InterfaceGraphics::GetStatusIconRect(int icon, bool small_icon)
 }
 
 // One frame of the tile cursor.
-TRect InterfaceGraphics::GetWideCellRect(int frame)
+TRect InterfaceGraphics::GetTileCursorRect(int frame)
 {
     TRect tile_cursor_rect;
     tile_cursor_rect.left = 64 * frame;
@@ -736,14 +736,14 @@ TRect InterfaceGraphics::GetSmallTabButtonRect(int state, int tab)
 }
 
 // A notification's status mark on the hud icons: row 0 the translucent backing, rows 1 to 3 the marks.
-TRect InterfaceGraphics::GetInventoryWideButtonRect(int mark)
+TRect InterfaceGraphics::GetStatusMarkRect(int mark)
 {
-    TRect inventory_wide_button_rect;
-    inventory_wide_button_rect.left = 52;
-    inventory_wide_button_rect.top = 12 * mark;
-    inventory_wide_button_rect.right = 68;
-    inventory_wide_button_rect.bottom = 12 * mark + 11;
-    return inventory_wide_button_rect;
+    TRect status_mark_rect;
+    status_mark_rect.left = 52;
+    status_mark_rect.top = 12 * mark;
+    status_mark_rect.right = 68;
+    status_mark_rect.bottom = 12 * mark + 11;
+    return status_mark_rect;
 }
 
 InterfaceGraphics::~InterfaceGraphics()
@@ -820,7 +820,7 @@ void InterfaceGraphics::SaveScreenshot()
         {
             String screen_folder = MainForm->config->GetAppPath() + "/screen/";
             String relative_folder = ".\\screen\\";
-            String lp_file_name;
+            String file_path;
             // Numbers are tried in order; with every name taken nothing is saved.
             for (int file_number = 1; file_number <= 999; file_number++)
             {
@@ -831,10 +831,10 @@ void InterfaceGraphics::SaveScreenshot()
                     number_text = "0" + IntToStr(file_number);
                 if (file_number >= 100 && file_number <= 999)
                     number_text = IntToStr(file_number);
-                lp_file_name = relative_folder + "ENDL" + number_text + ".BMP";
-                if (access(lp_file_name.c_str(), 0))
+                file_path = relative_folder + "ENDL" + number_text + ".BMP";
+                if (access(file_path.c_str(), 0))
                 {
-                    MainForm->OffscreenSurface->SaveToFile(MainForm->Dx_Draw1, lp_file_name);
+                    MainForm->OffscreenSurface->SaveToFile(MainForm->Dx_Draw1, file_path);
                     MainForm->sfx->PlaySfx(SfxSound_ScreenCapture);
                     break;
                 }
@@ -849,11 +849,12 @@ void InterfaceGraphics::SaveScreenshot()
 
 void InterfaceGraphics::LoadSurface(TDx_DrawSurface *surface, int library, int resource_id)
 {
-    LoadSurfaceAt(surface, library, resource_id, 0, 0);
+    LoadResourceSurface(surface, library, resource_id, 0, 0);
 }
 
 // Loads the library's bitmap onto the surface; false when it cannot.
-bool InterfaceGraphics::LoadSurfaceAt(TDx_DrawSurface *surface, int library, int resource_id, int x, int y)
+bool InterfaceGraphics::LoadResourceSurface(TDx_DrawSurface *surface, int library, int resource_id, int fallback_width,
+    int fallback_height)
 {
     if (!MainForm->gfx_transfers->LoadResourceBitmap(library, resource_id))
         return false;
@@ -1036,7 +1037,7 @@ void InterfaceGraphics::LoadScrollIcons(int library, int resource_id)
 
 void InterfaceGraphics::LoadElementIcons(int library, int resource_id)
 {
-    LoadSurfaceAt(element_icons, library, resource_id, 17, 47);
+    LoadResourceSurface(element_icons, library, resource_id, 17, 47);
     element_icons->SetColorKey(DDCKEY_SRCBLT, color_key);
 }
 
@@ -1078,7 +1079,7 @@ void InterfaceGraphics::DrawChatModeIcon()
     }
     if (input_text.Length() <= 0)
         mode = 0;
-    // A global message on the restricted map, or while global messages are not allowed, clears the input.
+    // A global message on the jail map, or while global messages are not allowed, clears the input.
     else if (input_text[1] == '!')
         mode = 2;
     else if (input_text[1] == '"' || String(input_text[1]) == "'")
@@ -1107,7 +1108,7 @@ void InterfaceGraphics::DrawChatModeIcon()
     }
     else if (input_text[1] == '~')
     {
-        if (MainForm->map->GetMapId() == MainForm->animation->game->restricted_map_id)
+        if (MainForm->map->GetMapId() == MainForm->animation->game->jail_map_id)
         {
             MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Warning,
                 MainForm->strings->GetText(GameText_YouCannotUseGlobal));
@@ -1390,7 +1391,7 @@ void InterfaceGraphics::DrawPlayerListText()
         MainForm->fonts->DrawString(124, (short)(14 * row) + 350,
             MainForm->animation->interface_controller->player_list->shown_names->Strings[i]);
         MainForm->fonts->DrawString(261, (short)(14 * row) + 350,
-            MainForm->animation->interface_controller->player_list->shown_second_texts->Strings[i]);
+            MainForm->animation->interface_controller->player_list->shown_titles->Strings[i]);
         MainForm->fonts->DrawString(405, (short)(14 * row) + 350,
             MainForm->animation->interface_controller->player_list->shown_guild_tags->Strings[i]);
         MainForm->fonts->DrawString(460, (short)(14 * row) + 350,
@@ -1412,7 +1413,7 @@ void InterfaceGraphics::DrawChatPanel()
     if (MainForm->animation->interface_controller->chat->active_tab == 1)
     {
         first_private_top_line = MainForm->animation->interface_controller->chat->GetScrollOffset();
-        int first_private_line_count = MainForm->animation->interface_controller->chat->private_tab_lines[0]->Count;
+        int first_private_line_count = MainForm->animation->interface_controller->chat->private_lines[0]->Count;
         int first_private_row = 0;
         for (int i = first_private_top_line; i < first_private_line_count && first_private_top_line + 7 > i; i++)
         {
@@ -1439,8 +1440,7 @@ void InterfaceGraphics::DrawChatPanel()
     if (MainForm->animation->interface_controller->chat->active_tab == 2)
     {
         int second_private_top_line = MainForm->animation->interface_controller->chat->GetScrollOffset();
-        int second_private_line_count =
-            MainForm->animation->interface_controller->chat->last_private_tab_lines[0]->Count;
+        int second_private_line_count = MainForm->animation->interface_controller->chat->private_lines[1]->Count;
         int second_private_row = 0;
         for (int j = second_private_top_line; j < second_private_line_count && second_private_top_line + 7 > j; j++)
         {
@@ -1589,7 +1589,7 @@ void InterfaceGraphics::DrawChatText()
     int private_line_count;
     int private_row;
     int private_index;
-    int local_top;
+    int local_top_line;
     MainForm->fonts->face = 1;
     MainForm->fonts->size = 8;
     // A tab's label is lit while open, and marked while it holds unread lines.
@@ -1642,27 +1642,27 @@ void InterfaceGraphics::DrawChatText()
     {
         private_top_line = MainForm->animation->interface_controller->chat->GetScrollOffset();
         private_line_count =
-            MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab]->Count;
+            MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab - 1]->Count;
         private_row = 0;
         for (private_index = private_top_line;
             private_index < private_line_count && private_top_line + 7 > private_index; private_index++)
         {
             String private_color =
-                MainForm->animation->interface_controller->chat->last_private_tab_lines[MainForm->animation->interface_controller->chat->active_tab]->Strings[private_index];
+                MainForm->animation->interface_controller->chat->private_colors[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[private_index];
             MainForm->fonts->color = GetCodeColor(private_color);
-            MainForm->fonts->DrawString((short)StrToInt(MainForm->animation->interface_controller->chat->last_private_colors[MainForm->animation->interface_controller->chat->active_tab]->Strings[private_index]) +
+            MainForm->fonts->DrawString((short)StrToInt(MainForm->animation->interface_controller->chat->private_indents[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[private_index]) +
                 124, (short)(14 * private_row) + 332,
-                MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab]->Strings[private_index]);
+                MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[private_index]);
             private_row++;
         }
     }
     if (MainForm->animation->interface_controller->chat->active_tab == 3)
     {
-        local_top = MainForm->animation->interface_controller->chat->GetScrollOffset();
+        local_top_line = MainForm->animation->interface_controller->chat->GetScrollOffset();
         int local_line_count = MainForm->animation->interface_controller->chat->local_lines->Count;
         int local_row = 0;
         int j;
-        for (j = local_top; j < local_line_count && local_top + 7 > j; j++)
+        for (j = local_top_line; j < local_line_count && local_top_line + 7 > j; j++)
         {
             String local_color = MainForm->animation->interface_controller->chat->local_colors->Strings[j];
             MainForm->fonts->color = GetCodeColor(local_color);
@@ -1700,7 +1700,7 @@ void InterfaceGraphics::DrawChatText()
         {
             String group_color = MainForm->animation->interface_controller->chat->group_colors->Strings[m];
             MainForm->fonts->color = GetCodeColor(group_color);
-            MainForm->fonts->DrawString((short)StrToInt(MainForm->animation->interface_controller->chat->private_lines[0]->Strings[m]) +
+            MainForm->fonts->DrawString((short)StrToInt(MainForm->animation->interface_controller->chat->group_indents->Strings[m]) +
                 124, (short)(14 * group_row) + 332,
                 MainForm->animation->interface_controller->chat->group_lines->Strings[m]);
             group_row++;

@@ -28,7 +28,7 @@ enum AmountBoxKind
 {
     AmountBoxKind_DropItem = 1,
     AmountBoxKind_JunkItem = 2,
-    AmountBoxKind_Amount = 3,
+    AmountBoxKind_GiveItem = 3,
     AmountBoxKind_TradeAddItem = 4,
     AmountBoxKind_ChestAddItem = 5,
     AmountBoxKind_BankDeposit = 6,
@@ -97,8 +97,8 @@ enum InputBoxKind
     InputBoxKind_RemoveGuildMember = 4,
     InputBoxKind_GuildMemberList = 5,
     InputBoxKind_WeddingPartner = 6,
-    InputBoxKind_LawOption1 = 7,
-    InputBoxKind_LawOption2 = 8,
+    InputBoxKind_MarriageApproval = 7,
+    InputBoxKind_Divorce = 8,
     InputBoxKind_FindSkill = 9,
     InputBoxKind_HelpQuestion = 10,
     InputBoxKind_InnAnswer = 11,
@@ -117,10 +117,10 @@ enum LargeBoxKind
 // character's actions: walking, sitting, attacking, emotes and using tiles.
 struct GameController
 {
-    int restricted_map_id;
-    int welcome_value_a;
-    int welcome_value_b;
-    int welcome_value_c;
+    int jail_map_id;
+    int rescue_map_id;
+    int rescue_x;
+    int rescue_y;
     bool form_ok_hovered;
     bool form_cancel_hovered;
     int form_row_count;
@@ -132,11 +132,7 @@ struct GameController
     short form_row_char_filters[INPUT_FORM_MAX_ROWS];
     short form_row_max_lengths[INPUT_FORM_MAX_ROWS];
     short form_row_case_modes[INPUT_FORM_MAX_ROWS];
-    char form_row_password_flags[1];
-    char second_row_password_flags[1];
-    char third_row_password_flags[1];
-    char fourth_row_password_flags[1];
-    char fifth_row_password_flags[21];
+    char form_row_password_flags[INPUT_FORM_MAX_ROWS];
     bool form_visible;
     int form_x;
     int form_y;

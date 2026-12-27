@@ -50,7 +50,7 @@ void BossBars::Update()
 }
 
 // Sets the health percent of a boss's bar, kept to 0 to 100, giving the npc a free bar when it has none.
-void BossBars::ShowHealth(int npc_index, int npc_id, int percent, char was_hit)
+void BossBars::ShowHealth(int npc_index, int npc_id, int percent, char was_killed)
 {
     BossBar *bar;
     if (percent < 0)
@@ -62,21 +62,21 @@ void BossBars::ShowHealth(int npc_index, int npc_id, int percent, char was_hit)
         bar = bars[i];
         if (bar->npc_index == npc_index)
         {
-            ApplyHealth(bar, percent, was_hit);
+            ApplyHealth(bar, percent, was_killed);
             bar->has_health = true;
             return;
         }
     }
     unsigned char slot = FindFreeBar();
     bars[slot]->Show(npc_index, npc_id - 1);
-    ApplyHealth(bars[slot], percent, was_hit);
+    ApplyHealth(bars[slot], percent, was_killed);
 }
 
-// Sets the bar's health percent and its time; a hit starts it blinking from empty.
-void BossBars::ApplyHealth(BossBar *bar, int percent, char was_hit)
+// Sets the bar's health percent and its time; a kill empties it and starts it blinking.
+void BossBars::ApplyHealth(BossBar *bar, int percent, char was_killed)
 {
     bar->health_percent = percent;
-    if (was_hit)
+    if (was_killed)
     {
         bar->is_blinking = true;
         bar->blink_counter = 0;
@@ -145,7 +145,7 @@ int BossBars::ScanNpcs()
                         bar->health_percent = 100;
                     bar->has_health = true;
                 }
-                if (npc.killed_by_hit)
+                if (npc.killed_by_player)
                 {
                     bar->is_blinking = true;
                     bar->blink_counter = 0;

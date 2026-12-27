@@ -11,8 +11,8 @@ struct SubItemWrapper
     short width;
     short height;
     char is_loaded;
-    char was_used;
-    unsigned short idle_ticks;
+    char fetched;
+    unsigned short unfetched_frames;
 
     SubItemWrapper(int requested_id);
     ~SubItemWrapper();

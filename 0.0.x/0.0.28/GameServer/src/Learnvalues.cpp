@@ -143,7 +143,7 @@ LearnItemVal LearnValues::GetSkill(int master_id, int skill_id)
     return result;
 }
 
-void Learnvalues_UnusedLiterals1()
+void UnusedMapFileTexts()
 {
     "EMF";
     "dsm001.emf";

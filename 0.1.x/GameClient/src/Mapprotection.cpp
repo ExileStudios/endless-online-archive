@@ -109,7 +109,7 @@ void MapController::ReadMapChecksum(int map_number)
 {
     int file;
     int size;
-    char *file_handle;
+    char *buffer;
     String data;
     try
     {
@@ -121,13 +121,13 @@ void MapController::ReadMapChecksum(int map_number)
         file = FileOpen(data.c_str(), fmOpenRead);
         size = FileSeek(file, 0, 2);
         FileSeek(file, 0, 0);
-        file_handle = new char[size + 1];
-        FileRead(file, file_handle, size);
+        buffer = new char[size + 1];
+        FileRead(file, buffer, size);
         FileClose(file);
-        data = file_handle;
+        data = buffer;
         file_size = size;
         data.SetLength(size);
-        delete[] file_handle;
+        delete[] buffer;
         if (data[1] != 'E' || data[2] != 'M' || data[3] != 'F')
         {
             checksum_high = 0;
@@ -145,16 +145,16 @@ void MapController::ReadMapChecksum(int map_number)
 // Writes the downloaded map data to the map's file.
 void MapController::SaveMapFile(int map_number)
 {
-    String lp_file_name = IntToStr(map_number);
-    int i = lp_file_name.Length();
+    String file_name = IntToStr(map_number);
+    int i = file_name.Length();
     for (; i <= 4; i++)
-        lp_file_name.Insert("0", 0);
-    lp_file_name.Insert("./maps/", 0);
-    lp_file_name.Insert(".emf", lp_file_name.Length() + 1);
-    basic_ofstream<char, char_traits<char> > handle;
-    handle.open(lp_file_name.c_str(), std::ios::binary);
-    handle << map_data.c_str();
-    handle.close();
+        file_name.Insert("0", 0);
+    file_name.Insert("./maps/", 0);
+    file_name.Insert(".emf", file_name.Length() + 1);
+    basic_ofstream<char, char_traits<char> > file;
+    file.open(file_name.c_str(), std::ios::binary);
+    file << map_data.c_str();
+    file.close();
 }
 
 // Loads a map file into the tile layers and object lists, then starts or stops the map's music.
@@ -167,9 +167,9 @@ void MapController::LoadMap(int map_number)
 {
     int spec_x;
     int spec_y;
-    int h_file;
-    int n_number_of_bytes_to_read;
-    char *file_handle;
+    int file_handle;
+    int file_size;
+    char *buffer;
     String data;
     try
     {
@@ -179,15 +179,15 @@ void MapController::LoadMap(int map_number)
             data.Insert("0", 0);
         data.Insert("./maps/", 0);
         data.Insert(".emf", data.Length() + 1);
-        h_file = FileOpen(data.c_str(), fmOpenRead);
-        n_number_of_bytes_to_read = FileSeek(h_file, 0, 2);
-        FileSeek(h_file, 0, 0);
-        file_handle = new char[n_number_of_bytes_to_read + 1];
-        FileRead(h_file, file_handle, n_number_of_bytes_to_read);
-        FileClose(h_file);
-        data = file_handle;
-        data.SetLength(n_number_of_bytes_to_read);
-        delete[] file_handle;
+        file_handle = FileOpen(data.c_str(), fmOpenRead);
+        file_size = FileSeek(file_handle, 0, 2);
+        FileSeek(file_handle, 0, 0);
+        buffer = new char[file_size + 1];
+        FileRead(file_handle, buffer, file_size);
+        FileClose(file_handle);
+        data = buffer;
+        data.SetLength(file_size);
+        delete[] buffer;
         if (data[1] != 'E' || data[2] != 'M' || data[3] != 'F')
             return;
         String header = MainForm->net_client->DeobfuscateString(data.SubString(8, 24));
@@ -200,7 +200,7 @@ void MapController::LoadMap(int map_number)
         width = MainForm->net_client->DecodeNumber(data.SubString(38, 1));
         height = MainForm->net_client->DecodeNumber(data.SubString(39, 1));
         int count;
-        int row_count;
+        int row_spec_count;
         int fill_tile = MainForm->net_client->DecodeNumber(data.SubString(40, 2));
         int minimap_setting = MainForm->net_client->DecodeNumber(data.SubString(42, 1));
         int item_setting = MainForm->net_client->DecodeNumber(data.SubString(43, 1));
@@ -258,9 +258,9 @@ void MapController::LoadMap(int map_number)
         for (int jj = 0; jj < count; jj++)
         {
             spec_y = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
-            row_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
+            row_spec_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
             data.Delete(1, 2);
-            for (int kk = 0; kk < row_count; kk++)
+            for (int kk = 0; kk < row_spec_count; kk++)
             {
                 spec_x = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
                 int spec = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
@@ -300,9 +300,9 @@ void MapController::LoadMap(int map_number)
         for (int mm = 0; mm < count; mm++)
         {
             spec_y = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
-            row_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
+            row_spec_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
             data.Delete(1, 2);
-            for (int nn = 0; nn < row_count; nn++)
+            for (int nn = 0; nn < row_spec_count; nn++)
             {
                 spec_x = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
                 // A warp record: x, map, destination x and y, level, door.
@@ -330,9 +330,9 @@ void MapController::LoadMap(int map_number)
         for (int ground_row = 0; ground_row < count; ground_row++)
         {
             spec_y = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
-            row_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
+            row_spec_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
             data.Delete(1, 2);
-            for (int ground_column = 0; ground_column < row_count; ground_column++)
+            for (int ground_column = 0; ground_column < row_spec_count; ground_column++)
             {
                 spec_x = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
                 ground_tiles[spec_x][spec_y] = MainForm->net_client->DecodeNumber(data.SubString(2, 2));
@@ -344,9 +344,9 @@ void MapController::LoadMap(int map_number)
         for (int object_row = 0; object_row < count; object_row++)
         {
             spec_y = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
-            row_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
+            row_spec_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
             data.Delete(1, 2);
-            for (int object_column = 0; object_column < row_count; object_column++)
+            for (int object_column = 0; object_column < row_spec_count; object_column++)
             {
                 spec_x = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
                 objects[spec_x][spec_y] = MainForm->net_client->DecodeNumber(data.SubString(2, 2));
@@ -358,9 +358,9 @@ void MapController::LoadMap(int map_number)
         for (int mask_row = 0; mask_row < count; mask_row++)
         {
             spec_y = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
-            row_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
+            row_spec_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
             data.Delete(1, 2);
-            for (int mask_column = 0; mask_column < row_count; mask_column++)
+            for (int mask_column = 0; mask_column < row_spec_count; mask_column++)
             {
                 spec_x = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
                 masks[spec_x][spec_y] = MainForm->net_client->DecodeNumber(data.SubString(2, 2));
@@ -372,9 +372,9 @@ void MapController::LoadMap(int map_number)
         for (int wall_row = 0; wall_row < count; wall_row++)
         {
             spec_y = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
-            row_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
+            row_spec_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
             data.Delete(1, 2);
-            for (int wall_column = 0; wall_column < row_count; wall_column++)
+            for (int wall_column = 0; wall_column < row_spec_count; wall_column++)
             {
                 spec_x = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
                 walls[spec_x][spec_y] = MainForm->net_client->DecodeNumber(data.SubString(2, 2));
@@ -386,9 +386,9 @@ void MapController::LoadMap(int map_number)
         for (int next_row_wall_row = 0; next_row_wall_row < count; next_row_wall_row++)
         {
             spec_y = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
-            row_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
+            row_spec_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
             data.Delete(1, 2);
-            for (int next_row_wall_column = 0; next_row_wall_column < row_count; next_row_wall_column++)
+            for (int next_row_wall_column = 0; next_row_wall_column < row_spec_count; next_row_wall_column++)
             {
                 spec_x = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
                 walls_next_row[spec_x][spec_y] = MainForm->net_client->DecodeNumber(data.SubString(2, 2));
@@ -400,9 +400,9 @@ void MapController::LoadMap(int map_number)
         for (int top_row = 0; top_row < count; top_row++)
         {
             spec_y = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
-            row_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
+            row_spec_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
             data.Delete(1, 2);
-            for (int top_column = 0; top_column < row_count; top_column++)
+            for (int top_column = 0; top_column < row_spec_count; top_column++)
             {
                 spec_x = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
                 top_tiles[spec_x][spec_y] = MainForm->net_client->DecodeNumber(data.SubString(2, 2));
@@ -414,9 +414,9 @@ void MapController::LoadMap(int map_number)
         for (int overlay_row = 0; overlay_row < count; overlay_row++)
         {
             spec_y = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
-            row_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
+            row_spec_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
             data.Delete(1, 2);
-            for (int overlay_column = 0; overlay_column < row_count; overlay_column++)
+            for (int overlay_column = 0; overlay_column < row_spec_count; overlay_column++)
             {
                 spec_x = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
                 overlay_tiles[spec_x][spec_y] = MainForm->net_client->DecodeNumber(data.SubString(2, 2));
@@ -428,9 +428,9 @@ void MapController::LoadMap(int map_number)
         for (int blend_row = 0; blend_row < count; blend_row++)
         {
             spec_y = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
-            row_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
+            row_spec_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
             data.Delete(1, 2);
-            for (int blend_column = 0; blend_column < row_count; blend_column++)
+            for (int blend_column = 0; blend_column < row_spec_count; blend_column++)
             {
                 spec_x = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
                 blend_tiles[spec_x][spec_y] = MainForm->net_client->DecodeNumber(data.SubString(2, 2));
@@ -442,9 +442,9 @@ void MapController::LoadMap(int map_number)
         for (int top_mask_row = 0; top_mask_row < count; top_mask_row++)
         {
             spec_y = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
-            row_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
+            row_spec_count = MainForm->net_client->DecodeNumber(data.SubString(2, 1));
             data.Delete(1, 2);
-            for (int top_mask_column = 0; top_mask_column < row_count; top_mask_column++)
+            for (int top_mask_column = 0; top_mask_column < row_spec_count; top_mask_column++)
             {
                 spec_x = MainForm->net_client->DecodeNumber(data.SubString(1, 1));
                 top_masks[spec_x][spec_y] = MainForm->net_client->DecodeNumber(data.SubString(2, 2));
@@ -556,8 +556,8 @@ void MapController::SetChestKey(int x, int y, int key)
     }
     if (!found)
     {
-        MapObject handle(x, y, key);
-        chest_keys.insert(chest_keys.end(), handle);
+        MapObject chest_key(x, y, key);
+        chest_keys.insert(chest_keys.end(), chest_key);
     }
 }
 
@@ -623,27 +623,27 @@ void MapController::AddDoor(int x, int y, int key)
     }
     if (!found)
     {
-        MapDoor handle(x, y, key);
-        doors.insert(doors.end(), handle);
+        MapDoor door(x, y, key);
+        doors.insert(doors.end(), door);
     }
 }
 
 void MapController::SetTileSpec(int x, int y, int spec)
 {
-    MapObject handle(x, y, spec);
-    tile_specs.insert(tile_specs.end(), handle);
+    MapObject map_object(x, y, spec);
+    tile_specs.insert(tile_specs.end(), map_object);
 }
 
 void MapController::AddWarp(int x, int y, int dest_map, int level_required, int dest_x, int dest_y)
 {
-    MapWarp handle(x, y, dest_map, level_required, dest_x, dest_y);
-    warps.insert(warps.end(), handle);
+    MapWarp warp(x, y, dest_map, level_required, dest_x, dest_y);
+    warps.insert(warps.end(), warp);
 }
 
 void MapController::AddSign(int x, int y, String text)
 {
-    MapSign handle(x, y, text);
-    signs.insert(signs.end(), handle);
+    MapSign sign(x, y, text);
+    signs.insert(signs.end(), sign);
 }
 
 void MapController::SetWarpTimeoutAction(int action)
@@ -984,8 +984,8 @@ void MapController::UpdateCursorTile(int screen_x, int screen_y)
     int shifted_y = screen_y + 640;
     shifted_x = screen_x + 620;
     int tile_offset_y = (shifted_y + 4 - shifted_x / 2) / 32;
-    int adjusted_y = (shifted_y - -shifted_x / 2) / 32;
-    cursor_x = adjusted_y + center_x - 39;
+    int tile_offset_x = (shifted_y - -shifted_x / 2) / 32;
+    cursor_x = tile_offset_x + center_x - 39;
     cursor_y = tile_offset_y + center_y - 10;
     if (cursor_x != last_cursor_x || cursor_y != last_cursor_y)
         cursor_moved = true;

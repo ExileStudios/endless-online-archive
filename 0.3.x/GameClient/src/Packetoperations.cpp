@@ -79,7 +79,7 @@ void PacketOperator::SendAccountCreate(String account_name, String password, Str
     String email, String signup_code)
 {
     unsigned long name_size;
-    unsigned long serial;
+    unsigned long volume_serial_number;
     unsigned long maximum_component_length;
     unsigned long file_system_flags;
     char buffer[16];
@@ -91,36 +91,36 @@ void PacketOperator::SendAccountCreate(String account_name, String password, Str
         buffer[0] = 0;
         GetComputerNameA(buffer, &name_size);
         String computer_name = buffer;
-        GetVolumeInformationA("c:\\", volume_name_buffer, 1000, &serial, &maximum_component_length, &file_system_flags,
-            file_system_name_buffer, 1000);
-        String serial_text = serial;
+        GetVolumeInformationA("c:\\", volume_name_buffer, 1000, &volume_serial_number, &maximum_component_length,
+            &file_system_flags, file_system_name_buffer, 1000);
+        String serial_text = volume_serial_number;
         // Each is cut to 32 characters.
         if (computer_name.Length() >= 33)
             computer_name = computer_name.SubString(1, 32);
         if (serial_text.Length() >= 33)
             serial_text = serial_text.SubString(1, 32);
-        String packet = MainForm->net_client->EncodeNumber(MainForm->net_client->GetSessionId(), 2);
-        packet = packet + String(ByteToChar(TOKEN_BREAK_BYTE));
-        packet = packet + account_name;
-        packet = packet + String(ByteToChar(TOKEN_BREAK_BYTE));
-        packet = packet + password;
-        packet = packet + String(ByteToChar(TOKEN_BREAK_BYTE));
-        packet = packet + real_name;
-        packet = packet + String(ByteToChar(TOKEN_BREAK_BYTE));
-        packet = packet + location;
-        packet = packet + String(ByteToChar(TOKEN_BREAK_BYTE));
-        packet = packet + email;
-        packet = packet + String(ByteToChar(TOKEN_BREAK_BYTE));
-        packet = packet + computer_name;
-        packet = packet + String(ByteToChar(TOKEN_BREAK_BYTE));
-        packet = packet + serial_text;
-        packet = packet + String(ByteToChar(TOKEN_BREAK_BYTE));
+        String payload = MainForm->net_client->EncodeNumber(MainForm->net_client->GetSessionId(), 2);
+        payload = payload + String(ByteToChar(TOKEN_BREAK_BYTE));
+        payload = payload + account_name;
+        payload = payload + String(ByteToChar(TOKEN_BREAK_BYTE));
+        payload = payload + password;
+        payload = payload + String(ByteToChar(TOKEN_BREAK_BYTE));
+        payload = payload + real_name;
+        payload = payload + String(ByteToChar(TOKEN_BREAK_BYTE));
+        payload = payload + location;
+        payload = payload + String(ByteToChar(TOKEN_BREAK_BYTE));
+        payload = payload + email;
+        payload = payload + String(ByteToChar(TOKEN_BREAK_BYTE));
+        payload = payload + computer_name;
+        payload = payload + String(ByteToChar(TOKEN_BREAK_BYTE));
+        payload = payload + serial_text;
+        payload = payload + String(ByteToChar(TOKEN_BREAK_BYTE));
         if (signup_code.Length() == 7)
         {
-            packet = packet + signup_code;
-            packet = packet + String(ByteToChar(TOKEN_BREAK_BYTE));
+            payload = payload + signup_code;
+            payload = payload + String(ByteToChar(TOKEN_BREAK_BYTE));
         }
-        MainForm->net_client->SendPacket(AC_NEW, OP_ACCOUNT, packet);
+        MainForm->net_client->SendPacket(AC_NEW, OP_ACCOUNT, payload);
     }
 }
 
@@ -364,10 +364,10 @@ void PacketOperator::SendSpellChant(int spell_id)
 {
     TTimeStamp now;
     now = DateTimeToTimeStamp(Now());
-    int timestamp = now.Time / 10;
+    int tick = now.Time / 10;
     MainForm->net_client->CommitActionTime();
     String packet = MainForm->net_client->EncodeNumber(spell_id, 2);
-    packet = packet + MainForm->net_client->EncodeNumber(timestamp, 3);
+    packet = packet + MainForm->net_client->EncodeNumber(tick, 3);
     MainForm->net_client->SendPacket(AC_REQUEST, OP_MAGIC, packet);
 }
 
@@ -643,24 +643,24 @@ void PacketOperator::RequestQuestDialog(int npc_index, int quest_id)
 }
 
 // Answers the quest dialog with ok.
-void PacketOperator::SendQuestDialogOk(int dialog_echo_a, int quest_id, int dialog_echo_b)
+void PacketOperator::SendQuestDialogOk(int dialog_id, int quest_id, int behavior_id)
 {
     String packet = MainForm->net_client->EncodeNumber(MainForm->net_client->GetSessionId(), 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_a, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(dialog_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(quest_id, 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_b, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(behavior_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(1, 1);
     packet = packet + MainForm->net_client->EncodeNumber(0, 1);
     MainForm->net_client->SendPacket(AC_CONFIRM, OP_QUEST, packet);
 }
 
 // Picks a link of the quest dialog.
-void PacketOperator::SendQuestDialogLink(int dialog_echo_a, int quest_id, int dialog_echo_b, int link_id)
+void PacketOperator::SendQuestDialogLink(int dialog_id, int quest_id, int behavior_id, int link_id)
 {
     String packet = MainForm->net_client->EncodeNumber(MainForm->net_client->GetSessionId(), 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_a, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(dialog_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(quest_id, 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_b, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(behavior_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(2, 1);
     packet = packet + MainForm->net_client->EncodeNumber(link_id, 1);
     MainForm->net_client->SendPacket(AC_CONFIRM, OP_QUEST, packet);
@@ -703,8 +703,8 @@ void PacketOperator::RequestLawOpen(int npc_index)
     MainForm->net_client->SendPacket(AC_OPEN, OP_LAW, packet);
 }
 
-// The first request of the law window: kind 1, session_value, then the text typed in, of 4 letters or more.
-void PacketOperator::SendLawMenuOption1Request(int session_value, String name)
+// Asks for the approval of a marriage: kind 1, session_value, then the name typed in, of 4 letters or more.
+void PacketOperator::RequestMarriageApproval(int session_value, String name)
 {
     String packet = MainForm->net_client->EncodeNumber(1, 1);
     packet = packet + MainForm->net_client->EncodeNumber(session_value, 4);
@@ -714,8 +714,8 @@ void PacketOperator::SendLawMenuOption1Request(int session_value, String name)
         MainForm->net_client->SendPacket(AC_REQUEST, OP_LAW, packet);
 }
 
-// The second request of the law window: kind 2, session_value, then the text typed in, of 4 letters or more.
-void PacketOperator::SendLawMenuOption2Request(int session_value, String name)
+// Asks for a divorce: kind 2, session_value, then the name typed in, of 4 letters or more.
+void PacketOperator::RequestDivorce(int session_value, String name)
 {
     String packet = MainForm->net_client->EncodeNumber(2, 1);
     packet = packet + MainForm->net_client->EncodeNumber(session_value, 4);
@@ -1005,20 +1005,20 @@ void PacketOperator::RequestJukeboxOpen(TPoint position)
 }
 
 // Asks the jukebox at a tile to play a song.
-void PacketOperator::SendJukeboxRequest(TPoint x, int y)
+void PacketOperator::SendJukeboxRequest(TPoint position, int song_id)
 {
-    String packet = MainForm->net_client->EncodeNumber(x.x, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(x.y, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(y, 2);
+    String packet = MainForm->net_client->EncodeNumber(position.x, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(position.y, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(song_id, 2);
     if (packet.Length() >= 1)
         MainForm->net_client->SendPacket(AC_PLAY, OP_MUSIC, packet);
 }
 
 // Opens the door at a tile.
-void PacketOperator::SendOpenDoor(int instrument_id, int note_id)
+void PacketOperator::SendOpenDoor(int x, int y)
 {
-    String packet = MainForm->net_client->EncodeNumber(instrument_id, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(note_id, 1);
+    String packet = MainForm->net_client->EncodeNumber(x, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(y, 1);
     if (packet.Length() >= 1)
         MainForm->net_client->SendPacket(AC_OPEN, OP_DOOR, packet);
 }
@@ -1175,10 +1175,10 @@ void PacketOperator::RequestGameData()
 }
 
 // Opens the chest at a tile.
-void PacketOperator::RequestChestOpen(TPoint player_id)
+void PacketOperator::RequestChestOpen(TPoint position)
 {
-    String packet = MainForm->net_client->EncodeNumber(player_id.x, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(player_id.y, 1);
+    String packet = MainForm->net_client->EncodeNumber(position.x, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(position.y, 1);
     if (packet.Length() >= 1)
         MainForm->net_client->SendPacket(AC_OPEN, OP_CHEST, packet);
 }
@@ -1195,20 +1195,20 @@ void PacketOperator::SendChestAddItem(TPoint position, int item_id, int amount)
 }
 
 // Takes an item out of the chest at a tile.
-void PacketOperator::SendChestTakeItem(TPoint item_id, int amount)
+void PacketOperator::SendChestTakeItem(TPoint position, int item_id)
 {
-    String packet = MainForm->net_client->EncodeNumber(item_id.x, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(item_id.y, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(amount, 2);
+    String packet = MainForm->net_client->EncodeNumber(position.x, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(position.y, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(item_id, 2);
     if (packet.Length() >= 1)
         MainForm->net_client->SendPacket(AC_GET, OP_CHEST, packet);
 }
 
 // Opens the locker at a tile.
-void PacketOperator::RequestLockerOpen(TPoint item_id)
+void PacketOperator::RequestLockerOpen(TPoint position)
 {
-    String packet = MainForm->net_client->EncodeNumber(item_id.x, 1);
-    packet = packet + MainForm->net_client->EncodeNumber(item_id.y, 1);
+    String packet = MainForm->net_client->EncodeNumber(position.x, 1);
+    packet = packet + MainForm->net_client->EncodeNumber(position.y, 1);
     if (packet.Length() >= 1)
         MainForm->net_client->SendPacket(AC_OPEN, OP_LOCKER, packet);
 }

@@ -21,7 +21,7 @@ BarberController::~BarberController()
 {
 }
 
-// Opens the window with a preview copy of the player (id 999999) and the price: 200 gold a level, 200 at least.
+// Opens the window with a preview copy of the player (id 999999) and the price: 20 gold a level, 20 at least.
 void BarberController::Open(int session_id)
 {
     Sleep(1);

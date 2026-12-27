@@ -35,22 +35,22 @@ void PacketOperator::SendFindPlayer(String name)
 void PacketOperator::SendAccountCreate(String account_name, String password, String real_name, String location,
     String email)
 {
-    DWORD nSize;
-    DWORD VolumeSerialNumber;
-    DWORD MaximumComponentLength;
-    DWORD FileSystemFlags;
-    char Buffer[16];
-    char VolumeNameBuffer[VOLUME_NAME_BUFFER_SIZE];
-    char FileSystemNameBuffer[FILE_SYSTEM_NAME_BUFFER_SIZE];
+    DWORD name_size;
+    DWORD volume_serial_number;
+    DWORD maximum_component_length;
+    DWORD file_system_flags;
+    char buffer[16];
+    char volume_name_buffer[VOLUME_NAME_BUFFER_SIZE];
+    char file_system_name_buffer[FILE_SYSTEM_NAME_BUFFER_SIZE];
     if (MainForm->net_client->GetSessionId() >= 1)
     {
-        nSize = 16;
-        Buffer[0] = 0;
-        GetComputerNameA(Buffer, &nSize);
-        String computer_name = Buffer;
-        GetVolumeInformationA("c:\\", VolumeNameBuffer, 1000, &VolumeSerialNumber, &MaximumComponentLength,
-            &FileSystemFlags, FileSystemNameBuffer, 1000);
-        String serial_text = VolumeSerialNumber;
+        name_size = 16;
+        buffer[0] = 0;
+        GetComputerNameA(buffer, &name_size);
+        String computer_name = buffer;
+        GetVolumeInformationA("c:\\", volume_name_buffer, 1000, &volume_serial_number, &maximum_component_length,
+            &file_system_flags, file_system_name_buffer, 1000);
+        String serial_text = volume_serial_number;
         // Each is cut to 32 characters.
         if (computer_name.Length() >= 33)
             computer_name = computer_name.SubString(1, 32);
@@ -614,12 +614,12 @@ void PacketOperator::RequestQuestDialog(int npc_index, int quest_id)
 }
 
 // Answers a quest dialog with OK.
-void PacketOperator::SendQuestDialogOk(unsigned int dialog_echo_a, unsigned int quest_id, unsigned int dialog_echo_b)
+void PacketOperator::SendQuestDialogOk(unsigned int dialog_id, unsigned int quest_id, unsigned int behavior_id)
 {
     String packet = MainForm->net_client->EncodeNumber(MainForm->net_client->GetSessionId(), 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_a, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(dialog_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(quest_id, 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_b, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(behavior_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(1, 1);
     packet = packet + MainForm->net_client->EncodeNumber(0, 1);
     if (packet.Length() >= 1)
@@ -627,13 +627,13 @@ void PacketOperator::SendQuestDialogOk(unsigned int dialog_echo_a, unsigned int 
 }
 
 // Answers a quest dialog with the link the player clicked; the values come back as the dialog sent them.
-void PacketOperator::SendQuestDialogLink(unsigned int dialog_echo_a, unsigned int quest_id, unsigned int dialog_echo_b,
+void PacketOperator::SendQuestDialogLink(unsigned int dialog_id, unsigned int quest_id, unsigned int behavior_id,
     unsigned int link_id)
 {
     String packet = MainForm->net_client->EncodeNumber(MainForm->net_client->GetSessionId(), 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_a, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(dialog_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(quest_id, 2);
-    packet = packet + MainForm->net_client->EncodeNumber(dialog_echo_b, 2);
+    packet = packet + MainForm->net_client->EncodeNumber(behavior_id, 2);
     packet = packet + MainForm->net_client->EncodeNumber(2, 1);
     packet = packet + MainForm->net_client->EncodeNumber(link_id, 1);
     if (packet.Length() >= 1)
@@ -680,8 +680,8 @@ void PacketOperator::RequestLawOpen(int npc_index)
         MainForm->net_client->SendPacket(AC_OPEN, OP_LAW, packet);
 }
 
-// The first request of the law window: kind 1, session_value, then the text typed in, of 4 letters or more.
-void PacketOperator::SendLawMenuOption1Request(unsigned int session_value, String name)
+// Asks for the approval of a marriage: kind 1, session_value, then the name typed in, of 4 letters or more.
+void PacketOperator::RequestMarriageApproval(unsigned int session_value, String name)
 {
     String packet = MainForm->net_client->EncodeNumber(1, 1);
     packet = packet + MainForm->net_client->EncodeNumber(session_value, 4);
@@ -691,8 +691,8 @@ void PacketOperator::SendLawMenuOption1Request(unsigned int session_value, Strin
         MainForm->net_client->SendPacket(AC_REQUEST, OP_LAW, packet);
 }
 
-// The second request of the law window: kind 2, session_value, then the text typed in, of 4 letters or more.
-void PacketOperator::SendLawMenuOption2Request(unsigned int session_value, String name)
+// Asks for a divorce: kind 2, session_value, then the name typed in, of 4 letters or more.
+void PacketOperator::RequestDivorce(unsigned int session_value, String name)
 {
     String packet = MainForm->net_client->EncodeNumber(2, 1);
     packet = packet + MainForm->net_client->EncodeNumber(session_value, 4);

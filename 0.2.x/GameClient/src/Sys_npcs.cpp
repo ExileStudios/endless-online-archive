@@ -473,7 +473,7 @@ void Npcs::Animate()
         }
         if (it->dying)
         {
-            it->death_timer--;
+            it->death_countdown--;
             MainForm->redraw_needed = true;
         }
         if (it->balloon_shown)
@@ -485,10 +485,10 @@ void Npcs::Animate()
                 if (it->queued_balloon_count > 0)
                 {
                     it->queued_balloon_count--;
-                    String file_handle[6];
+                    String lines[6];
                     for (int j = 0; j < 6; j++)
-                        file_handle[j] = it->queued_balloon_lines[j][0];
-                    it->ShowBalloon(file_handle, it->queued_balloon_widths[0], it->queued_balloon_heights[0],
+                        lines[j] = it->queued_balloon_lines[j][0];
+                    it->ShowBalloon(lines, it->queued_balloon_widths[0], it->queued_balloon_heights[0],
                         it->queued_balloon_tinted[0]);
                     for (int queue_slot = 1; queue_slot < 5; queue_slot++)
                     {
@@ -524,8 +524,8 @@ void Npcs::Animate()
                 {
                     if (!(*reverse_it).label_shown)
                     {
-                        NpcValue npc_name = MainForm->npc_values->GetNpcByIndex((*reverse_it).npc_id - 1);
-                        MainForm->gfx->sprites->ShowNameLabel(npc_name.name, LabelColor_White, npc_name.element);
+                        NpcValue npc_value = MainForm->npc_values->GetNpcByIndex((*reverse_it).npc_id - 1);
+                        MainForm->gfx->sprites->ShowNameLabel(npc_value.name, LabelColor_White, npc_value.element);
                         (*reverse_it).label_shown = true;
                         MainForm->redraw_needed = true;
                     }
@@ -577,7 +577,7 @@ void Npcs::RemoveExpiredNpcs()
         {
             if (i->dying)
             {
-                if (i->death_timer <= 0)
+                if (i->death_countdown <= 0)
                 {
                     i->FreeResources();
                     npcs.erase(i);
@@ -805,22 +805,22 @@ void Npcs::SortByPosition()
         swapped = false;
         for (int i = 0; i < (int)GetCount() - 1; i++)
         {
-            Npc handle(-1);
+            Npc swap(-1);
             if (npcs[i].y == npcs[i + 1].y)
             {
                 if (npcs[i].x > npcs[i + 1].x)
                 {
-                    handle = npcs[i];
+                    swap = npcs[i];
                     npcs[i] = npcs[i + 1];
-                    npcs[i + 1] = handle;
+                    npcs[i + 1] = swap;
                     swapped = true;
                 }
             }
             if (npcs[i].y > npcs[i + 1].y)
             {
-                handle = npcs[i];
+                swap = npcs[i];
                 npcs[i] = npcs[i + 1];
-                npcs[i + 1] = handle;
+                npcs[i + 1] = swap;
                 swapped = true;
             }
         }
@@ -860,18 +860,18 @@ bool Npcs::HasNpcAt(int x, int y)
 }
 
 // Starts the npc's death for nine ticks, noting whether a hit killed it.
-void Npcs::KillNpc(int index, int damage)
+void Npcs::KillNpc(int index, int killer_id)
 {
     for (vector<Npc>::iterator it = npcs.begin(); it != npcs.end(); it++)
     {
         if (index == it->index)
         {
             it->dying = true;
-            if (damage > 0)
-                it->killed_by_hit = true;
-            if (damage <= 0)
-                it->killed_by_hit = false;
-            it->death_timer = 9;
+            if (killer_id > 0)
+                it->killed_by_player = true;
+            if (killer_id <= 0)
+                it->killed_by_player = false;
+            it->death_countdown = 9;
             it->index = -1;
             return;
         }
@@ -886,7 +886,7 @@ void Npcs::KillNpcsById(int npc_id)
         if (npc_id == it->npc_id)
         {
             it->dying = true;
-            it->death_timer = 9;
+            it->death_countdown = 9;
             it->index = -1;
         }
     }
@@ -1001,10 +1001,10 @@ void Npcs::AddNpc(int index, int npc_id, int graphic, String name, int x, int y,
 {
     if (!HasNpc(index))
     {
-        Npc handle(index, npc_id, graphic, name, x, y, direction);
-        handle.hidden = false;
-        handle.CreateResources();
-        npcs.insert(npcs.end(), handle);
+        Npc npc(index, npc_id, graphic, name, x, y, direction);
+        npc.hidden = false;
+        npc.CreateResources();
+        npcs.insert(npcs.end(), npc);
         SortByPosition();
     }
 }

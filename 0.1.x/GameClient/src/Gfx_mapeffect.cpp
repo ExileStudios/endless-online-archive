@@ -17,8 +17,8 @@ EffectWrapper::EffectWrapper(int requested_id)
     width = 0;
     height = 0;
     is_loaded = false;
-    was_used = false;
-    idle_ticks = 0;
+    has_resource = false;
+    fail_count = 0;
     fetched = false;
     unfetched_frames = 0;
 }
@@ -29,10 +29,10 @@ EffectWrapper::~EffectWrapper()
 
 void EffectWrapper::CreateResource()
 {
-    if (!was_used)
+    if (!has_resource)
     {
         resource = new EffectResource();
-        was_used = true;
+        has_resource = true;
     }
 }
 

@@ -256,8 +256,8 @@ void Edits::Backspace()
 void Edits::AddEdit(int id, unsigned int screen_group, int x, int y, int width, int height)
 {
     UnfocusAll();
-    Edit handle(id, screen_group, x, y, width, height);
-    edits.insert(edits.end(), handle);
+    Edit edit(id, screen_group, x, y, width, height);
+    edits.insert(edits.end(), edit);
 }
 
 void Edits::RemoveEdit(int id)
@@ -281,12 +281,12 @@ void Edits::UnfocusAll()
 }
 
 // Moves the focus to the box that was clicked.
-void Edits::FocusClickedEdit(Edit edit_x)
+void Edits::FocusClickedEdit(Edit clicked_edit)
 {
     UnfocusAll();
     for (vector<Edit>::iterator it = edits.begin(); it != edits.end(); it++)
     {
-        if (it->id == String(edit_x.id))
+        if (it->id == String(clicked_edit.id))
         {
             it->focused = true;
             break;

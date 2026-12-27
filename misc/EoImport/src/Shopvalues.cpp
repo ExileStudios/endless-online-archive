@@ -153,7 +153,7 @@ DEFINE_READ_NEXT_NUMBER(ShopValues)
 // The digits of the text as a number; 0 when it has none.
 DEFINE_PARSE_NUMBER(ShopValues)
 
-void Shopvalues_UnusedLiterals1()
+void UnusedShopFileTexts()
 {
     "";
     "serv_shops.epf";

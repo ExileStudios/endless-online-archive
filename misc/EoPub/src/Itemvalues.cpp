@@ -27,7 +27,7 @@ ItemValues::~ItemValues()
     delete file_parts;
 }
 
-void Itemvalues_UnusedLiterals1()
+void UnusedItemFileName()
 {
     std::basic_ofstream<char, std::char_traits<char> > object;
     "001.eif";
@@ -147,7 +147,7 @@ void ItemValues::Load()
                     item->element = ReadByte();
                     item->element_power = ReadByte();
                     item->weight = ReadByte();
-                    item->spare_byte = ReadByte();
+                    item->area = ReadByte();
                     item->size = ReadByte();
                     records.insert(records.end(), item);
                     header->records_read++;
@@ -171,7 +171,7 @@ void ItemValues::Load()
     }
 }
 
-void Itemvalues_UnusedLiterals2()
+void UnusedItemPartName()
 {
     "00";
     ".eif";

@@ -21,14 +21,14 @@ enum PaperdollSlot
     PaperdollSlot_Shield = 5,
     PaperdollSlot_Gloves = 6,
     PaperdollSlot_Belt = 7,
-    PaperdollSlot_Text71Left = 8,
-    PaperdollSlot_Text71Right = 9,
+    PaperdollSlot_Ring1 = 8,
+    PaperdollSlot_Ring2 = 9,
     PaperdollSlot_Boots = 10,
-    PaperdollSlot_Text72Left = 11,
-    PaperdollSlot_Text72Right = 12,
-    PaperdollSlot_Text73Left = 13,
-    PaperdollSlot_Text73Right = 14,
-    PaperdollSlot_Text76 = 15
+    PaperdollSlot_Armlet1 = 11,
+    PaperdollSlot_Armlet2 = 12,
+    PaperdollSlot_Bracer1 = 13,
+    PaperdollSlot_Bracer2 = 14,
+    PaperdollSlot_Accessory = 15
 };
 
 // The paperdoll window: a character's equipment boxes and info lines, and the own character's equipment.
@@ -48,7 +48,7 @@ struct PaperdollController
     String guild_name;
     String guild_rank_name;
     int icon_type;
-    int frame_index;
+    int gender;
     int admin_level;
     int head_item_id;
     int necklace_item_id;
@@ -121,7 +121,7 @@ struct PaperdollController
     PaperdollController();
     ~PaperdollController();
     void EquipDroppedItem(int item_id, int x, int y);
-    void Open(int frame_row, String name_text, String home_text, String partner_text, String title_text,
+    void Open(int new_gender, String name_text, String home_text, String partner_text, String title_text,
     String player_class_name, String guild_text, String guild_rank_text, int new_icon_type, int new_admin_level,
     char own_character_flag);
     void Close();

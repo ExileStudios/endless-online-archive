@@ -11,7 +11,7 @@ BookController::BookController()
     lines = new TStringList();
     window_x = 120;
     window_y = 16;
-    frame_index = 0;
+    gender = 0;
     admin_level = 0;
     top_line = 0;
     scroll_thumb_offset = 0;
@@ -30,7 +30,7 @@ BookController::~BookController()
 }
 
 // Shows the book with the player's info lines from the book reply; the reply adds the entries after this.
-void BookController::Open(int frame_row, String name_text, String home_text, String partner_text,
+void BookController::Open(int new_gender, String name_text, String home_text, String partner_text,
     String title_text, String player_class_name, String guild_text, String guild_rank_text, int new_icon_type,
     int new_admin_level)
 {
@@ -43,7 +43,7 @@ void BookController::Open(int frame_row, String name_text, String home_text, Str
     class_name = player_class_name;
     guild_name = guild_text;
     guild_rank_name = guild_rank_text;
-    frame_index = frame_row;
+    gender = new_gender;
     icon_type = new_icon_type;
     admin_level = new_admin_level;
     // A text shorter than four characters is not shown

@@ -26,15 +26,15 @@ Tooltip::Tooltip(int left, int fixed)
     pad_x = 10;
     pad_y = 4;
     colors[0] = 0xE1E1E1;
-    color_1 = 0xE6B791;
-    color_2 = 0xD99CD9;
-    color_3 = 0x5AC8FA;
-    color_4 = 0x46AAFA;
-    color_5 = 0xB0BCC0;
-    color_6 = 0xBEBEBE;
-    color_7 = 0xAAC8BE;
-    color_8 = 0x9191F5;
-    color_9 = 0xF0BEF5;
+    colors[1] = 0xE6B791;
+    colors[2] = 0xD99CD9;
+    colors[3] = 0x5AC8FA;
+    colors[4] = 0x46AAFA;
+    colors[5] = 0xB0BCC0;
+    colors[6] = 0xBEBEBE;
+    colors[7] = 0xAAC8BE;
+    colors[8] = 0x9191F5;
+    colors[9] = 0xF0BEF5;
     default_color = 0;
     show_cursed = false;
     ClearLines();
@@ -338,11 +338,11 @@ void Tooltip::ShowSpell(int spell_id)
         Measure();
         return;
     }
-    int spell_kind = spell.type;
-    int spell_type = spell.spare_byte;
+    int spell_type = spell.type;
+    int area = spell.spare_byte;
     int target_type = spell.target_type;
     int heal_amount = spell.hp_heal;
-    if (!spell_kind)
+    if (!spell_type)
     {
         if (target_type == 1)
             lines[line_count] += "self heal +" + String(heal_amount);
@@ -352,35 +352,35 @@ void Tooltip::ShowSpell(int spell_id)
             lines[line_count] += "group heal +" + String(heal_amount);
         line_colors[line_count] = 7;
     }
-    else if (spell_kind == 1)
+    else if (spell_type == 1)
     {
         lines[line_count] += "attack";
         line_colors[line_count] = 6;
     }
-    else if (spell_kind == 2)
+    else if (spell_type == 2)
     {
         lines[line_count] += "bard";
         line_colors[line_count] = 9;
     }
-    if (spell_type >= 10 && spell_type <= 16)
+    if (area >= 10 && area <= 16)
     {
         lines[line_count] = "aoe " + lines[line_count];
-        if (spell_type == 11)
+        if (area == 11)
             lines[line_count] += " (1x1)";
-        if (spell_type == 12)
+        if (area == 12)
             lines[line_count] += " (2x2)";
-        if (spell_type == 13)
+        if (area == 13)
             lines[line_count] += " (3x3)";
-        if (spell_type == 14)
+        if (area == 14)
             lines[line_count] += " (4x4)";
-        if (spell_type == 15)
+        if (area == 15)
             lines[line_count] += " (5x5)";
-        if (spell_type == 16)
+        if (area == 16)
             lines[line_count] += " (6x6)";
     }
     lines[line_count] = "type : " + lines[line_count];
     line_count++;
-    if (spell_kind == 1 || (spell_kind >= 10 && spell_kind <= 16))
+    if (spell_type == 1 || (spell_type >= 10 && spell_type <= 16))
     {
         lines[line_count] += "damage: " + IntToStr(spell.min_damage) + "-" + IntToStr(spell.max_damage);
         line_count++;
@@ -580,10 +580,10 @@ void Tooltip::Measure()
         try
         {
             MainForm->text_canvas->Handle = dc;
-            int measured_lines = 1;
+            int line_total = 1;
             if (MainForm->config->GetExtendedTooltip())
-                measured_lines = line_count;
-            for (int i = 0; i < measured_lines; i++)
+                line_total = line_count;
+            for (int i = 0; i < line_total; i++)
             {
                 int line_width = MainForm->text_canvas->TextWidth(lines[i]);
                 if (line_width > width)

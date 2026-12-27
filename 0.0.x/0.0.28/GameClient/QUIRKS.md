@@ -102,7 +102,7 @@ it does instead, so the comments in `src/` can stay about what the code is for.
                 MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None, MainForm->strings->GetDialogText(DialogText_RecruiterNotFoundNeeds, false),
                     MainForm->strings->GetDialogText(DialogText_RecruiterNotFoundNeeds, true));
     ...
-            if (guild_reply == GuildReply_Unknown14)
+            if (guild_reply == GuildReply_NotPresent)
                 MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None, MainForm->strings->GetDialogText(DialogText_RefusedRanking, false),
                     MainForm->strings->GetDialogText(DialogText_RecruiterNotFoundNeeds, true));
 ```
@@ -353,8 +353,8 @@ int ItemValues::GetGraphic(int item_id)
   - The STR requirement is read from bytes 41 and 42.
   - `DecodeNumber` stops at a byte of 254; otherwise byte 41 gives the low digit and byte 42 the digit worth 253.
 - **Evidence, from the code and not from the names:**
-  - use: `Ctrl_inventory.cpp` `stat_requirements = stat_requirements + IntToStr(handle.required_str) + " STR ";` the
-    field read from bytes 41 and 42 is shown as the STR requirement
+  - use: `Ctrl_inventory.cpp` `stat_requirements = stat_requirements + IntToStr(item_value.required_str) + " STR ";`
+    the field read from bytes 41 and 42 is shown as the STR requirement
   - decode: `Itemvalues.cpp` `value += NUMBER_ENCODING_BASE * digit;` the second byte is the digit worth 253
 - **When it happens:** Every item, each time `RequestGameData` loads the files. `InventoryController::UseItem` reads the
   STR requirement when an item of type 10 to 21 is used, and refuses the item with a message when it is not met.
@@ -534,9 +534,9 @@ void SocialController::AddOnlineName(String name)
 ```cpp
     memset(&object_desc, 0, sizeof(object_desc));
     object_desc.dwSize = 848;
-    MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, file_name, -1, Source, MAX_PATH);
+    MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, file_name, -1, source, MAX_PATH);
     object_desc.guidClass = CLSID_DirectMusicSegment;
-    wcscpy(object_desc.wszFileName, Source);
+    wcscpy(object_desc.wszFileName, source);
     object_desc.dwValidData = 18;
     if (music_loader->GetObject(&object_desc, IID_IDirectMusicSegment, (void **)&music_segment) < 0)
         return false;
@@ -865,8 +865,8 @@ void SfxController::CreateMidiPlayer()
             {
                 try
                 {
-                    FileHandle = open(lpFileName.c_str(), 0);
-                    int file_length = filelength(FileHandle);
+                    file_handle = open(file_path.c_str(), 0);
+                    int file_length = filelength(file_handle);
                     if (file_length != StrToInt(file_sizes->Strings[i]))
 ```
 
@@ -1143,12 +1143,12 @@ void GameController::StartSpotCountdown(int x, int y)
 `Ctrl_skills.cpp`, `SkillController::SaveLayout`
 
 ```cpp
-            slot_skill_id = 0;
+            skill_id = 0;
             for (vector<SkillItem>::iterator it = skills.begin(); it != skills.end(); it++)
             {
     ...
             int slot = j + 8 * i;
-            MainForm->registry->WriteSlotValue(LayoutKey_Skills, slot, slot_skill_id);
+            MainForm->registry->WriteSlotValue(LayoutKey_Skills, slot, skill_id);
 ```
 
 - **What the function is for:** `SkillController` runs a second icon grid beside the spell grid: hover names, dragging
@@ -1164,11 +1164,11 @@ void GameController::StartSpotCountdown(int x, int y)
   - So `skills` stays empty: `HasSkill` is always false, and the drag and training paths, which start from a click on an
     icon, never run.
 - **Evidence, from the code and not from the names:**
-  - spells: `Ctrl_spells.cpp` `spells.insert(spells.end(), handle);` The spell grid is filled here and from
+  - spells: `Ctrl_spells.cpp` `spells.insert(spells.end(), spell);` The spell grid is filled here and from
     `RestoreLayout`.
   - spells: `Ctrl_spells.cpp` `int slot_spell_id = MainForm->registry->ReadSlotValue(LayoutKey_Spells, i);` The saved
     spell layout is read back.
-  - skills: `Ctrl_skills.cpp` `MainForm->registry->WriteSlotValue(LayoutKey_Skills, slot, slot_skill_id);` The skill
+  - skills: `Ctrl_skills.cpp` `MainForm->registry->WriteSlotValue(LayoutKey_Skills, slot, skill_id);` The skill
     layout is written, and nothing reads it back or adds to `skills`.
 - **When it happens:** Always. Scan of every write: the tree has no insert into `skills`, and in the exe the pointer to
   this panel is used only for calls to its own methods, for `skills.size()` and for its scalar members; its methods
@@ -1875,7 +1875,7 @@ void GameController::StartSpotCountdown(int x, int y)
                 if (size.width != -1 && size.height != 1)
                 {
                     it->is_loaded = true;
-                    it->idle_ticks = 0;
+                    it->unfetched_frames = 0;
                     pending_count--;
                 }
                 if (!pending_count)
@@ -1906,7 +1906,7 @@ void GameController::StartSpotCountdown(int x, int y)
 - **Evidence, from the code and not from the names:**
   - fail: `Gfx_blend.cpp` `size.height = -1;` A failed draw sets the height to -1 (and the width to -1 on the line
     above), so -1 is the failure value the test was written against. The BitBlt path does the same.
-  - size: `Gfx_blend.cpp` `BitBlt(dc, 0, 0, size.width, size.height, CompatibleDC, 0, 0, SRCCOPY);` The two halves of
+  - size: `Gfx_blend.cpp` `BitBlt(dc, 0, 0, size.width, size.height, compatible_dc, 0, 0, SRCCOPY);` The two halves of
     the result are the width and height of the copied bitmap in pixels.
   - test: `Gfx_mapblends.cpp` `if (size.width != -1 && size.height != 1)` The exe compares with 1 here:
     `cmp dword ptr [ebp - 0x2c], 1`.
@@ -1980,10 +1980,10 @@ void GameController::StartSpotCountdown(int x, int y)
 - **The amount box has a title strip and a prompt for kind 3, but no caller opens the box with kind 3.** `Gfx_game.cpp`,
   `GameGraphics::DrawItemAmountText`; `TMainForm.cpp`, `TMainForm::OnIdle`.
   - Code:
-    `int prompt_text_id = 57; if (MainForm->animation->game->amount_box_kind == AmountBoxKind_JunkItem || MainForm->animation->game->amount_box_kind == AmountBoxKind_Amount) prompt_text_id = prompt_text_id + MainForm->animation->game->amount_box_kind - 1; if (animation->game->amount_box_kind == AmountBoxKind_Amount) OffscreenSurface->BltFast(animation->game->amount_box_x + 11, animation->game->amount_box_y + 10, gfx->interface_graphics->control_sheet, &gfx->game->amount_title_rect, DDBLTFAST_WAIT);`
+    `int prompt_text_id = 57; if (MainForm->animation->game->amount_box_kind == AmountBoxKind_JunkItem || MainForm->animation->game->amount_box_kind == AmountBoxKind_GiveItem) prompt_text_id = prompt_text_id + MainForm->animation->game->amount_box_kind - 1; if (animation->game->amount_box_kind == AmountBoxKind_GiveItem) OffscreenSurface->BltFast(animation->game->amount_box_x + 11, animation->game->amount_box_y + 10, gfx->interface_graphics->control_sheet, &gfx->game->amount_title_rect, DDBLTFAST_WAIT);`
   - What it does: - `OpenAmountBox` and `OpenAmountBoxAtTile` store their first argument in `amount_box_kind`; the
     search below finds no other store. - The seventeen call sites pass 1, 2, 4, 5, 6, 7, 8, 9, 10 or 11 (calls below). -
-    So `amount_box_kind == AmountBoxKind_Amount` never holds: the strip `amount_title_rect` and the third prompt text
+    So `amount_box_kind == AmountBoxKind_GiveItem` never holds: the strip `amount_title_rect` and the third prompt text
     are not drawn, and the mouse handler `Sys_mouse_HandleClick` has no kind-3 branch of its own.
   - When it happens: The amount box opens from the inventory, bank, guild, shop and trade clicks listed below, and from
     dropping an item on a map tile (`OpenAmountBoxAtTile`). Called from `BankController::MouseDown`,
@@ -2123,7 +2123,7 @@ void GameController::StartSpotCountdown(int x, int y)
 - **Screenshots check for the program's screen folder but are saved into a screen folder under the working folder.**
   `Gfx_interface.cpp`, `InterfaceGraphics::SaveScreenshot`; `Configuration.cpp`, `Config::Config`.
   - Code:
-    `String screen_folder = MainForm->config->GetAppPath() + "/screen/"; String relative_folder = ".\\screen\\"; lpFileName = relative_folder + "ENDL" + number_text + ".BMP"; if (access(lpFileName.c_str(), 0)) String lpFileName = exe_dir + "screen";`
+    `String screen_folder = MainForm->config->GetAppPath() + "/screen/"; String relative_folder = ".\\screen\\"; file_path = relative_folder + "ENDL" + number_text + ".BMP"; if (access(file_path.c_str(), 0)) String screen_path = exe_dir + "screen";`
   - What it does: - The config sets `screen_folder_exists` from a folder beside the program (`exe_dir + "screen"`). -
     `SaveScreenshot` builds `screen_folder` from the program's path and does not use it; the free name is searched and
     the file saved under `relative_folder`, a path relative to the working folder. - The program's own code builds both
@@ -2277,10 +2277,10 @@ void GameController::StartSpotCountdown(int x, int y)
     `TMainForm::HandleMMTimerEvent` calls `KeyBoard::PollKeyboard`, and the grid is entered by Enter or a click on the
     account name screen. The searches below find the one line that starts the test, no test line for the keys of 2, 4, 6
     and 8, and the two places that open this box. The same exe's own listing of the function tests the same six digit
-    keys before the letters. Called from `TMainForm::HandleMMTimerEvent`. The search for
-    `Keys\[DIK_0\] & 0x80\) != 0 \|\|` finds 1 line(s). The search for `Keys\[[3579]\] & 0x80\) != 0 \|\|` finds 0
-    line(s). The search for `GetText\(384\)` finds 0 line(s). Reachable with the shipped code: reachable. Any player who
-    types on the password grid.
+    keys before the letters. Called from `TMainForm::HandleMMTimerEvent`. The search for `Keys\[DIK_0\] & 0x80\) != 0
+    \|\|` finds 1 line(s). The search for `Keys\[[3579]\] & 0x80\) != 0 \|\|` finds 0 line(s). The search for
+    `GetText\(GameText_UseYourArrowkeysAnd\)` finds 2 line(s). Reachable with the shipped code: reachable. Any player
+    who types on the password grid.
   - What you see: A player who tries to type a password sees the box for most keys, but 2, 4, 6 and 8 give no answer, so
     the box does not come up for them.
 - **While a spell waits for its target, a click puts up status text 122 whenever an untargetable npc is in the list.**
@@ -2296,9 +2296,9 @@ void GameController::StartSpotCountdown(int x, int y)
   - When it happens: Each left click on the map while `awaiting_target` is set, which `SpellController` does when a
     spell that needs a target is chosen; `TMainForm::FormMouseDown` hands every click to `Sys_mouse_HandleClick`. The
     searches below find the one use of text 122 and the one place that starts waiting for a target. The search for
-    `GetText\(122\)` finds 0 line(s). The search for `awaiting_target = true;` finds 1 line(s). Reachable with the
-    shipped code: reachable. Any spell aimed on a map that also holds a shop keeper, a guard or any other npc a spell
-    can not target.
+    `GetText\(GameText_YouCannotAttackThis\)` finds 1 line(s). The search for `awaiting_target = true;` finds 1 line(s).
+    Reachable with the shipped code: reachable. Any spell aimed on a map that also holds a shop keeper, a guard or any
+    other npc a spell can not target.
   - What you see: The status line shows text 122 on clicks that hit a monster, hit a player or hit nothing, as long as
     an untargetable npc sits later in the list than the npc hit, or anywhere in it when none is hit. The cast goes on.
 - **On the account name screen, once a name is typed, a click anywhere moves on to the password grid.** `Sys_mouse.cpp`,

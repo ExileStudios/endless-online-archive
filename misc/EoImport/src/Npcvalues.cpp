@@ -7,7 +7,7 @@
 
 #pragma package(smart_init)
 
-String Npcvalues_UnusedLiterals1()
+String UnusedNpcFileName()
 {
     "001.enf";
     "";
@@ -341,7 +341,7 @@ String NpcValues::KeepNumbers(String text)
     return kept;
 }
 
-void Npcvalues_UnusedLiterals2(PubfileHeader *object)
+void UnusedNpcFileTexts(PubfileHeader *object)
 {
     "00";
     ".enf";

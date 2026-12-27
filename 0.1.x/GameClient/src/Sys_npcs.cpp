@@ -485,10 +485,10 @@ void Npcs::Animate()
                 if (it->queued_balloon_count > 0)
                 {
                     it->queued_balloon_count--;
-                    String file_handle[6];
+                    String lines[6];
                     for (int j = 0; j < 6; j++)
-                        file_handle[j] = it->queued_balloon_lines[j][0];
-                    it->ShowBalloon(file_handle, it->queued_balloon_widths[0], it->queued_balloon_heights[0],
+                        lines[j] = it->queued_balloon_lines[j][0];
+                    it->ShowBalloon(lines, it->queued_balloon_widths[0], it->queued_balloon_heights[0],
                         it->queued_balloon_tinted[0]);
                     for (int queue_slot = 1; queue_slot < 5; queue_slot++)
                     {
@@ -805,22 +805,22 @@ void Npcs::SortByPosition()
         swapped = false;
         for (int i = 0; i < (int)GetCount() - 1; i++)
         {
-            Npc handle;
+            Npc swap;
             if (npcs[i].y == npcs[i + 1].y)
             {
                 if (npcs[i].x > npcs[i + 1].x)
                 {
-                    handle = npcs[i];
+                    swap = npcs[i];
                     npcs[i] = npcs[i + 1];
-                    npcs[i + 1] = handle;
+                    npcs[i + 1] = swap;
                     swapped = true;
                 }
             }
             if (npcs[i].y > npcs[i + 1].y)
             {
-                handle = npcs[i];
+                swap = npcs[i];
                 npcs[i] = npcs[i + 1];
-                npcs[i + 1] = handle;
+                npcs[i + 1] = swap;
                 swapped = true;
             }
         }
@@ -995,10 +995,10 @@ void Npcs::AddNpc(int index, int npc_id, int graphic, String name, int x, int y,
 {
     if (!HasNpc(index))
     {
-        Npc handle(index, npc_id, graphic, name, x, y, direction);
-        handle.hidden = false;
-        handle.CreateResources();
-        npcs.insert(npcs.end(), handle);
+        Npc npc(index, npc_id, graphic, name, x, y, direction);
+        npc.hidden = false;
+        npc.CreateResources();
+        npcs.insert(npcs.end(), npc);
         SortByPosition();
     }
 }

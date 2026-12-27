@@ -31,7 +31,7 @@ NpcValues::~NpcValues()
     delete file_parts;
 }
 
-void Npcvalues_UnusedLiterals1()
+void UnusedNpcFileName()
 {
     "001.enf";
     "";
@@ -277,7 +277,7 @@ void NpcValues::LoadChats()
     }
 }
 
-void Npcvalues_UnusedLiterals2()
+void UnusedNpcPartName()
 {
     "00";
     ".enf";
@@ -302,7 +302,7 @@ void NpcValues::LoadFrom(String folder)
     LoadChats();
 }
 
-void Npcvalues_UnusedLiterals3()
+void UnusedNpcText()
 {
     "";
 }

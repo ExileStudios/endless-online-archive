@@ -25,7 +25,7 @@ SfxController::SfxController(int sound_level, int music_level)
         if (!midi_player->is_initialized)
         {
             MainForm->config->SetMusicAvailable(0);
-            MainForm->config->SetMusicEnabled(0);
+            MainForm->config->SetMusicVolume(0);
             return;
         }
         midi_player->SetVolume(music_level);
@@ -352,9 +352,9 @@ void SfxController::StartMusicRetryDelay()
     music_retry_countdown = 30;
 }
 
-void SfxController::SetSoundEnabled(int enabled)
+void SfxController::SetSoundVolume(int volume)
 {
-    sound_volume = enabled;
+    sound_volume = volume;
 }
 
 // Sets the music volume; turning it off starts a 30 tick countdown.

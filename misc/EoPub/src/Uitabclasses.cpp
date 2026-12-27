@@ -132,9 +132,9 @@ void UiTabClasses::FillGrid(TElTreeStringGrid *grid)
         name_cells = item->ColumnText;
         name_cells->Add(WideString(record->name));
         stat_group_cells = item->ColumnText;
-        stat_group_cells->Add(WideString(grid_ui->data_grid->CellText("Stat Group", record->parent_class_id)));
+        stat_group_cells->Add(WideString(grid_ui->data_grid->CellText("Stat Group", record->stat_group)));
         parent_cells = item->ColumnText;
-        parent_cells->Add(WideString(grid_ui->data_grid->CellTextOrDash("Parent", record->stat_group)));
+        parent_cells->Add(WideString(grid_ui->data_grid->CellTextOrDash("Parent", record->parent_class_id)));
         str_cells = item->ColumnText;
         str_cells->Add(WideString(NumberText(record->strength)));
         int_cells = item->ColumnText;

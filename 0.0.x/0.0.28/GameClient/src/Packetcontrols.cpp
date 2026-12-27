@@ -48,7 +48,7 @@ void Client::LoadWordFilter()
     int file_handle;
     DWORD file_size;
     char *buffer;
-    String Str;
+    String file_text;
     try
     {
         file_handle = FileOpen(MainForm->strings->GetDataFilePath(DataFile_WordFilter), fmOpenRead);
@@ -57,17 +57,17 @@ void Client::LoadWordFilter()
         buffer = new char[file_size + 1];
         FileRead(file_handle, buffer, file_size);
         FileClose(file_handle);
-        Str = buffer;
-        Str.SetLength(file_size);
+        file_text = buffer;
+        file_text.SetLength(file_size);
         delete[] buffer;
     }
     catch (...)
     {
     }
-    std::string file_bytes = Str.c_str();
-    Str = UnscrambleBytes(26, file_bytes.begin(), file_bytes.end());
+    std::string file_bytes = file_text.c_str();
+    file_text = UnscrambleBytes(26, file_bytes.begin(), file_bytes.end());
     String filter_word;
-    BeginTokens(Str, 58);
+    BeginTokens(file_text, 58);
     do
     {
         filter_word = NextToken();
@@ -80,9 +80,9 @@ void Client::LoadWordFilter()
 // number of drive C.
 void Client::SendInitRequest()
 {
-    DWORD VolumeSerialNumber;
-    DWORD MaximumComponentLength;
-    DWORD FileSystemFlags;
+    DWORD volume_serial_number;
+    DWORD maximum_component_length;
+    DWORD file_system_flags;
     try
     {
         randomize();
@@ -92,11 +92,11 @@ void Client::SendInitRequest()
     }
     try
     {
-        char VolumeNameBuffer[VOLUME_NAME_BUFFER_SIZE];
-        char FileSystemNameBuffer[FILE_SYSTEM_NAME_BUFFER_SIZE];
-        GetVolumeInformationA("c:\\", VolumeNameBuffer, 1000, &VolumeSerialNumber, &MaximumComponentLength,
-            &FileSystemFlags, FileSystemNameBuffer, 1000);
-        String serial_text = VolumeSerialNumber;
+        char volume_name_buffer[VOLUME_NAME_BUFFER_SIZE];
+        char file_system_name_buffer[FILE_SYSTEM_NAME_BUFFER_SIZE];
+        GetVolumeInformationA("c:\\", volume_name_buffer, 1000, &volume_serial_number, &maximum_component_length,
+            &file_system_flags, file_system_name_buffer, 1000);
+        String serial_text = volume_serial_number;
         if (serial_text.Length() > 32)
             serial_text = serial_text.SubString(1, 32);
         unsigned char marker_byte = 255;
@@ -448,7 +448,7 @@ unsigned int Client::DecodeLength(String encoded)
     return length;
 }
 
-void Packetcontrols_UnusedLiterals1()
+void UnusedConnectionText()
 {
     "";
     "";
@@ -456,8 +456,8 @@ void Packetcontrols_UnusedLiterals1()
     "";
 }
 
-// Encodes a number as base-253 digits plus one, lowest first, padded to min_length with the filler byte.
-String Client::EncodeNumber(unsigned int value, int min_length)
+// Encodes a number as base-253 digits plus one, lowest first, padded to width with the filler byte.
+String Client::EncodeNumber(unsigned int value, int width)
 {
     unsigned int remaining = value;
     unsigned int quotient;
@@ -481,10 +481,10 @@ String Client::EncodeNumber(unsigned int value, int min_length)
     {
         result = "";
     }
-    if (result.Length() < min_length)
+    if (result.Length() < width)
     {
         char digit_char = -2;
-        int pad_count = min_length - result.Length();
+        int pad_count = width - result.Length();
         for (i = 0; i < pad_count; i++)
             result.Insert(digit_char, result.Length() + 1);
     }
@@ -518,7 +518,7 @@ String Client::EncryptPacket(int key, String packet)
     return result;
 }
 
-void Packetcontrols_UnusedLiterals2()
+void UnusedChallengeTexts()
 {
     "";
     "";
@@ -755,9 +755,9 @@ void Client::ShowPendingScreen()
                 ACCOUNT_PASSWORD_EDIT_Y, 242, EDIT_LINE_HEIGHT);
             MainForm->edits->AddEdit(EditId_ConfirmPassword, EditGroup_Menu, ACCOUNT_FORM_EDIT_X,
                 ACCOUNT_CONFIRM_EDIT_Y, 242, EDIT_LINE_HEIGHT);
-            MainForm->edits->AddEdit(EditId_AccountDetailA, EditGroup_Menu, ACCOUNT_FORM_EDIT_X, ACCOUNT_EDIT8_Y, 242,
+            MainForm->edits->AddEdit(EditId_AccountRealName, EditGroup_Menu, ACCOUNT_FORM_EDIT_X, ACCOUNT_EDIT8_Y, 242,
                 EDIT_LINE_HEIGHT);
-            MainForm->edits->AddEdit(EditId_AccountDetailB, EditGroup_Menu, ACCOUNT_FORM_EDIT_X, ACCOUNT_EDIT9_Y, 242,
+            MainForm->edits->AddEdit(EditId_AccountLocation, EditGroup_Menu, ACCOUNT_FORM_EDIT_X, ACCOUNT_EDIT9_Y, 242,
                 EDIT_LINE_HEIGHT);
             MainForm->edits->AddEdit(EditId_Email, EditGroup_Menu, ACCOUNT_FORM_EDIT_X, ACCOUNT_EDIT10_Y, 221,
                 EDIT_LINE_HEIGHT);
@@ -767,8 +767,8 @@ void Client::ShowPendingScreen()
             MainForm->edits->SetCharFilter(EditId_AccountName, EditCharFilter_AlphanumericSpaces);
             MainForm->edits->SetCharFilter(EditId_AccountPassword, EditCharFilter_AlphanumericSpaces);
             MainForm->edits->SetCharFilter(EditId_ConfirmPassword, EditCharFilter_AlphanumericSpaces);
-            MainForm->edits->SetCharFilter(EditId_AccountDetailA, EditCharFilter_LettersSpaces);
-            MainForm->edits->SetCharFilter(EditId_AccountDetailB, EditCharFilter_LettersSpaces);
+            MainForm->edits->SetCharFilter(EditId_AccountRealName, EditCharFilter_LettersSpaces);
+            MainForm->edits->SetCharFilter(EditId_AccountLocation, EditCharFilter_LettersSpaces);
             MainForm->edits->SetCharFilter(EditId_Email, EditCharFilter_NoPunctuation);
             MainForm->edits->SetMaxLength(EditId_AccountName, 16);
             MainForm->edits->SetMaxLength(EditId_AccountPassword, 12);
@@ -1181,7 +1181,7 @@ int Client::GetSessionId()
     return session_id;
 }
 
-void Packetcontrols_UnusedLiterals3()
+void UnusedSendTexts()
 {
     "";
     "";

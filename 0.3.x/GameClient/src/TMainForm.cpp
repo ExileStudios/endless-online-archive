@@ -97,10 +97,10 @@
 #pragma link "TDx_InputDevice"
 #pragma resource "*.dfm"
 
-char *TMainForm_UnusedTable1[16] = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"};
+char *hex_digits[16] = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"};
 TMainForm *MainForm;
 
-String TMainForm_UnusedLiterals1()
+String GetHexPrefix()
 {
     return "0x";
 }
@@ -307,7 +307,7 @@ void __fastcall TMainForm::FormCreate(TObject *Sender)
         sound_driver_names = new TStringList();
         sound_driver_modules = new TStringList();
         sound_driver_guids = new TList();
-        int driver = 0;
+        int sound_driver_index = 0;
         if (Dx_Sound1->DSEnumerate(0))
         {
             do
@@ -315,9 +315,9 @@ void __fastcall TMainForm::FormCreate(TObject *Sender)
                 if (Dx_Sound1->Created)
                     Dx_Sound1->Destroy();
                 if (sound_driver_names->Count > 0)
-                    Dx_Sound1->Create((_GUID *)sound_driver_guids->Items[driver]);
-                driver++;
-            } while (!Dx_Sound1->Created && driver < sound_driver_guids->Count);
+                    Dx_Sound1->Create((_GUID *)sound_driver_guids->Items[sound_driver_index]);
+                sound_driver_index++;
+            } while (!Dx_Sound1->Created && sound_driver_index < sound_driver_guids->Count);
         }
         if (!Dx_Sound1->Created)
         {
@@ -789,7 +789,7 @@ void __fastcall TMainForm::FormDestroy(TObject *Sender)
     delete chat_log;
 }
 
-// Logs out when in game, then closes the connection, the chat log, the fast timer and DirectX.
+// Stops the sounds and both timers.
 void __fastcall TMainForm::FormClose(TObject *Sender, TCloseAction &Action)
 {
     if (initialized)
@@ -1139,10 +1139,11 @@ void __fastcall TMainForm::FormMouseDown(TObject *Sender, TMouseButton Button, T
         edits->MoveFirst();
         do
         {
-            Edit handle = edits->GetCurrentEdit();
-            if (X >= handle.x && X <= handle.x + handle.width && Y >= handle.y && Y <= handle.y + handle.height)
+            Edit current_edit = edits->GetCurrentEdit();
+            if (X >= current_edit.x && X <= current_edit.x + current_edit.width && Y >= current_edit.y &&
+                Y <= current_edit.y + current_edit.height)
             {
-                edits->FocusClickedEdit(handle);
+                edits->FocusClickedEdit(current_edit);
                 sfx->PlaySfx(SfxSound_Select);
                 break;
             }
@@ -1614,10 +1615,10 @@ void TMainForm::RenderGame_ViewPort_Frame()
                 {
                     if (map->GetPathMarkerTimer() > 4)
                         gfx->game->BlitClippedAlpha(screen_x, screen_y, gfx->interface_graphics->tile_cursor,
-                            gfx->interface_graphics->GetWideCellRect(3), 24 * map->GetPathMarkerTimer() + 12);
+                            gfx->interface_graphics->GetTileCursorRect(3), 24 * map->GetPathMarkerTimer() + 12);
                     else
                         gfx->game->BlitClippedAlpha(screen_x, screen_y, gfx->interface_graphics->tile_cursor,
-                            gfx->interface_graphics->GetWideCellRect(4), 24 * map->GetPathMarkerTimer() + 12);
+                            gfx->interface_graphics->GetTileCursorRect(4), 24 * map->GetPathMarkerTimer() + 12);
                 }
                 if (ii == map->GetCursorX() && n == map->GetCursorY() && config->GetShowGridCursor() &&
                     !map->blocked[ii][n] && map->spec_grid[ii][n] != 18 &&
@@ -1625,13 +1626,13 @@ void TMainForm::RenderGame_ViewPort_Frame()
                 {
                     if (MainForm->map_items->HasItemAt(ii, n))
                         gfx->game->BlitClipped(screen_x, screen_y, gfx->interface_graphics->tile_cursor,
-                            gfx->interface_graphics->GetWideCellRect(2));
+                            gfx->interface_graphics->GetTileCursorRect(2));
                     else if (map->has_tile_spec[ii][n] || players->HasVisiblePlayerAt(ii, n) || npcs->HasNpcAt(ii, n))
                         gfx->game->BlitClipped(screen_x, screen_y, gfx->interface_graphics->tile_cursor,
-                            gfx->interface_graphics->GetWideCellRect(1));
+                            gfx->interface_graphics->GetTileCursorRect(1));
                     else
                         gfx->game->BlitClipped(screen_x, screen_y, gfx->interface_graphics->tile_cursor,
-                            gfx->interface_graphics->GetWideCellRect(0));
+                            gfx->interface_graphics->GetTileCursorRect(0));
                 }
                 if ((int)MainForm->map_items->GetCount() > item_index)
                 {
@@ -2819,7 +2820,7 @@ void TMainForm::RenderGame_ViewPort_Frame()
         if (animation->game->amount_box_kind == AmountBoxKind_JunkItem)
             OffscreenSurface->BltFast(animation->game->amount_box_x + 11, animation->game->amount_box_y + 10,
                 gfx->interface_graphics->control_sheet, &gfx->game->junk_title_rect, DDBLTFAST_WAIT);
-        if (animation->game->amount_box_kind == AmountBoxKind_Amount)
+        if (animation->game->amount_box_kind == AmountBoxKind_GiveItem)
             OffscreenSurface->BltFast(animation->game->amount_box_x + 11, animation->game->amount_box_y + 10,
                 gfx->interface_graphics->control_sheet, &gfx->game->amount_title_rect, DDBLTFAST_WAIT);
         if (animation->game->amount_box_kind == AmountBoxKind_TradeAddItem)
@@ -3350,7 +3351,7 @@ void TMainForm::RenderGame_BottomPanel()
     }
     else if (config->GetStatusWidget() >= 3)
     {
-        current_clock_text = IntToStr(MainForm->players->GetPositionExtra(MainForm->net_client->GetPlayerId()));
+        current_clock_text = IntToStr(MainForm->players->GetMapId(MainForm->net_client->GetPlayerId()));
         current_clock_text += " // ";
         current_clock_text += IntToStr(MainForm->players->GetX(MainForm->net_client->GetPlayerId()));
         current_clock_text += ",";
@@ -3599,7 +3600,7 @@ void TMainForm::RenderMainLoop_Menu()
                     fonts->DrawString(410, 341, MainForm->strings->GetText(GameText_UpdatingClasses));
                     load_started = true;
                 }
-                if (!load_started && animation->menu->IsReservedFileNeeded() && animation->menu->IsEnteringGame())
+                if (!load_started && animation->menu->IsGuildFileNeeded() && animation->menu->IsEnteringGame())
                 {
                     fonts->DrawString(410, 341, MainForm->strings->GetText(GameText_UpdatingGuilds));
                     load_started = true;
@@ -3752,16 +3753,16 @@ void TMainForm::SampleCreditNameColor()
 {
     unsigned char top_red;
     char dark;
-    int bottom_pixel;
+    int pixel;
     unsigned char bottom_red;
     int top_pixel = blitter->ReadPixel(500, 240, gfx->menu->background);
     top_red = top_pixel;
     unsigned char top_green = (unsigned short)top_pixel >> 8;
     unsigned char top_blue = top_pixel >> 16;
-    bottom_pixel = blitter->ReadPixel(500, 340, gfx->menu->background);
-    unsigned char bottom_green = (unsigned short)bottom_pixel >> 8;
-    bottom_red = bottom_pixel;
-    unsigned char bottom_blue = bottom_pixel >> 16;
+    pixel = blitter->ReadPixel(500, 340, gfx->menu->background);
+    unsigned char bottom_green = (unsigned short)pixel >> 8;
+    bottom_red = pixel;
+    unsigned char bottom_blue = pixel >> 16;
     dark = false;
     credit_name_color = 0xA1428;
     if (top_red < 60 && top_green < 60 && top_blue < 60)

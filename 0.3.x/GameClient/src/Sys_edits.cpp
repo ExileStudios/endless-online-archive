@@ -83,13 +83,13 @@ void Edits::TypeText(String text)
     {
         if (it->focused && it->editable && it->text.Length() < it->max_length)
         {
-            String before = it->text;
+            String old_text = it->text;
             for (int i = 1; i <= text.Length(); i++)
                 TypeChar(text[i]);
             if (it->text.Length() < 1)
                 continue;
             it->redraw_ticks = 2;
-            if (it->change_notify && before != it->text)
+            if (it->change_notify && old_text != it->text)
                 text_changed = true;
             // Case modes: 1 and 4 upper case, 2 lower case, 3 a capital first letter,
             // 5 a capital first letter and at most one more capital, never two in a row.
@@ -131,7 +131,7 @@ void Edits::TypeText(String text)
 }
 
 // Adds one typed character to the focused edit box when the box's rules allow it: spaces, a number's upper limit,
-// the character filter's letters, digits and signs, and at most a few dots.
+// and the character filter's letters, digits and signs.
 void Edits::TypeChar(char key)
 {
     String *text;
@@ -498,9 +498,9 @@ int Edits::GetPasswordProblem(int id)
 void Edits::AddEdit(int id, int screen_group, int x, int y, int width, int height)
 {
     UnfocusAll();
-    Edit handle(id, screen_group, x, y, width, height);
-    handle.text_color = default_text_color;
-    edits.insert(edits.end(), handle);
+    Edit edit(id, screen_group, x, y, width, height);
+    edit.text_color = default_text_color;
+    edits.insert(edits.end(), edit);
 }
 
 void Edits::RemoveEdit(int id)
@@ -524,13 +524,13 @@ void Edits::UnfocusAll()
 }
 
 // Moves the focus to the box that was clicked.
-void Edits::FocusClickedEdit(Edit edit_x)
+void Edits::FocusClickedEdit(Edit clicked_edit)
 {
     vector<Edit>::iterator it;
     UnfocusAll();
     for (it = edits.begin(); it != edits.end(); it++)
     {
-        if (it->id == String(edit_x.id))
+        if (it->id == String(clicked_edit.id))
         {
             it->focused = true;
             break;

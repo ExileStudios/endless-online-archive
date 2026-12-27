@@ -24,7 +24,7 @@ ClassValues::~ClassValues()
 {
 }
 
-void Classvalues_UnusedLiterals1()
+void UnusedClassFileName()
 {
     "001.ecf";
     "";
@@ -104,8 +104,8 @@ void ClassValues::Load()
                     ClassValue *record = new ClassValue(Count() + 1);
                     record->name = name;
                     read_position += name_length;
-                    record->stat_group = ReadByte();
                     record->parent_class_id = ReadByte();
+                    record->stat_group = ReadByte();
                     record->strength = ReadNumber(2);
                     record->intelligence = ReadNumber(2);
                     record->wisdom = ReadNumber(2);
@@ -134,7 +134,7 @@ void ClassValues::Load()
     }
 }
 
-void Classvalues_UnusedLiterals2()
+void UnusedClassPartName()
 {
     "00";
     ".ecf";

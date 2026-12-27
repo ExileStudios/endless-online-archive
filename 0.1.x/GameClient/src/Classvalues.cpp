@@ -132,15 +132,15 @@ void ClassValues::Load()
                 file_path = file_path + "00" + IntToStr(file_number) + ".ecf";
             else
                 file_path = file_path + "0" + IntToStr(file_number) + ".ecf";
-            int h_file;
+            int file_handle;
             try
             {
-                h_file = FileOpen(file_path.c_str(), fmOpenRead);
-                file_size = FileSeek(h_file, 0, 2);
-                FileSeek(h_file, 0, 0);
+                file_handle = FileOpen(file_path.c_str(), fmOpenRead);
+                file_size = FileSeek(file_handle, 0, 2);
+                FileSeek(file_handle, 0, 0);
                 buffer = new char[file_size + 1];
-                FileRead(h_file, buffer, file_size);
-                FileClose(h_file);
+                FileRead(file_handle, buffer, file_size);
+                FileClose(file_handle);
                 file_text = buffer;
                 file_text.SetLength(file_size);
                 delete[] buffer;
@@ -173,7 +173,7 @@ void ClassValues::Load()
             }
             catch (...)
             {
-                FileClose(h_file);
+                FileClose(file_handle);
                 is_loaded = false;
             }
             file_number++;
@@ -185,33 +185,33 @@ void ClassValues::Load()
 // Writes one part of the class file as the server sent it.
 void ClassValues::SaveFilePart(int part_number, String data)
 {
-    String lp_file_name = file_prefix;
+    String part_path = file_prefix;
     if (part_number < 10)
-        lp_file_name = lp_file_name + "00" + IntToStr(part_number) + ".ecf";
+        part_path = part_path + "00" + IntToStr(part_number) + ".ecf";
     else
-        lp_file_name = lp_file_name + "0" + IntToStr(part_number) + ".ecf";
-    basic_ofstream<char, char_traits<char> > handle;
-    handle.open(lp_file_name.c_str(), std::ios::binary);
-    handle << data.c_str();
-    handle.close();
+        part_path = part_path + "0" + IntToStr(part_number) + ".ecf";
+    basic_ofstream<char, char_traits<char> > file;
+    file.open(part_path.c_str(), std::ios::binary);
+    file << data.c_str();
+    file.close();
 }
 
 // Deletes the class part files from 001 up to the first one missing, 100 at most.
 void ClassValues::DeleteFiles()
 {
     char file_found = true;
-    String lp_file_name;
+    String part_path;
     try
     {
         for (int i = 1; i <= 100 && file_found; i++)
         {
-            lp_file_name = file_prefix;
+            part_path = file_prefix;
             if (i < 10)
-                lp_file_name = lp_file_name + "00" + IntToStr(i) + ".ecf";
+                part_path = part_path + "00" + IntToStr(i) + ".ecf";
             else
-                lp_file_name = lp_file_name + "0" + IntToStr(i) + ".ecf";
-            if (!access(lp_file_name.c_str(), 0))
-                remove(lp_file_name.c_str());
+                part_path = part_path + "0" + IntToStr(i) + ".ecf";
+            if (!access(part_path.c_str(), 0))
+                remove(part_path.c_str());
             else
                 file_found = false;
         }
@@ -225,17 +225,17 @@ void ClassValues::AddClass(int class_id, int parent_class_id, String name, int s
     short strength, short intelligence, short wisdom,
     short agility, short constitution, short charisma)
 {
-    ClassValue handle(class_id);
-    handle.name = name;
-    handle.parent_class_id = parent_class_id;
-    handle.stat_group = stat_group;
-    handle.strength = strength;
-    handle.intelligence = intelligence;
-    handle.wisdom = wisdom;
-    handle.agility = agility;
-    handle.constitution = constitution;
-    handle.charisma = charisma;
-    records.insert(records.end(), handle);
+    ClassValue class_value(class_id);
+    class_value.name = name;
+    class_value.parent_class_id = parent_class_id;
+    class_value.stat_group = stat_group;
+    class_value.strength = strength;
+    class_value.intelligence = intelligence;
+    class_value.wisdom = wisdom;
+    class_value.agility = agility;
+    class_value.constitution = constitution;
+    class_value.charisma = charisma;
+    records.insert(records.end(), class_value);
 }
 
 DEFINE_CLEAR(ClassValues)

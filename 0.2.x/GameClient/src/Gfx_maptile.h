@@ -9,8 +9,8 @@ struct TileWrapper
     TileResource *resource;
     unsigned short graphic_id;
     char is_loaded;
-    char was_used;
-    unsigned char idle_ticks;
+    char has_resource;
+    unsigned char fail_count;
     char fetched;
     unsigned short unfetched_frames;
 

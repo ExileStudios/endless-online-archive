@@ -56,11 +56,9 @@ struct ChatController
     TStringList *group_colors;
     TStringList *group_icons;
     TStringList *group_senders;
-    TStringList *private_lines[1];
-    TStringList *private_tab_lines[1];
-    TStringList *last_private_tab_lines[1];
-    TStringList *private_colors[1];
-    TStringList *last_private_colors[1];
+    TStringList *group_indents;
+    TStringList *private_lines[2];
+    TStringList *private_colors[2];
     TStringList *private_indents[2];
     char tab_has_unread[6];
     bool global_chat_open;

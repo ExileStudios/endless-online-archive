@@ -105,10 +105,10 @@ void LawController::MouseDown(int x, int y, int button)
                 {
                     MainForm->sfx->PlaySfx(SfxSound_Select);
                     if (page == 6)
-                        MainForm->animation->game->OpenInputBox(InputBoxKind_LawOption1,
+                        MainForm->animation->game->OpenInputBox(InputBoxKind_MarriageApproval,
                             MainForm->strings->GetText(GameText_EnterNameOfPerson), EditCharFilter_Alphanumeric, 14);
                     if (page == 7)
-                        MainForm->animation->game->OpenInputBox(InputBoxKind_LawOption2,
+                        MainForm->animation->game->OpenInputBox(InputBoxKind_Divorce,
                             MainForm->strings->GetText(GameText_EnterNameOfPersonYou), EditCharFilter_Alphanumeric, 14);
                 }
             }

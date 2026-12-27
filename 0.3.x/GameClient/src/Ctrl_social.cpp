@@ -178,7 +178,7 @@ void SocialController::AddIgnore(String name)
 void SocialController::ToggleFriend(String name)
 {
     int other_index = 0;
-    char is_listed = false;
+    char was_listed = false;
     for (other_index = ignored_names->Count - 1; other_index >= 0; other_index--)
     {
         if (LowerCase(ignored_names->Strings[other_index]) == LowerCase(name))
@@ -192,11 +192,11 @@ void SocialController::ToggleFriend(String name)
         if (LowerCase(friend_names->Strings[index]) == LowerCase(name))
         {
             friend_names->Delete(index);
-            is_listed = true;
+            was_listed = true;
             break;
         }
     }
-    if (!is_listed)
+    if (!was_listed)
     {
         friend_names->Add(name);
         friend_names->Sort();

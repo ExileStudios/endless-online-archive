@@ -39,11 +39,11 @@ ChatController::ChatController()
     group_colors = new TStringList();
     group_icons = new TStringList();
     group_senders = new TStringList();
+    group_indents = new TStringList();
     private_lines[0] = new TStringList();
-    private_tab_lines[0] = new TStringList();
-    last_private_tab_lines[0] = new TStringList();
+    private_lines[1] = new TStringList();
     private_colors[0] = new TStringList();
-    last_private_colors[0] = new TStringList();
+    private_colors[1] = new TStringList();
     private_indents[0] = new TStringList();
     private_indents[1] = new TStringList();
     for (int i = 0; i <= 5; i++)
@@ -94,7 +94,7 @@ void ChatController::ClosePrivateTab(int tab)
     if (tab == 1)
     {
         first_private_name = "";
-        private_tab_lines[0]->Clear();
+        private_lines[0]->Clear();
         private_colors[0]->Clear();
         private_indents[0]->Clear();
         scroll_offsets[0] = 0;
@@ -109,8 +109,8 @@ void ChatController::ClosePrivateTab(int tab)
     if (tab == 2)
     {
         second_private_name = "";
-        last_private_tab_lines[0]->Clear();
-        last_private_colors[0]->Clear();
+        private_lines[1]->Clear();
+        private_colors[1]->Clear();
         private_indents[1]->Clear();
         scroll_offsets[1] = 0;
         scrollbar_positions[1] = 50;
@@ -152,11 +152,11 @@ void ChatController::ResetChat()
     group_colors->Clear();
     group_icons->Clear();
     group_senders->Clear();
+    group_indents->Clear();
     private_lines[0]->Clear();
-    private_tab_lines[0]->Clear();
-    last_private_tab_lines[0]->Clear();
+    private_lines[1]->Clear();
     private_colors[0]->Clear();
-    last_private_colors[0]->Clear();
+    private_colors[1]->Clear();
     private_indents[0]->Clear();
     private_indents[1]->Clear();
     for (int tab = 0; tab <= 5; tab++)
@@ -179,7 +179,7 @@ int ChatController::GetScrollOffset()
 
 int ChatController::GetScrollbarPosition()
 {
-    return scroll_offsets[active_tab + 5];
+    return scrollbar_positions[active_tab - 1];
 }
 
 // While drunk, every fifth tick plays emote 11 four times in ten; also repeats a held scroll arrow.
@@ -214,7 +214,7 @@ void ChatController::ScrollUp()
     int tab;
     int line_count;
     if (active_tab <= 2)
-        line_count = private_lines[active_tab]->Count;
+        line_count = private_lines[active_tab - 1]->Count;
     if (active_tab == 3)
         line_count = local_lines->Count;
     if (active_tab == 4)
@@ -228,7 +228,7 @@ void ChatController::ScrollUp()
         scroll_offsets[active_tab - 1]--;
         double offset_ratio = (double)scroll_offsets[active_tab - 1] / (line_count - 7);
         double thumb_position = PANEL_THUMB_TRAVEL * offset_ratio;
-        scroll_offsets[active_tab + 5] = thumb_position;
+        scrollbar_positions[active_tab - 1] = thumb_position;
         scrollbar_dirty = true;
         text_dirty = true;
     }
@@ -242,7 +242,7 @@ void ChatController::ScrollDown()
     int tab;
     int line_count;
     if (active_tab <= 2)
-        line_count = private_lines[active_tab]->Count;
+        line_count = private_lines[active_tab - 1]->Count;
     if (active_tab == 3)
         line_count = local_lines->Count;
     if (active_tab == 4)
@@ -256,7 +256,7 @@ void ChatController::ScrollDown()
         scroll_offsets[active_tab - 1]++;
         double offset_ratio = (double)scroll_offsets[active_tab - 1] / (line_count - 7);
         double thumb_position = PANEL_THUMB_TRAVEL * offset_ratio;
-        scroll_offsets[active_tab + 5] = thumb_position;
+        scrollbar_positions[active_tab - 1] = thumb_position;
         scrollbar_dirty = true;
         text_dirty = true;
     }
@@ -275,7 +275,7 @@ void ChatController::DragScrollbar(int mouse_y)
         if (thumb_position > 50)
             thumb_position = 50;
         if (active_tab <= 2)
-            line_count = private_lines[active_tab]->Count;
+            line_count = private_lines[active_tab - 1]->Count;
         if (active_tab == 3)
             line_count = local_lines->Count;
         if (active_tab == 4)
@@ -292,7 +292,7 @@ void ChatController::DragScrollbar(int mouse_y)
             if (lines != scroll_offsets[active_tab - 1])
                 scroll_offsets[active_tab - 1] = lines;
         }
-        scroll_offsets[active_tab + 5] = thumb_position;
+        scrollbar_positions[active_tab - 1] = thumb_position;
         scrollbar_dirty = true;
         text_dirty = true;
     }
@@ -345,14 +345,14 @@ void ChatController::AddPrivateMessage(int tab_index, int color, String sender, 
     int j;
     int line_start;
     text = sender + "  " + text;
-    if (private_tab_lines[tab_index]->Count > 100)
+    if (private_lines[tab_index]->Count > 100)
     {
         do
         {
-            private_tab_lines[tab_index]->Delete(0);
+            private_lines[tab_index]->Delete(0);
             private_colors[tab_index]->Delete(0);
             private_indents[tab_index]->Delete(0);
-        } while (private_tab_lines[tab_index]->Count > 100);
+        } while (private_lines[tab_index]->Count > 100);
     }
     int wrap_width = 420;
     int line_count = 0;
@@ -413,7 +413,7 @@ void ChatController::AddPrivateMessage(int tab_index, int color, String sender, 
             for (int line_index = 0; line_index < line_count; line_index++)
             {
                 private_colors[tab_index]->Add(IntToStr(color));
-                private_tab_lines[tab_index]->Add(wrapped_lines[line_index]);
+                private_lines[tab_index]->Add(wrapped_lines[line_index]);
                 if (line_index)
                     private_indents[tab_index]->Add(IntToStr(name_width));
                 else
@@ -428,13 +428,13 @@ void ChatController::AddPrivateMessage(int tab_index, int color, String sender, 
     // Stays at the bottom while auto scroll is on or the thumb is down.
     if (auto_scroll || (!auto_scroll && scrollbar_positions[tab_index] == 50))
     {
-        if (private_tab_lines[tab_index]->Count > 7)
-            scroll_offsets[tab_index] = private_tab_lines[tab_index]->Count - 7;
+        if (private_lines[tab_index]->Count > 7)
+            scroll_offsets[tab_index] = private_lines[tab_index]->Count - 7;
         else
             scroll_offsets[tab_index] = 0;
         scrollbar_positions[tab_index] = 50;
     }
-    else if (scroll_offsets[tab_index] > 0 && private_tab_lines[tab_index]->Count >= 100)
+    else if (scroll_offsets[tab_index] > 0 && private_lines[tab_index]->Count >= 100)
     {
         scroll_offsets[tab_index]--;
         if (!scroll_offsets[tab_index])
@@ -591,7 +591,7 @@ void ChatController::AddGroupMessage(int icon, int color, String sender, String 
             group_colors->Delete(0);
             group_icons->Delete(0);
             group_senders->Delete(0);
-            private_lines[0]->Delete(0);
+            group_indents->Delete(0);
         } while (group_lines->Count > MAX_CHAT_LINES);
     }
     int wrap_width = 420;
@@ -657,12 +657,12 @@ void ChatController::AddGroupMessage(int icon, int color, String sender, String 
                 if (line_index)
                 {
                     group_icons->Add(-1);
-                    private_lines[0]->Add(IntToStr(name_width));
+                    group_indents->Add(IntToStr(name_width));
                 }
                 else
                 {
                     group_icons->Add(IntToStr(icon));
-                    private_lines[0]->Add("0");
+                    group_indents->Add("0");
                 }
             }
         }
@@ -915,10 +915,11 @@ void ChatController::OnMouseClick(int mouse_x, int mouse_y, int button)
     }
     if (mouse_x >= 569 && mouse_x <= 585)
     {
-        if (scroll_offsets[active_tab + 5] + 348 <= mouse_y && scroll_offsets[active_tab + 5] + 363 >= mouse_y)
+        if (scrollbar_positions[active_tab - 1] + 348 <= mouse_y &&
+            scrollbar_positions[active_tab - 1] + 363 >= mouse_y)
         {
             is_dragging_thumb = true;
-            drag_grab_offset = mouse_y - scroll_offsets[active_tab + 5];
+            drag_grab_offset = mouse_y - scrollbar_positions[active_tab - 1];
             DragScrollbar(mouse_y);
         }
         if (mouse_y >= 332 && mouse_y <= 347)

@@ -1188,12 +1188,12 @@ void SpriteGlobalGraphics::DrawPreviewPlayers(int group)
     {
         for (int i = 0; i < (int)MainForm->players->GetCount(); i++)
         {
-            Player handle = MainForm->players->GetPlayer(i);
-            if (handle.draw_group == group)
+            Player player = MainForm->players->GetPlayer(i);
+            if (player.draw_group == group)
             {
-                player_x = handle.x;
-                int preview_y = handle.y;
-                if (handle.direction >= FacingDirection_Up)
+                player_x = player.x;
+                int preview_y = player.y;
+                if (player.direction >= FacingDirection_Up)
                 {
                     blt_fx->FX = 2;
                     is_mirrored = true;
@@ -1207,17 +1207,17 @@ void SpriteGlobalGraphics::DrawPreviewPlayers(int group)
                 player_rect.right = player_x + 34;
                 player_rect.top = preview_y - 18;
                 player_rect.bottom = preview_y + 66;
-                if (handle.direction > FacingDirection_Left)
+                if (player.direction > FacingDirection_Left)
                 {
                     player_rect.left += 18;
                     player_rect.right += 18;
                 }
-                if (handle.direction == FacingDirection_Down || handle.direction == FacingDirection_Right)
-                    BlitFrame(player_rect, handle.resources->front_sheet, handle.resources->GetFrameRect(0), false,
-                        true, &handle);
+                if (player.direction == FacingDirection_Down || player.direction == FacingDirection_Right)
+                    BlitFrame(player_rect, player.resources->front_sheet, player.resources->GetFrameRect(0), false,
+                        true, &player);
                 else
-                    BlitFrame(player_rect, handle.resources->back_sheet, handle.resources->GetFrameRect(0), false, true,
-                        &handle);
+                    BlitFrame(player_rect, player.resources->back_sheet, player.resources->GetFrameRect(0), false, true,
+                        &player);
             }
         }
     }
@@ -1347,33 +1347,33 @@ void SpriteGlobalGraphics::DrawNameLabel()
     {
         for (int i = 0; i < (int)MainForm->players->GetCount(); i++)
         {
-            Player handle = MainForm->players->GetPlayer(i);
-            if (!handle.health_bar_start && !handle.health_bar_shown && !handle.damage_start && !handle.damage_shown)
+            Player player = MainForm->players->GetPlayer(i);
+            if (!player.health_bar_start && !player.health_bar_shown && !player.damage_start && !player.damage_shown)
             {
-                if (handle.emoting)
+                if (player.emoting)
                 {
                     // A hidden player's emote shows only to that player.
-                    if ((!handle.hidden || MainForm->net_client->GetPlayerId() == handle.player_id) &&
-                        !handle.walking && !handle.walk_start && !handle.jumping && !handle.jump_start)
-                        handle.DrawEmote();
+                    if ((!player.hidden || MainForm->net_client->GetPlayerId() == player.player_id) &&
+                        !player.walking && !player.walk_start && !player.jumping && !player.jump_start)
+                        player.DrawEmote();
                 }
-                else if (handle.balloon_shown)
-                    handle.DrawBalloon();
-                else if (!handle.hidden || MainForm->net_client->GetPlayerId() == handle.player_id ||
+                else if (player.balloon_shown)
+                    player.DrawBalloon();
+                else if (!player.hidden || MainForm->net_client->GetPlayerId() == player.player_id ||
                     MainForm->net_client->GetAdminLevel() > HIDDEN_VIEW_ADMIN_LEVEL)
                 {
-                    if (handle.hover_label_shown)
-                        handle.DrawHoverLabel();
-                    else if (handle.text_label_shown)
+                    if (player.hover_label_shown)
+                        player.DrawHoverLabel();
+                    else if (player.text_label_shown)
                     {
-                        if (handle.text_label_blinking)
+                        if (player.text_label_blinking)
                         {
                             // A blinking label shows on half of the ticks.
-                            if (handle.text_label_timer % 4 < 2)
-                                handle.DrawTextLabel();
+                            if (player.text_label_timer % 4 < 2)
+                                player.DrawTextLabel();
                         }
                         else
-                            handle.DrawTextLabel();
+                            player.DrawTextLabel();
                     }
                 }
             }

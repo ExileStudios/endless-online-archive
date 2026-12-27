@@ -48,19 +48,19 @@ void SettingsController::MouseDown(int x, int y)
                 {
                     MainForm->sfx->PlaySfx(SfxSound_DialogButtonClick);
                     MainForm->config->SetSoundVolume(0);
-                    MainForm->sfx->SetSoundEnabled(0);
+                    MainForm->sfx->SetSoundVolume(0);
                     MainForm->sfx->FadeOutAmbientSound();
                 }
                 else if (MainForm->config->GetSoundVolume() <= 0)
                 {
                     MainForm->config->SetSoundVolume(50);
-                    MainForm->sfx->SetSoundEnabled(50);
+                    MainForm->sfx->SetSoundVolume(50);
                     MainForm->sfx->PlaySfx(SfxSound_DialogButtonClick);
                 }
                 else
                 {
                     MainForm->config->SetSoundVolume(100);
-                    MainForm->sfx->SetSoundEnabled(100);
+                    MainForm->sfx->SetSoundVolume(100);
                     MainForm->sfx->PlaySfx(SfxSound_DialogButtonClick);
                 }
             }
@@ -81,17 +81,17 @@ void SettingsController::MouseDown(int x, int y)
                 if (MainForm->config->GetMusicVolume() >= 100)
                 {
                     MainForm->sfx->SetMusicVolume(0);
-                    MainForm->config->SetMusicEnabled(0);
+                    MainForm->config->SetMusicVolume(0);
                 }
                 else if (MainForm->config->GetMusicVolume() <= 0)
                 {
                     MainForm->sfx->SetMusicVolume(50);
-                    MainForm->config->SetMusicEnabled(50);
+                    MainForm->config->SetMusicVolume(50);
                 }
                 else
                 {
                     MainForm->sfx->SetMusicVolume(100);
-                    MainForm->config->SetMusicEnabled(100);
+                    MainForm->config->SetMusicVolume(100);
                 }
             }
             else

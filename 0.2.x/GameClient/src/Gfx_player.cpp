@@ -198,7 +198,7 @@ bool PlayerResources::DrawFrontLayerPixelKeyed(int frame_slot, int x_offset, int
     int resource_id)
 {
     char key_red;
-    int get_b_value;
+    int pixel;
     unsigned char key_blue;
     unsigned char key_green;
     HDC dc;
@@ -213,10 +213,10 @@ bool PlayerResources::DrawFrontLayerPixelKeyed(int frame_slot, int x_offset, int
     {
         return false;
     }
-    get_b_value = MainForm->resource_bitmap->Canvas->Pixels[1][32];
-    key_red = get_b_value;
-    key_blue = get_b_value >> 16;
-    key_green = (unsigned short)get_b_value >> 8;
+    pixel = MainForm->resource_bitmap->Canvas->Pixels[1][32];
+    key_red = pixel;
+    key_blue = pixel >> 16;
+    key_green = (unsigned short)pixel >> 8;
     MainForm->resource_bitmap->TransparentColor =
         (TColor)((unsigned char)key_red | ((unsigned short)key_green << 8) | (key_blue << 16));
     MainForm->resource_bitmap->Transparent = true;
@@ -265,7 +265,7 @@ bool PlayerResources::DrawBackLayerPixelKeyed(int frame_slot, int x_offset, int 
     int resource_id)
 {
     char key_red;
-    int get_b_value;
+    int pixel;
     unsigned char key_blue;
     unsigned char key_green;
     HDC dc;
@@ -280,10 +280,10 @@ bool PlayerResources::DrawBackLayerPixelKeyed(int frame_slot, int x_offset, int 
     {
         return false;
     }
-    get_b_value = MainForm->resource_bitmap->Canvas->Pixels[1][32];
-    key_red = get_b_value;
-    key_blue = get_b_value >> 16;
-    key_green = (unsigned short)get_b_value >> 8;
+    pixel = MainForm->resource_bitmap->Canvas->Pixels[1][32];
+    key_red = pixel;
+    key_blue = pixel >> 16;
+    key_green = (unsigned short)pixel >> 8;
     MainForm->resource_bitmap->TransparentColor =
         (TColor)((unsigned char)key_red | ((unsigned short)key_green << 8) | (key_blue << 16));
     MainForm->resource_bitmap->Transparent = true;

@@ -20,7 +20,7 @@ enum LearnPage
     LearnPage_SkillList = 1,
     LearnPage_SkillInfo = 2,
     LearnPage_Reset = 3,
-    LearnPage_Unknown15 = 15
+    LearnPage_TwoColumns = 15
 };
 
 // The skill master's window: a menu page, the list of skills on offer, a skill's details and an info text page,

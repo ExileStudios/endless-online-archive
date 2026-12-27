@@ -162,7 +162,7 @@ struct InterfaceGraphics
     TRect GetListModeIconRect(int mode);
     TRect GetBackRect(int width, int height);
     TRect GetStatusIconRect(int icon, bool small_icon);
-    TRect GetWideCellRect(int frame);
+    TRect GetTileCursorRect(int frame);
     TRect GetGroupIconRect(int icon);
     TRect GetSpellProgressRect(int progress);
     TRect GetSlotHighlightRect(int slot);

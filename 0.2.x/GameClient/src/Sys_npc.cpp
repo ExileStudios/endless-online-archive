@@ -32,7 +32,7 @@ Npc::Npc(int map_index)
     balloon_shown = false;
     out_of_view = false;
     dying = false;
-    killed_by_hit = false;
+    killed_by_player = false;
     frame_width = 0;
     frame_height = 0;
     health_bar_timer = -1;
@@ -68,7 +68,7 @@ Npc::Npc(int map_index, int record_id, int graphic_id, String display_name, int 
     attacking = false;
     out_of_view = false;
     dying = false;
-    killed_by_hit = false;
+    killed_by_player = false;
     graphics_pending = true;
     reload_requested = false;
     load_stage = 0;
@@ -178,16 +178,16 @@ void Npc::ShowBalloon(String *lines, int width, int height, int tinted)
 // Draws the balloon centred above the npc, raised by the head height of its graphic.
 void Npc::DrawBalloon()
 {
-    int screen_x =
+    int balloon_x =
         TILE_HALF_WIDTH * x - TILE_HALF_WIDTH * y + MainForm->map->GetScrollOffsetX() + 302 - balloon_width / 2;
-    int screen_y = 16 * x + 16 * y + MainForm->map->GetScrollOffsetY() + 112 - balloon_height;
-    screen_y -= MainForm->npcs->head_heights[graphic - 1];
+    int balloon_y = 16 * x + 16 * y + MainForm->map->GetScrollOffsetY() + 112 - balloon_height;
+    balloon_y -= MainForm->npcs->head_heights[graphic - 1];
     if (MainForm->animation->interface_controller->is_shaking)
-        screen_x += MainForm->animation->interface_controller->shake_offset;
-    MainForm->gfx->game->BlitClippedAlpha(GetAnimatedPosition(screen_x, screen_y).x,
-        GetAnimatedPosition(screen_x, screen_y).y, balloon->fill_surface, balloon->bubble_rect, 160);
-    MainForm->gfx->game->BlitClipped(GetAnimatedPosition(screen_x, screen_y).x,
-        GetAnimatedPosition(screen_x, screen_y).y, balloon->text_surface, balloon->bubble_rect);
+        balloon_x += MainForm->animation->interface_controller->shake_offset;
+    MainForm->gfx->game->BlitClippedAlpha(GetAnimatedPosition(balloon_x, balloon_y).x,
+        GetAnimatedPosition(balloon_x, balloon_y).y, balloon->fill_surface, balloon->bubble_rect, 160);
+    MainForm->gfx->game->BlitClipped(GetAnimatedPosition(balloon_x, balloon_y).x,
+        GetAnimatedPosition(balloon_x, balloon_y).y, balloon->text_surface, balloon->bubble_rect);
 }
 
 // Closes the npc's balloon if one is open, and asks for a redraw.

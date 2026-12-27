@@ -53,7 +53,7 @@ GraphicSize IconResource::LoadSurface(int library, int resource_id)
 {
     GraphicSize size;
     HDC dc;
-    HDC CompatibleDC;
+    HDC compatible_dc;
     size.width = -1;
     MainForm->resource_bitmap->Width = 0;
     MainForm->resource_bitmap->Height = 0;
@@ -94,13 +94,13 @@ GraphicSize IconResource::LoadSurface(int library, int resource_id)
     }
     else
     {
-        CompatibleDC = CreateCompatibleDC(0);
-        SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle);
+        compatible_dc = CreateCompatibleDC(0);
+        SelectObject(compatible_dc, MainForm->resource_bitmap->Handle);
         if (surface->GetDC(&dc))
         {
             try
             {
-                BitBlt(dc, 0, 0, size.width, size.height, CompatibleDC, 0, 0, SRCCOPY);
+                BitBlt(dc, 0, 0, size.width, size.height, compatible_dc, 0, 0, SRCCOPY);
             }
             catch (...)
             {
@@ -110,7 +110,7 @@ GraphicSize IconResource::LoadSurface(int library, int resource_id)
             }
             surface->ReleaseDC(dc);
         }
-        DeleteDC(CompatibleDC);
+        DeleteDC(compatible_dc);
     }
     // The colour key makes black see-through on the spell icon.
     if (size.width > 0)

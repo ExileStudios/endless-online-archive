@@ -23,7 +23,7 @@ struct BookController
     String guild_name;
     String guild_rank_name;
     int icon_type;
-    int frame_index;
+    int gender;
     int admin_level;
     int drag_mode;
     int unused_index;
@@ -41,7 +41,7 @@ struct BookController
 
     BookController();
     ~BookController();
-    void Open(int frame_row, String name_text, String home_text, String partner_text, String title_text,
+    void Open(int new_gender, String name_text, String home_text, String partner_text, String title_text,
     String player_class_name, String guild_text, String guild_rank_text, int new_icon_type, int new_admin_level);
     void Close();
     void MouseDown(int x, int y, int button);

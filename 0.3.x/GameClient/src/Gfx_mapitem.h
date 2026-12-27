@@ -11,8 +11,8 @@ struct ItemWrapper
     unsigned short width;
     unsigned short height;
     char is_loaded;
-    char was_used;
-    unsigned char idle_ticks;
+    char has_resource;
+    unsigned char fail_count;
     char fetched;
     unsigned short unfetched_frames;
 

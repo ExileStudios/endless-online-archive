@@ -21,8 +21,7 @@ ItemGraphics::~ItemGraphics()
 {
 }
 
-// On a map change: frees the item library while map item loads are pending and zeroes their count.
-// The library is opened again when it is kept open or item pictures for the windows are still pending.
+// Does nothing; the packets of a map change call it.
 void ItemGraphics::ReopenLibrary()
 {
 }
@@ -66,11 +65,11 @@ void ItemGraphics::LoadPendingGraphics()
         {
             if (!it->is_loaded)
             {
-                if (it->idle_ticks > 1)
+                if (it->fail_count > 1)
                 {
-                    if (it->idle_ticks == 2)
+                    if (it->fail_count == 2)
                     {
-                        it->idle_ticks = 250;
+                        it->fail_count = 250;
                         it->FreeResource();
                         pending_count--;
                     }
@@ -84,12 +83,12 @@ void ItemGraphics::LoadPendingGraphics()
                     it->width = size.x;
                     it->height = size.y;
                     if (size.x == -1)
-                        it->idle_ticks++;
+                        it->fail_count++;
                     else
                     {
                         it->is_loaded = true;
                         it->unfetched_frames = 0;
-                        it->idle_ticks = 0;
+                        it->fail_count = 0;
                         pending_count--;
                     }
                     break;
@@ -106,11 +105,11 @@ void ItemGraphics::LoadPendingGraphics()
         {
             if (!sub_item->is_loaded)
             {
-                if (sub_item->idle_ticks > 1)
+                if (sub_item->fail_count > 1)
                 {
-                    if (sub_item->idle_ticks == 2)
+                    if (sub_item->fail_count == 2)
                     {
-                        sub_item->idle_ticks = 250;
+                        sub_item->fail_count = 250;
                         sub_item->FreeResource();
                         sub_item_pending_count--;
                     }
@@ -124,12 +123,12 @@ void ItemGraphics::LoadPendingGraphics()
                     sub_item->width = sub_item_size.x;
                     sub_item->height = sub_item_size.y;
                     if (sub_item_size.x == -1)
-                        sub_item->idle_ticks++;
+                        sub_item->fail_count++;
                     else
                     {
                         sub_item->is_loaded = true;
                         sub_item->unfetched_frames = 0;
-                        sub_item->idle_ticks = 0;
+                        sub_item->fail_count = 0;
                         sub_item_pending_count--;
                     }
                     break;
@@ -222,12 +221,12 @@ bool ItemGraphics::LoadSubItemGraphicNow(int graphic_id)
                 it->height = size.y;
                 if (size.x == -1)
                 {
-                    it->idle_ticks++;
+                    it->fail_count++;
                     return false;
                 }
                 it->is_loaded = true;
                 it->unfetched_frames = 0;
-                it->idle_ticks = 0;
+                it->fail_count = 0;
                 sub_item_pending_count--;
                 return true;
             }
@@ -311,15 +310,15 @@ SubItemWrapper *ItemGraphics::GetSubItemGraphic(int graphic_id)
 
 void ItemGraphics::QueueGraphic(int graphic_id)
 {
-    ItemWrapper handle(graphic_id);
-    items.insert(items.end(), handle);
+    ItemWrapper wrapper(graphic_id);
+    items.insert(items.end(), wrapper);
     pending_count++;
 }
 
 void ItemGraphics::QueueSubItemGraphic(int graphic_id)
 {
-    SubItemWrapper handle(graphic_id);
-    sub_items.insert(sub_items.end(), handle);
+    SubItemWrapper wrapper(graphic_id);
+    sub_items.insert(sub_items.end(), wrapper);
     sub_item_pending_count++;
 }
 

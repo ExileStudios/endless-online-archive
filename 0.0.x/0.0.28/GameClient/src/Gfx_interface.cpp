@@ -638,7 +638,7 @@ void InterfaceGraphics::SaveScreenshot()
                 {
                     String screen_folder = MainForm->config->GetAppPath() + "/screen/";
                     String relative_folder = ".\\screen\\";
-                    String lpFileName;
+                    String file_path;
                     // Numbers are tried in order; with every name taken nothing is saved.
                     for (int file_number = 1; file_number <= 999; file_number++)
                     {
@@ -649,10 +649,10 @@ void InterfaceGraphics::SaveScreenshot()
                             number_text = "0" + IntToStr(file_number);
                         if (file_number >= 100 && file_number <= 999)
                             number_text = IntToStr(file_number);
-                        lpFileName = relative_folder + "ENDL" + number_text + ".BMP";
-                        if (access(lpFileName.c_str(), 0))
+                        file_path = relative_folder + "ENDL" + number_text + ".BMP";
+                        if (access(file_path.c_str(), 0))
                         {
-                            MainForm->OffscreenSurface->SaveToFile(MainForm->Dx_Draw1, lpFileName);
+                            MainForm->OffscreenSurface->SaveToFile(MainForm->Dx_Draw1, file_path);
                             MainForm->sfx->PlaySfx(SfxSound_ScreenCapture);
                             break;
                         }
@@ -1237,12 +1237,12 @@ void InterfaceGraphics::DrawChatModeIcon()
             }
             if (!prefix_matched)
             {
-                // A global message on the restricted map, or while global messages are not allowed, clears the input.
+                // A global message on the jail map, or while global messages are not allowed, clears the input.
                 if (input_text[1] == '~')
                 {
                     map_id = MainForm->map->GetMapId();
                     matched = MainForm->animation;
-                    if (map_id == matched->game->restricted_map_id)
+                    if (map_id == matched->game->jail_map_id)
                     {
                         matched->interface_controller->ShowStatusMessage(StatusCategory_Warning,
                             MainForm->strings->GetText(GameText_YouCannotUseGlobal));
@@ -1517,7 +1517,7 @@ void InterfaceGraphics::DrawPlayerList()
     }
 }
 
-// Draws the player count and, per visible player, the name, second text, guild tag and class name.
+// Draws the player count and, per visible player, the name, title, guild tag and class name.
 void InterfaceGraphics::DrawPlayerListText()
 {
     int row;
@@ -1539,7 +1539,7 @@ void InterfaceGraphics::DrawPlayerListText()
         MainForm->text_canvas->TextOut(124, 14 * row + 350,
             MainForm->animation->interface_controller->player_list->shown_names->Strings[i]);
         MainForm->text_canvas->TextOut(236, 14 * row + 350,
-            MainForm->animation->interface_controller->player_list->shown_second_texts->Strings[i]);
+            MainForm->animation->interface_controller->player_list->shown_titles->Strings[i]);
         MainForm->text_canvas->TextOut(348, 14 * row + 350,
             MainForm->animation->interface_controller->player_list->shown_guild_tags->Strings[i]);
         MainForm->text_canvas->TextOut(460, 14 * row + 350,
@@ -1560,7 +1560,7 @@ void InterfaceGraphics::DrawChatPanel()
     if (MainForm->animation->interface_controller->chat->active_tab == 1)
     {
         int first_private_top_line = MainForm->animation->interface_controller->chat->GetScrollOffset();
-        int first_private_line_count = MainForm->animation->interface_controller->chat->private_lines[1]->Count;
+        int first_private_line_count = MainForm->animation->interface_controller->chat->private_lines[0]->Count;
         int first_private_row = 0;
         for (int i = first_private_top_line; i < first_private_line_count && first_private_top_line + 7 > i; i++)
         {
@@ -1587,7 +1587,7 @@ void InterfaceGraphics::DrawChatPanel()
     if (MainForm->animation->interface_controller->chat->active_tab == 2)
     {
         int second_private_top_line = MainForm->animation->interface_controller->chat->GetScrollOffset();
-        int second_private_line_count = MainForm->animation->interface_controller->chat->private_lines[2]->Count;
+        int second_private_line_count = MainForm->animation->interface_controller->chat->private_lines[1]->Count;
         int second_private_row = 0;
         for (int j = second_private_top_line; j < second_private_line_count && second_private_top_line + 7 > j; j++)
         {
@@ -1784,7 +1784,8 @@ void InterfaceGraphics::DrawChatText()
     if (MainForm->animation->interface_controller->chat->active_tab <= 2)
     {
         int private_top_line = MainForm->animation->interface_controller->chat->GetScrollOffset();
-        int private_line_count = MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab]->Count;
+        int private_line_count =
+            MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab - 1]->Count;
         int private_row = 0;
         for (int i = private_top_line; i < private_line_count && private_top_line + 7 > i; i++)
         {
@@ -1805,7 +1806,7 @@ void InterfaceGraphics::DrawChatText()
                 MainForm->text_canvas->Font->Color = (TColor)0xC8F0F0;
             MainForm->text_canvas->TextOut(StrToInt(MainForm->animation->interface_controller->chat->private_indents[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[i]) +
                 124, 14 * private_row + 332,
-                MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab]->Strings[i]);
+                MainForm->animation->interface_controller->chat->private_lines[MainForm->animation->interface_controller->chat->active_tab - 1]->Strings[i]);
             private_row++;
         }
     }
@@ -1876,7 +1877,7 @@ void InterfaceGraphics::DrawChatText()
                 MainForm->text_canvas->Font->Color = (TColor)0xC8F0F0;
             if (MainForm->animation->interface_controller->chat->group_colors->Strings[m] == "5")
                 MainForm->text_canvas->Font->Color = (TColor)0x96AAC8;
-            MainForm->text_canvas->TextOut(StrToInt(MainForm->animation->interface_controller->chat->private_lines[0]->Strings[m]) +
+            MainForm->text_canvas->TextOut(StrToInt(MainForm->animation->interface_controller->chat->group_indents->Strings[m]) +
                 124, 14 * group_row + 332, MainForm->animation->interface_controller->chat->group_lines->Strings[m]);
             group_row++;
         }
@@ -2065,7 +2066,7 @@ void InterfaceGraphics::DrawGroupHealthBars()
     MainForm->draw_canvas->Pen->Style = psSolid;
     top_row = MainForm->animation->interface_controller->group->GetTopRow();
     member_count = MainForm->animation->interface_controller->group->members.size();
-    int bar_row = 0;
+    int row = 0;
     for (int i = top_row; i < member_count && i < top_row + 7; i++)
     {
         if (MainForm->animation->interface_controller->group->members[i].health_percent > 40)
@@ -2078,30 +2079,30 @@ void InterfaceGraphics::DrawGroupHealthBars()
         MainForm->draw_canvas->Brush->Style = bsSolid;
         rc.left = 331;
         rc.right = MainForm->animation->interface_controller->group->members[i].health_percent + 331;
-        rc.top = 14 * bar_row + 352;
-        rc.bottom = 14 * bar_row + 360;
+        rc.top = 14 * row + 352;
+        rc.bottom = 14 * row + 360;
         MainForm->draw_canvas->FillRect(rc);
-        bar_row++;
+        row++;
     }
-    bar_row = 0;
+    row = 0;
     MainForm->draw_canvas->Brush->Color = clBlack;
     MainForm->draw_canvas->Brush->Style = bsClear;
     MainForm->draw_canvas->Pen->Color = clBlack;
     MainForm->draw_canvas->Pen->Style = psSolid;
     for (int j = top_row; j < member_count && j < top_row + 7; j++)
     {
-        TPoint outline_points[9];
-        outline_points[0].x = 330; outline_points[0].y = 14 * bar_row + 353;
-        outline_points[1].x = 332; outline_points[1].y = 14 * bar_row + 351;
-        outline_points[2].x = 429; outline_points[2].y = 14 * bar_row + 351;
-        outline_points[3].x = 431; outline_points[3].y = 14 * bar_row + 353;
-        outline_points[4].x = 431; outline_points[4].y = 14 * bar_row + 358;
-        outline_points[5].x = 429; outline_points[5].y = 14 * bar_row + 360;
-        outline_points[6].x = 332; outline_points[6].y = 14 * bar_row + 360;
-        outline_points[7].x = 330; outline_points[7].y = 14 * bar_row + 358;
-        outline_points[8].x = 330; outline_points[8].y = 14 * bar_row + 353;
-        MainForm->draw_canvas->Polyline(outline_points, 8);
-        bar_row++;
+        TPoint outline[9];
+        outline[0].x = 330; outline[0].y = 14 * row + 353;
+        outline[1].x = 332; outline[1].y = 14 * row + 351;
+        outline[2].x = 429; outline[2].y = 14 * row + 351;
+        outline[3].x = 431; outline[3].y = 14 * row + 353;
+        outline[4].x = 431; outline[4].y = 14 * row + 358;
+        outline[5].x = 429; outline[5].y = 14 * row + 360;
+        outline[6].x = 332; outline[6].y = 14 * row + 360;
+        outline[7].x = 330; outline[7].y = 14 * row + 358;
+        outline[8].x = 330; outline[8].y = 14 * row + 353;
+        MainForm->draw_canvas->Polyline(outline, 8);
+        row++;
     }
 }
 
@@ -2615,10 +2616,10 @@ void InterfaceGraphics::DrawSkillPanel()
 // tooltip background, then ages the item pictures.
 void InterfaceGraphics::DrawInventoryGrid()
 {
-    int extra_columns;
-    int extra_rows;
+    int last_col;
+    int last_row;
     int highlight_state;
-    int i;
+    int col;
     int hover_column;
     int j;
     int graphic_index;
@@ -2627,13 +2628,13 @@ void InterfaceGraphics::DrawInventoryGrid()
         // Larger items take two columns and fewer rows.
         if (MainForm->animation->interface_controller->inventory->hover_item_size > 3)
         {
-            extra_columns = 1;
-            extra_rows = MainForm->animation->interface_controller->inventory->hover_item_size - 4;
+            last_col = 1;
+            last_row = MainForm->animation->interface_controller->inventory->hover_item_size - 4;
         }
         else
         {
-            extra_columns = 0;
-            extra_rows = MainForm->animation->interface_controller->inventory->hover_item_size;
+            last_col = 0;
+            last_row = MainForm->animation->interface_controller->inventory->hover_item_size;
         }
         highlight_state = 1;
         if (MainForm->animation->interface_controller->inventory->drop_blocked)
@@ -2643,13 +2644,13 @@ void InterfaceGraphics::DrawInventoryGrid()
         }
         InventoryController *inventory = MainForm->animation->interface_controller->inventory;
         hover_column = inventory->hover_col;
-        if (hover_column >= 0 && inventory->hover_row >= 0 && extra_columns + hover_column <= 13 &&
-            extra_rows + inventory->hover_row <= 3)
+        if (hover_column >= 0 && inventory->hover_row >= 0 && last_col + hover_column <= 13 &&
+            last_row + inventory->hover_row <= 3)
         {
-            for (i = 0; i <= extra_columns; i++)
+            for (col = 0; col <= last_col; col++)
             {
-                for (j = 0; j <= extra_rows; j++)
-                    MainForm->OffscreenSurface->BltFast(26 * i +
+                for (j = 0; j <= last_row; j++)
+                    MainForm->OffscreenSurface->BltFast(26 * col +
                         26 * MainForm->animation->interface_controller->inventory->hover_col + 115,
                         26 * j + 26 * MainForm->animation->interface_controller->inventory->hover_row + 339,
                         control_sheet, &GetSlotHighlightRect(highlight_state), DDBLTFAST_WAIT);

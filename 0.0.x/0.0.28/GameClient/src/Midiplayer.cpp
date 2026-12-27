@@ -90,19 +90,19 @@ void Dx_MidiPlayer::ReleaseDirectMusic()
 bool Dx_MidiPlayer::LoadSegment(LPCSTR file_name)
 {
     DMUS_OBJECTDESC object_desc;
-    char Buffer[MAX_PATH];
-    WCHAR WideCharStr[MAX_PATH];
-    WCHAR Source[MAX_PATH];
-    if (!GetCurrentDirectoryA(MAX_PATH, Buffer))
+    char buffer[MAX_PATH];
+    WCHAR wide_folder[MAX_PATH];
+    WCHAR source[MAX_PATH];
+    if (!GetCurrentDirectoryA(MAX_PATH, buffer))
         return false;
-    MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, Buffer, -1, WideCharStr, MAX_PATH);
-    if (music_loader->SetSearchDirectory(GUID_DirectMusicAllTypes, WideCharStr, 0) < 0)
+    MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, buffer, -1, wide_folder, MAX_PATH);
+    if (music_loader->SetSearchDirectory(GUID_DirectMusicAllTypes, wide_folder, 0) < 0)
         return false;
     memset(&object_desc, 0, sizeof(object_desc));
     object_desc.dwSize = 848;
-    MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, file_name, -1, Source, MAX_PATH);
+    MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, file_name, -1, source, MAX_PATH);
     object_desc.guidClass = CLSID_DirectMusicSegment;
-    wcscpy(object_desc.wszFileName, Source);
+    wcscpy(object_desc.wszFileName, source);
     object_desc.dwValidData = 18;
     if (music_loader->GetObject(&object_desc, IID_IDirectMusicSegment, (void **)&music_segment) < 0)
         return false;

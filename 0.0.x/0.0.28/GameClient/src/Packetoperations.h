@@ -82,16 +82,16 @@ struct PacketOperator
     void RequestBarberOpen(int npc_index);
     void SendBuyHairstyle(int session_value, int hair_style, int hair_color);
     void RequestQuestDialog(int npc_index, int quest_id);
-    void SendQuestDialogOk(unsigned int dialog_echo_a, unsigned int quest_id, unsigned int dialog_echo_b);
-    void SendQuestDialogLink(unsigned int dialog_echo_a, unsigned int quest_id, unsigned int dialog_echo_b,
+    void SendQuestDialogOk(unsigned int dialog_id, unsigned int quest_id, unsigned int behavior_id);
+    void SendQuestDialogLink(unsigned int dialog_id, unsigned int quest_id, unsigned int behavior_id,
         unsigned int link_id);
     void RequestSkillMasterOpen(int npc_index);
     void SendSkillReset(int session_value);
     void SendForgetSkill(int session_value, int skill_id);
     void SendLearnSkill(int session_value, int skill_id);
     void RequestLawOpen(int npc_index);
-    void SendLawMenuOption1Request(unsigned int session_value, String name);
-    void SendLawMenuOption2Request(unsigned int session_value, String name);
+    void RequestMarriageApproval(unsigned int session_value, String name);
+    void RequestDivorce(unsigned int session_value, String name);
     void RequestGuildOpen(int npc_index);
     void RemoveGuildMember(int session_value, String member_name);
     void DisbandGuild(int session_value);

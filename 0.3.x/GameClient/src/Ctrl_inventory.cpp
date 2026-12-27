@@ -732,14 +732,14 @@ void InventoryController::RefreshHover()
 void InventoryController::UpdateItemHover(int x, int y)
 {
     InventoryItem *i;
-    int extra_rows;
+    int hover_extra_cols;
     int col;
     int result;
     int other_size;
     int j;
     int k;
     int row;
-    int wide;
+    int drag_extra_cols;
     int drag_extra_rows;
     int overlap_count;
     int item_extra_cols;
@@ -747,7 +747,7 @@ void InventoryController::UpdateItemHover(int x, int y)
     char uncounted;
     char found;
     InventoryItem *m;
-    int dc;
+    int hover_extra_rows;
     // Cells are squares from the grid's top-left corner
     col = (x - 114) / INVENTORY_CELL_SIZE;
     row = (y - 339) / INVENTORY_CELL_SIZE;
@@ -760,20 +760,20 @@ void InventoryController::UpdateItemHover(int x, int y)
             // A size above 3 is two columns wide; the rest of the size is the extra rows
             if (drag_item_size > ITEM_SIZE_MAX_NARROW)
             {
-                wide = 1;
+                drag_extra_cols = 1;
                 drag_extra_rows = drag_item_size - 4;
             }
             else
             {
-                wide = 0;
+                drag_extra_cols = 0;
                 drag_extra_rows = drag_item_size;
             }
-            if (wide >= 1)
+            if (drag_extra_cols >= 1)
                 col = (x - 126) / INVENTORY_CELL_SIZE;
             if (drag_extra_rows >= 1)
                 row = (y - 339 - 12 * drag_extra_rows) / INVENTORY_CELL_SIZE;
-            if (wide + col > 16)
-                col = 16 - wide;
+            if (drag_extra_cols + col > 16)
+                col = 16 - drag_extra_cols;
             if (row + drag_extra_rows > 3)
                 row = 3 - drag_extra_rows;
             if (col < 0)
@@ -798,7 +798,7 @@ void InventoryController::UpdateItemHover(int x, int y)
                         item_extra_rows = other_size;
                     }
                     uncounted = true;
-                    for (j = 0; j <= wide; j++)
+                    for (j = 0; j <= drag_extra_cols; j++)
                     {
                         for (k = 0; k <= drag_extra_rows; k++)
                         {
@@ -821,7 +821,7 @@ void InventoryController::UpdateItemHover(int x, int y)
                 drop_blocked = true;
             hover_col = col;
             hover_row = row;
-            hover_col_end = col + wide;
+            hover_col_end = col + drag_extra_cols;
             hover_row_end = row + drag_extra_rows;
             hover_text_width = 0;
             has_hover = true;
@@ -837,18 +837,18 @@ void InventoryController::UpdateItemHover(int x, int y)
                 result = MainForm->item_values->GetSize(m->item_id);
                 if (result > 3)
                 {
-                    extra_rows = 1;
-                    dc = result - 4;
+                    hover_extra_cols = 1;
+                    hover_extra_rows = result - 4;
                     tooltip->SetFlipExtra(26);
                 }
                 else
                 {
-                    extra_rows = 0;
-                    dc = result;
+                    hover_extra_cols = 0;
+                    hover_extra_rows = result;
                     tooltip->SetFlipExtra(0);
                 }
-                if (col >= m->grid_x && col <= m->grid_x + extra_rows && m->grid_y <= row && m->grid_y + dc >= row &&
-                    m->is_visible)
+                if (col >= m->grid_x && col <= m->grid_x + hover_extra_cols && m->grid_y <= row &&
+                    m->grid_y + hover_extra_rows >= row && m->is_visible)
                 {
                     found = true;
                     if (hover_col != m->grid_x || hover_row != m->grid_y)
@@ -857,7 +857,7 @@ void InventoryController::UpdateItemHover(int x, int y)
                         hover_item_id = m->item_id;
                         hover_col = m->grid_x;
                         hover_row = m->grid_y;
-                        hover_col_end = extra_rows + m->grid_x;
+                        hover_col_end = hover_extra_cols + m->grid_x;
                         hover_row_end = m->grid_y;
                         tooltip->ShowItemCount(m->item_id, m->amount);
                         tooltip->SetAnchorX(26 * hover_col_end);
@@ -955,7 +955,7 @@ void InventoryController::MouseDown(int x, int y, int button)
                         MainForm->strings->GetDialogText(DialogText_LoreItem, true));
                     MainForm->edits->caret_enabled = false;
                 }
-                if (drop_allowed && MainForm->map->GetMapId() == MainForm->animation->game->restricted_map_id)
+                if (drop_allowed && MainForm->map->GetMapId() == MainForm->animation->game->jail_map_id)
                 {
                     drop_allowed = false;
                     MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None,
@@ -1858,11 +1858,11 @@ bool InventoryController::AddItem(int item_id, int amount, char set_amount)
         }
         if (placed)
         {
-            InventoryItem handle(item_id);
-            handle.grid_x = free_col;
-            handle.grid_y = free_row;
-            handle.amount = amount;
-            items.insert(items.end(), handle);
+            InventoryItem item(item_id);
+            item.grid_x = free_col;
+            item.grid_y = free_row;
+            item.amount = amount;
+            items.insert(items.end(), item);
             int slot = 17 * free_row + free_col;
             MainForm->registry->OpenSlotKey(LayoutKey_Inventory);
             MainForm->registry->WriteSlotValue(slot, item_id);
@@ -1980,10 +1980,10 @@ DEFINE_GET_ITEM_AMOUNT(InventoryController)
 // Keeps an item of the character's inventory until PlaceLoadedItems places it.
 void InventoryController::AddLoadedItem(int item_id, int amount)
 {
-    InventoryItem handle(item_id);
-    handle.amount = amount;
-    handle.is_placed = false;
-    loaded_items.insert(loaded_items.end(), handle);
+    InventoryItem item(item_id);
+    item.amount = amount;
+    item.is_placed = false;
+    loaded_items.insert(loaded_items.end(), item);
 }
 
 bool InventoryController::IsInSavedSlots(int item_id)
@@ -2012,11 +2012,11 @@ void InventoryController::PlaceLoadedItems()
         {
             int cell_col = i % 17;
             int cell_row = i / 17;
-            InventoryItem handle(slot_item_id);
-            handle.grid_y = cell_row;
-            handle.grid_x = cell_col;
+            InventoryItem item(slot_item_id);
+            item.grid_y = cell_row;
+            item.grid_x = cell_col;
             if (!IsInSavedSlots(slot_item_id))
-                saved_slots.insert(saved_slots.end(), handle);
+                saved_slots.insert(saved_slots.end(), item);
             else
                 MainForm->registry->WriteSlotValue(i, 0);
         }

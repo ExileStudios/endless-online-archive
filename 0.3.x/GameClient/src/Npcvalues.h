@@ -39,7 +39,7 @@ struct NpcValues
     int received_part_count;
     char is_loaded;
     bool has_bad_record;
-    bool header_read;
+    bool file_missing;
     bool has_bad_drop;
     bool has_bad_message;
     String file_name;
@@ -55,7 +55,7 @@ struct NpcValues
     char unused_bytes[7];
     bool chats_loaded;
     char second_unused_bytes[7];
-    String data;
+    String file_text;
     int read_position;
     vector<NpcValue *> records;
     char third_unused_bytes[4];
@@ -82,7 +82,7 @@ struct NpcValues
     void ClearHeaders();
     void ClearFileParts();
     unsigned char ReadByte();
-    int DecodeNumber(unsigned char encoded);
+    int DecodeNumber(unsigned char byte_count);
 };
 
 #endif

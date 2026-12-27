@@ -108,21 +108,21 @@ void LearnController::AddSkill(int add_mode, int skill_id, int required_level, i
             known = true;
         if (!known)
         {
-            LearnItem handle(skill_id);
-            handle.required_level = required_level;
-            handle.required_class = required_class;
-            handle.price = price;
-            handle.required_skill = first_required_skill;
-            handle.second_required_skill = second_required_skill;
-            handle.third_required_skill = third_required_skill;
-            handle.fourth_required_skill = fourth_required_skill;
-            handle.required_str = required_str;
-            handle.required_wis = required_wis;
-            handle.required_int = required_int;
-            handle.required_agi = required_agi;
-            handle.required_con = required_con;
-            handle.required_cha = required_cha;
-            offered_skills.insert(offered_skills.end(), handle);
+            LearnItem learn_item(skill_id);
+            learn_item.required_level = required_level;
+            learn_item.required_class = required_class;
+            learn_item.price = price;
+            learn_item.required_skill = first_required_skill;
+            learn_item.second_required_skill = second_required_skill;
+            learn_item.third_required_skill = third_required_skill;
+            learn_item.fourth_required_skill = fourth_required_skill;
+            learn_item.required_str = required_str;
+            learn_item.required_wis = required_wis;
+            learn_item.required_int = required_int;
+            learn_item.required_agi = required_agi;
+            learn_item.required_con = required_con;
+            learn_item.required_cha = required_cha;
+            offered_skills.insert(offered_skills.end(), learn_item);
         }
     }
 }
@@ -530,15 +530,15 @@ DEFINE_UPDATE_SCROLL_HOVER(LearnController)
 // Follows a grabbed scroll thumb, kept on its track, and picks the top line of the list or the text from it.
 void LearnController::DragScrollThumb(int y)
 {
-    double scaled_line;
+    double thumb_fraction;
     double scaled_top_line;
     int unused_int;
     int line_count = shown_skills.size();
-    int thumb_fraction = 5;
+    int visible_rows = 5;
     if (page >= LearnPage_SkillInfo)
     {
         line_count = lines->Count;
-        thumb_fraction = 12;
+        visible_rows = 12;
     }
     if (thumb_grabbed)
     {
@@ -547,10 +547,10 @@ void LearnController::DragScrollThumb(int y)
             thumb_offset = 0;
         if (thumb_offset > 152)
             thumb_offset = 152;
-        if (line_count > thumb_fraction)
+        if (line_count > visible_rows)
         {
-            scaled_line = thumb_offset / NPC_THUMB_TRAVEL;
-            scaled_top_line = ((double)line_count - (double)thumb_fraction) * scaled_line;
+            thumb_fraction = thumb_offset / NPC_THUMB_TRAVEL;
+            scaled_top_line = ((double)line_count - (double)visible_rows) * thumb_fraction;
             line_count = scaled_top_line;
             if (line_count != top_line)
                 top_line = line_count;

@@ -85,7 +85,7 @@ CreditsController::CreditsController()
     next_line_index = 0;
 }
 
-void Ctrl_credits_UnusedLiterals1()
+void UnusedCreditsTexts()
 {
     "";
     "";

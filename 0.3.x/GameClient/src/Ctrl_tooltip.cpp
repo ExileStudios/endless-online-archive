@@ -29,15 +29,15 @@ Tooltip::Tooltip(int left, int top, int fixed)
     pad_x = 10;
     pad_y = 4;
     colors[0] = 0xE1E1E1;
-    color_1 = 0xE6B791;
-    color_2 = 0xD99CD9;
-    color_3 = 0x5AC8FA;
-    color_4 = 0x46AAFA;
-    color_5 = 0xB0BCC0;
-    color_6 = 0xBEBEBE;
-    color_7 = 0xAAC8BE;
-    color_8 = 0x9191F5;
-    color_9 = 0xF0BEF5;
+    colors[1] = 0xE6B791;
+    colors[2] = 0xD99CD9;
+    colors[3] = 0x5AC8FA;
+    colors[4] = 0x46AAFA;
+    colors[5] = 0xB0BCC0;
+    colors[6] = 0xBEBEBE;
+    colors[7] = 0xAAC8BE;
+    colors[8] = 0x9191F5;
+    colors[9] = 0xF0BEF5;
     default_color = 0;
     show_cursed = false;
     ClearLines();
@@ -234,18 +234,18 @@ void Tooltip::ShowItemCount(int item_id, int count)
     {
         if (item->min_damage > 0 || item->max_damage > 0)
         {
-            if (item->spare_byte >= 1 && item->spare_byte <= 5)
+            if (item->area >= 1 && item->area <= 5)
                 lines[line_count] += "aoe: ";
             else
                 lines[line_count] += "damage: ";
             lines[line_count] += IntToStr(item->min_damage) + "-" + IntToStr(item->max_damage);
-            if (item->spare_byte == 2)
+            if (item->area == 2)
                 lines[line_count] += " (3x3)";
-            if (item->spare_byte == 3)
+            if (item->area == 3)
                 lines[line_count] += " (5x5)";
-            if (item->spare_byte == 4)
+            if (item->area == 4)
                 lines[line_count] += " (7x7)";
-            if (item->spare_byte == 5)
+            if (item->area == 5)
                 lines[line_count] += " (9x9)";
             line_count++;
         }
@@ -705,7 +705,7 @@ void Tooltip::DrawString()
 {
     int line;
     int bottom;
-    int edge_x;
+    int flip_edge;
     int text_width;
     int flip_shift;
     int index;
@@ -745,11 +745,11 @@ void Tooltip::DrawString()
                     top -= (height + bottom_margin + bottom_extra) / 2;
             }
         }
-        edge_x = flip_edge_x;
-        if (edge_x > 0)
+        flip_edge = flip_edge_x;
+        if (flip_edge > 0)
         {
             text_width = width;
-            if (edge_x < x + anchor_x + text_width + 2 * pad_x)
+            if (flip_edge < x + anchor_x + text_width + 2 * pad_x)
             {
                 flip_shift = 2 * pad_x + text_width + flip_gap + flip_extra;
                 left -= flip_shift;

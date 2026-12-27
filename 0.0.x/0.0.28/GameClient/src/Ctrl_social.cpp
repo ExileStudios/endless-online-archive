@@ -148,7 +148,7 @@ void SocialController::ToggleIgnore(String name)
 // Takes the name off the friend list and adds it to the ignore list unless it is there already.
 void SocialController::AddIgnore(String name)
 {
-    char is_listed = false;
+    char was_listed = false;
     int other_index = friend_names->Count - 1;
     while (other_index >= 0)
     {
@@ -164,12 +164,12 @@ void SocialController::AddIgnore(String name)
     {
         if (LowerCase(ignored_names->Strings[index]) == LowerCase(name))
         {
-            is_listed = true;
+            was_listed = true;
             break;
         }
         index--;
     }
-    if (!is_listed)
+    if (!was_listed)
     {
         ignored_names->Add(name);
         ignored_names->Sort();
@@ -396,9 +396,9 @@ String SocialController::UnscrambleString(int divisor, unsigned char *data_begin
         {
             char current_char = first_deque_base.front();
             first_deque_base.pop();
-            unsigned char current_char_copy = current_char;
-            int current_char_int = current_char_copy;
-            if (!(current_char_int % divisor_copy))
+            unsigned char char_byte = current_char;
+            int char_code = char_byte;
+            if (!(char_code % divisor_copy))
                 char_stack.push(current_char);
             else
             {

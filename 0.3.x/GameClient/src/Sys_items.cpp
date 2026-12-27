@@ -21,13 +21,13 @@ void MapItems::UpdateHoverLabel()
     ItemValue *item_value;
     if (!MainForm->players->hover_label_shown && !MainForm->npcs->hover_label_shown)
     {
-        bool searching = true;
+        bool first_match = true;
         vector<MapItem>::reverse_iterator it(items.end());
         for (; it != vector<MapItem>::reverse_iterator(items.begin()); it++)
         {
             if (MainForm->map->GetCursorX() == (*it).x && MainForm->map->GetCursorY() == (*it).y)
             {
-                if (searching)
+                if (first_match)
                 {
                     if (!(*it).label_shown)
                     {
@@ -60,7 +60,7 @@ void MapItems::UpdateHoverLabel()
                         (*it).label_shown = true;
                         MainForm->redraw_needed = true;
                     }
-                    searching = false;
+                    first_match = false;
                 }
                 else if ((*it).label_shown)
                 {
@@ -74,7 +74,7 @@ void MapItems::UpdateHoverLabel()
                 MainForm->redraw_needed = true;
             }
         }
-        if (searching)
+        if (first_match)
             hover_label_shown = false;
         else
             hover_label_shown = true;
@@ -153,19 +153,19 @@ void MapItems::SortByPosition()
         swapped = false;
         for (int i = 0; i < (int)(GetCount() - 1); i++)
         {
-            MapItem handle;
+            MapItem swap;
             if (items[i].y == items[i + 1].y && items[i].x > items[i + 1].x)
             {
-                handle = items[i];
+                swap = items[i];
                 items[i] = items[i + 1];
-                items[i + 1] = handle;
+                items[i + 1] = swap;
                 swapped = true;
             }
             if (items[i].y > items[i + 1].y)
             {
-                handle = items[i];
+                swap = items[i];
                 items[i] = items[i + 1];
-                items[i + 1] = handle;
+                items[i + 1] = swap;
                 swapped = true;
             }
         }
@@ -177,9 +177,9 @@ void MapItems::AddItem(int uid, int item_id, int x, int y, int amount)
 {
     if (!HasItem(uid))
     {
-        MapItem handle(uid, item_id, x, y, amount);
-        handle.removal_countdown = MAP_ITEM_REMOVAL_TICKS;
-        items.insert(items.end(), handle);
+        MapItem new_item(uid, item_id, x, y, amount);
+        new_item.removal_countdown = MAP_ITEM_REMOVAL_TICKS;
+        items.insert(items.end(), new_item);
     }
 }
 
@@ -188,12 +188,12 @@ void MapItems::AddProtectedItem(int uid, int item_id, int x, int y, int amount, 
 {
     if (!HasItem(uid))
     {
-        MapItem handle(uid, item_id, x, y, amount);
-        handle.owner_id = owner_id;
-        handle.protection_ticks = protection_ticks;
-        handle.removal_countdown = MAP_ITEM_REMOVAL_TICKS;
-        items.insert(items.end(), handle);
-        protected_items.insert(protected_items.end(), handle);
+        MapItem new_item(uid, item_id, x, y, amount);
+        new_item.owner_id = owner_id;
+        new_item.protection_ticks = protection_ticks;
+        new_item.removal_countdown = MAP_ITEM_REMOVAL_TICKS;
+        items.insert(items.end(), new_item);
+        protected_items.insert(protected_items.end(), new_item);
     }
 }
 

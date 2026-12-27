@@ -147,20 +147,20 @@ void SpellController::UpdateHover(int x, int y)
     char found;
     HDC dc;
     int col;
-    int result;
-    int message_type;
+    int screen_row;
+    int status_kind;
     col = (x - 201) / SLOT_GRID_CELL_WIDTH;
-    result = (y - 339) / SLOT_GRID_CELL_HEIGHT;
+    screen_row = (y - 339) / SLOT_GRID_CELL_HEIGHT;
     last_mouse_x = x;
     last_mouse_y = y;
-    if (result >= 0 && result <= 1 && col >= 0 && col <= 7 && x > 201 && y > 333)
+    if (screen_row >= 0 && screen_row <= 1 && col >= 0 && col <= 7 && x > 201 && y > 333)
     {
         if (is_dragging)
         {
             hover_col = col;
-            hover_row = result;
+            hover_row = screen_row;
             last_hover_col = col;
-            last_hover_row = result;
+            last_hover_row = screen_row;
             hover_text_width = 0;
             has_hover = true;
             selection_dirty = true;
@@ -171,7 +171,7 @@ void SpellController::UpdateHover(int x, int y)
             found = false;
             for (vector<SpellItem>::iterator it = spells.begin(); it != spells.end(); it++)
             {
-                int grid_row = result + top_row;
+                int grid_row = screen_row + top_row;
                 if (col == it->grid_x && grid_row == it->grid_y && it->is_visible)
                 {
                     found = true;
@@ -183,9 +183,9 @@ void SpellController::UpdateHover(int x, int y)
                         last_hover_col = it->grid_x;
                         last_hover_row = it->grid_y - top_row;
                         hover_text = MainForm->skill_values->GetName(it->spell_id);
-                        message_type = MainForm->skill_values->GetCategory(it->spell_id) + 7;
+                        status_kind = MainForm->skill_values->GetCategory(it->spell_id) + 7;
                         if (hover_message_delay < 1)
-                            MainForm->animation->interface_controller->ShowStatusMessage(message_type, hover_text);
+                            MainForm->animation->interface_controller->ShowStatusMessage(status_kind, hover_text);
                         hover_alt_frame = 0;
                         has_hover = true;
                         selection_dirty = true;
@@ -202,7 +202,7 @@ void SpellController::UpdateHover(int x, int y)
                             catch (Exception &)
                             {
                             }
-                            result = MainForm->OffscreenSurface->ReleaseDC(dc);
+                            screen_row = MainForm->OffscreenSurface->ReleaseDC(dc);
                         }
                     }
                     break;
@@ -546,10 +546,10 @@ void SpellController::SaveLayout()
 // Records a spell from the server's list; RestoreLayout places it on the grid.
 void SpellController::AddKnownSpell(int spell_id, int level)
 {
-    SpellItem handle(spell_id);
-    handle.level = level;
-    handle.is_placed = false;
-    known_spells.insert(known_spells.end(), handle);
+    SpellItem spell(spell_id);
+    spell.level = level;
+    spell.is_placed = false;
+    known_spells.insert(known_spells.end(), spell);
 }
 
 // Sets a raised spell's level; true when the spell is on the grid.
@@ -603,30 +603,30 @@ char SpellController::AddSpell(int spell_id, int level)
     placed = false;
     for (int i = 0; i < 4 && !placed; i++)
     {
-        for (int j = 0; j < 8 && !placed; j++)
+        for (int col = 0; col < 8 && !placed; col++)
         {
             char occupied = false;
             for (vector<SpellItem>::iterator it = spells.begin(); it != spells.end(); it++)
             {
-                if (j == it->grid_x && i == it->grid_y)
+                if (col == it->grid_x && i == it->grid_y)
                     occupied = true;
             }
             if (!occupied)
             {
-                free_col = j;
+                free_col = col;
                 free_row = i;
                 placed = true;
             }
         }
         if (placed)
         {
-            SpellItem handle(spell_id);
-            handle.grid_x = free_col;
-            handle.grid_y = free_row;
-            handle.level = level;
-            spells.insert(spells.end(), handle);
-            int value = 8 * free_row + free_col;
-            MainForm->registry->WriteSlotValue(LayoutKey_Spells, value, spell_id);
+            SpellItem spell(spell_id);
+            spell.grid_x = free_col;
+            spell.grid_y = free_row;
+            spell.level = level;
+            spells.insert(spells.end(), spell);
+            int slot = 8 * free_row + free_col;
+            MainForm->registry->WriteSlotValue(LayoutKey_Spells, slot, spell_id);
             selection_dirty = true;
             is_dirty = true;
         }
@@ -646,10 +646,10 @@ void SpellController::RestoreLayout()
         {
             int cell_col = i % 8;
             int cell_row = i / 8;
-            SpellItem handle(slot_spell_id);
-            handle.grid_y = cell_row;
-            handle.grid_x = cell_col;
-            saved_slots.insert(saved_slots.end(), handle);
+            SpellItem spell(slot_spell_id);
+            spell.grid_y = cell_row;
+            spell.grid_x = cell_col;
+            saved_slots.insert(saved_slots.end(), spell);
         }
     }
     vector<SpellItem>::iterator it;

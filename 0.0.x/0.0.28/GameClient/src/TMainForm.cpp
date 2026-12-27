@@ -68,9 +68,9 @@
 #pragma resource "*.dfm"
 TMainForm *MainForm;
 
-char *TMainForm_UnusedTable1[16] = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"};
+char *hex_digits[16] = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"};
 
-String TMainForm_UnusedLiterals1()
+String GetHexPrefix()
 {
     return "0x";
 }
@@ -81,7 +81,7 @@ __fastcall TMainForm::TMainForm(Classes::TComponent *owner)
     mm_timer_id = 0;
     draw_error_count = 0;
     show_frame_rate = false;
-    start_time = DateTimeToTimeStamp(Now());
+    start_stamp = DateTimeToTimeStamp(Now());
     time_value_a = 0;
     time_value_b = 12;
 }
@@ -210,7 +210,7 @@ void __fastcall TMainForm::FormCreate(System::TObject *Sender)
             sound_driver_names = new TStringList();
             sound_driver_modules = new TStringList();
             sound_driver_guids = new TList();
-            int sound_device_index = 0;
+            int sound_driver_index = 0;
             if (Dx_Sound1->DSEnumerate(0))
             {
                 do
@@ -221,9 +221,9 @@ void __fastcall TMainForm::FormCreate(System::TObject *Sender)
                         Sleep(150);
                     }
                     if (sound_driver_names->Count > 0)
-                        Dx_Sound1->Create((GUID *)sound_driver_guids->Items[sound_device_index]);
-                    sound_device_index++;
-                } while (!Dx_Sound1->Created && sound_device_index < sound_driver_guids->Count);
+                        Dx_Sound1->Create((GUID *)sound_driver_guids->Items[sound_driver_index]);
+                    sound_driver_index++;
+                } while (!Dx_Sound1->Created && sound_driver_index < sound_driver_guids->Count);
             }
             if (!Dx_Sound1->Created)
             {
@@ -352,7 +352,7 @@ void __fastcall TMainForm::FormCreate(System::TObject *Sender)
 }
 
 // The version as major.minor.patch, with minor and patch padded to three digits.
-String TMainForm::VersionString(int major, int minor, int patch)
+String TMainForm::VersionString(int major, int minor, int build)
 {
     String version_text = IntToStr(major);
     String part_text = IntToStr(minor);
@@ -363,7 +363,7 @@ String TMainForm::VersionString(int major, int minor, int patch)
         version_text = version_text + "00" + part_text;
     if (part_text.Length() == 2)
         version_text = version_text + "0" + part_text;
-    part_text = IntToStr(patch);
+    part_text = IntToStr(build);
     version_text = version_text + ".";
     if (part_text.Length() == 3)
         version_text = version_text + part_text;
@@ -872,10 +872,11 @@ void __fastcall TMainForm::FormMouseDown(System::TObject *Sender, Controls::TMou
         edits->MoveFirst();
         do
         {
-            Edit handle = edits->GetCurrentEdit();
-            if (X >= handle.x && X <= handle.x + handle.width && Y >= handle.y && Y <= handle.y + handle.height)
+            Edit current_edit = edits->GetCurrentEdit();
+            if (X >= current_edit.x && X <= current_edit.x + current_edit.width && Y >= current_edit.y &&
+                Y <= current_edit.y + current_edit.height)
             {
-                edits->FocusClickedEdit(handle);
+                edits->FocusClickedEdit(current_edit);
                 sfx->PlaySfx(SfxSound_Select);
                 break;
             }
@@ -1963,7 +1964,7 @@ void __fastcall TMainForm::OnIdle(System::TObject *Sender, bool &Done)
                         gfx->game->BlitClipped(animation->game->player_menu_x + 13,
                             animation->game->player_menu_y + 15 * animation->game->player_menu_hovered_option + 9,
                             gfx->game->extra_surface,
-                            gfx->game->GetMenuRowRect(animation->game->player_menu_hovered_option));
+                            gfx->game->GetPopupItemRect(animation->game->player_menu_hovered_option));
                 }
                 if (animation->quests->is_visible)
                 {
@@ -2320,7 +2321,7 @@ void __fastcall TMainForm::OnIdle(System::TObject *Sender, bool &Done)
                         OffscreenSurface->BltFast(animation->game->amount_box_x + 11,
                             animation->game->amount_box_y + 10, gfx->interface_graphics->control_sheet,
                             &gfx->game->junk_title_rect, DDBLTFAST_WAIT);
-                    if (animation->game->amount_box_kind == AmountBoxKind_Amount)
+                    if (animation->game->amount_box_kind == AmountBoxKind_GiveItem)
                         OffscreenSurface->BltFast(animation->game->amount_box_x + 11,
                             animation->game->amount_box_y + 10, gfx->interface_graphics->control_sheet,
                             &gfx->game->amount_title_rect, DDBLTFAST_WAIT);
@@ -3063,7 +3064,7 @@ void __fastcall TMainForm::OnIdle(System::TObject *Sender, bool &Done)
                         draw_canvas->TextOut(410, 341, MainForm->strings->GetText(GameText_UpdatingClasses));
                         text_shown = true;
                     }
-                    if (!text_shown && animation->menu->IsReservedFileNeeded() && animation->menu->IsEnteringGame())
+                    if (!text_shown && animation->menu->IsGuildFileNeeded() && animation->menu->IsEnteringGame())
                     {
                         draw_canvas->TextOut(410, 341, MainForm->strings->GetText(GameText_UpdatingGuilds));
                         text_shown = true;
@@ -3365,11 +3366,11 @@ void __fastcall TMainForm::OnIdle(System::TObject *Sender, bool &Done)
     if (skill_drag_drawn)
         gfx->interface_graphics->RestoreSkillDragBackground();
     frame_count++;
-    DWORD dwMilliseconds = 1;
+    DWORD sleep_time = 1;
     if (animation->GetScreenMode() == ScreenMode_Intro)
-        dwMilliseconds = 10;
+        sleep_time = 10;
     // A short sleep on each pass, longer during the intro.
-    Sleep(dwMilliseconds);
+    Sleep(sleep_time);
     Done = false;
 }
 

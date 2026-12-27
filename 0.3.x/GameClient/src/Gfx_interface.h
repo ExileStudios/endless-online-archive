@@ -174,7 +174,7 @@ struct InterfaceGraphics
     TRect GetListModeIconRect(int mode);
     TRect GetBackRect(int width, int height);
     TRect GetStatusIconRect(int icon, bool small_icon);
-    TRect GetWideCellRect(int frame);
+    TRect GetTileCursorRect(int frame);
     TRect GetGroupIconRect(int icon);
     TRect GetSpellProgressRect(int progress);
     TRect GetSlotHighlightRect(int slot);
@@ -183,10 +183,11 @@ struct InterfaceGraphics
     TRect GetSkillSlotFrameRect(int slot);
     TRect GetInventoryButtonRect(int button, int state);
     TRect GetSmallTabButtonRect(int state, int tab);
-    TRect GetInventoryWideButtonRect(int mark);
+    TRect GetStatusMarkRect(int mark);
     void SaveScreenshot();
     void LoadSurface(TDx_DrawSurface *surface, int library, int resource_id);
-    bool LoadSurfaceAt(TDx_DrawSurface *surface, int library, int resource_id, int x, int y);
+    bool LoadResourceSurface(TDx_DrawSurface *surface, int library, int resource_id, int fallback_width,
+        int fallback_height);
     void LoadEmoteSheet(int library, int resource_id);
     void LoadWeaponEffects(int library, int resource_id);
     void LoadPanelBackground(int library, int resource_id);

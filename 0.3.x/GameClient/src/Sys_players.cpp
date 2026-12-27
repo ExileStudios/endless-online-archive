@@ -23,7 +23,7 @@ Players::~Players()
         delete it;
 }
 
-// Frees the loaded equipment libraries; with preload_graphics they are loaded again at once.
+// Does nothing; the packets of a map change call it.
 void Players::ReloadGraphicsLibraries()
 {
 }
@@ -841,10 +841,10 @@ void Players::LoadPendingGraphics()
                     }
                     if ((!gender && shield_library_gender_zero) || (gender == 1 && shield_library_gender_one))
                     {
-                        for (int back_shield_walk_sheet = 1; back_shield_walk_sheet <= 2; back_shield_walk_sheet++)
+                        for (int back_shield_walk_frame = 1; back_shield_walk_frame <= 2; back_shield_walk_frame++)
                         {
                             if (shield_resource >= MIN_PAPERDOLL_RESOURCE && back_shield)
-                                i->resources->DrawFrontLayer(back_shield_walk_sheet, 18, 1, shield_library,
+                                i->resources->DrawFrontLayer(back_shield_walk_frame, 18, 1, shield_library,
                                     shield_resource);
                         }
                     }
@@ -888,12 +888,12 @@ void Players::LoadPendingGraphics()
                     {
                         if (boots_resource >= MIN_PAPERDOLL_RESOURCE)
                         {
-                            for (int boots_walk_sheet = 1; boots_walk_sheet <= 2; boots_walk_sheet++)
+                            for (int boots_walk_frame = 1; boots_walk_frame <= 2; boots_walk_frame++)
                             {
-                                i->resources->DrawFrontLayer(boots_walk_sheet, 26, 56, boots_library,
-                                    boots_resource + boots_walk_sheet + 1);
-                                i->resources->DrawBackLayer(boots_walk_sheet, 26, 56, boots_library,
-                                    boots_resource + boots_walk_sheet + 5);
+                                i->resources->DrawFrontLayer(boots_walk_frame, 26, 56, boots_library,
+                                    boots_resource + boots_walk_frame + 1);
+                                i->resources->DrawBackLayer(boots_walk_frame, 26, 56, boots_library,
+                                    boots_resource + boots_walk_frame + 5);
                             }
                         }
                     }
@@ -901,12 +901,12 @@ void Players::LoadPendingGraphics()
                     {
                         if (armor_resource >= MIN_PAPERDOLL_RESOURCE)
                         {
-                            for (int armor_walk_sheet = 1; armor_walk_sheet <= 2; armor_walk_sheet++)
+                            for (int armor_walk_frame = 1; armor_walk_frame <= 2; armor_walk_frame++)
                             {
-                                i->resources->DrawFrontLayer(armor_walk_sheet, 26, 7, armor_library,
-                                    armor_resource + armor_walk_sheet + 1);
-                                i->resources->DrawBackLayer(armor_walk_sheet, 26, 7, armor_library,
-                                    armor_resource + armor_walk_sheet + 5);
+                                i->resources->DrawFrontLayer(armor_walk_frame, 26, 7, armor_library,
+                                    armor_resource + armor_walk_frame + 1);
+                                i->resources->DrawBackLayer(armor_walk_frame, 26, 7, armor_library,
+                                    armor_resource + armor_walk_frame + 5);
                             }
                         }
                     }
@@ -938,13 +938,13 @@ void Players::LoadPendingGraphics()
                     }
                     if ((!gender && hair_library_gender_zero) || (gender == 1 && hair_library_gender_one))
                     {
-                        for (int late_hair_walk_sheet = 1; late_hair_walk_sheet <= 2; late_hair_walk_sheet++)
+                        for (int late_hair_walk_frame = 1; late_hair_walk_frame <= 2; late_hair_walk_frame++)
                         {
                             if (hair_resource >= MIN_PAPERDOLL_RESOURCE && hair_over_hat)
                             {
-                                i->resources->DrawFrontLayer(late_hair_walk_sheet, 28, 8, hair_library,
+                                i->resources->DrawFrontLayer(late_hair_walk_frame, 28, 8, hair_library,
                                     hair_resource + 1);
-                                i->resources->DrawBackLayer(late_hair_walk_sheet, 28, 8, hair_library,
+                                i->resources->DrawBackLayer(late_hair_walk_frame, 28, 8, hair_library,
                                     hair_resource + 3);
                             }
                         }
@@ -971,11 +971,11 @@ void Players::LoadPendingGraphics()
                     }
                     if ((!gender && shield_library_gender_zero) || (gender == 1 && shield_library_gender_one))
                     {
-                        for (int back_shield_rear_walk_sheet = 1; back_shield_rear_walk_sheet <= 2;
-                            back_shield_rear_walk_sheet++)
+                        for (int back_shield_rear_walk_frame = 1; back_shield_rear_walk_frame <= 2;
+                            back_shield_rear_walk_frame++)
                         {
                             if (shield_resource >= MIN_PAPERDOLL_RESOURCE && back_shield)
-                                i->resources->DrawBackLayer(back_shield_rear_walk_sheet, 18, 1, shield_library,
+                                i->resources->DrawBackLayer(back_shield_rear_walk_frame, 18, 1, shield_library,
                                     shield_resource + 1);
                         }
                     }
@@ -1014,32 +1014,34 @@ void Players::LoadPendingGraphics()
                     }
                     if ((!gender && shield_library_gender_zero) || (gender == 1 && shield_library_gender_one))
                     {
-                        for (int back_shield_tail_sheet = 3; back_shield_tail_sheet <= 4; back_shield_tail_sheet++)
+                        for (int back_shield_tail_frame = 3; back_shield_tail_frame <= 4; back_shield_tail_frame++)
                         {
                             if (shield_resource >= MIN_PAPERDOLL_RESOURCE && back_shield)
-                                i->resources->DrawFrontLayer(back_shield_tail_sheet, 18, 1, shield_library,
+                                i->resources->DrawFrontLayer(back_shield_tail_frame, 18, 1, shield_library,
                                     shield_resource);
                         }
                     }
                     if ((!gender && weapon_library_gender_zero) || (gender == 1 && weapon_library_gender_one))
                     {
-                        for (int j = 3; j <= 4; j++)
+                        for (int weapon_tail_frame = 3; weapon_tail_frame <= 4; weapon_tail_frame++)
                         {
                             if (weapon_resource >= MIN_PAPERDOLL_RESOURCE)
                             {
-                                i->resources->DrawFrontLayer(j, 0, 0, weapon_library, j + weapon_resource + 1);
-                                i->resources->DrawBackLayer(j, 0, 0, weapon_library, j + weapon_resource + 5);
+                                i->resources->DrawFrontLayer(weapon_tail_frame, 0, 0, weapon_library,
+                                    weapon_tail_frame + weapon_resource + 1);
+                                i->resources->DrawBackLayer(weapon_tail_frame, 0, 0, weapon_library,
+                                    weapon_tail_frame + weapon_resource + 5);
                             }
                         }
                     }
                     if ((!gender && hair_library_gender_zero) || (gender == 1 && hair_library_gender_one))
                     {
-                        for (int k = 3; k <= 4; k++)
+                        for (int hair_tail_frame = 3; hair_tail_frame <= 4; hair_tail_frame++)
                         {
                             if (hair_resource >= MIN_PAPERDOLL_RESOURCE && !hair_hidden)
                             {
-                                i->resources->DrawFrontLayer(k, 28, 8, hair_library, hair_resource);
-                                i->resources->DrawBackLayer(k, 28, 8, hair_library, hair_resource + 2);
+                                i->resources->DrawFrontLayer(hair_tail_frame, 28, 8, hair_library, hair_resource);
+                                i->resources->DrawBackLayer(hair_tail_frame, 28, 8, hair_library, hair_resource + 2);
                             }
                         }
                     }
@@ -1083,35 +1085,39 @@ void Players::LoadPendingGraphics()
                     }
                     if ((!gender && hair_library_gender_zero) || (gender == 1 && hair_library_gender_one))
                     {
-                        for (int m = 3; m <= 4; m++)
+                        for (int hair_top_tail_frame = 3; hair_top_tail_frame <= 4; hair_top_tail_frame++)
                         {
                             if (hair_resource >= MIN_PAPERDOLL_RESOURCE && !hair_hidden && !hair_over_hat)
                             {
-                                i->resources->DrawFrontLayer(m, 28, 8, hair_library, hair_resource + 1);
-                                i->resources->DrawBackLayer(m, 28, 8, hair_library, hair_resource + 3);
+                                i->resources->DrawFrontLayer(hair_top_tail_frame, 28, 8, hair_library,
+                                    hair_resource + 1);
+                                i->resources->DrawBackLayer(hair_top_tail_frame, 28, 8, hair_library,
+                                    hair_resource + 3);
                             }
                         }
                     }
                     if ((!gender && hat_library_gender_zero) || (gender == 1 && hat_library_gender_one))
                     {
-                        for (int ii = 3; ii <= 4; ii++)
+                        for (int hat_tail_frame = 3; hat_tail_frame <= 4; hat_tail_frame++)
                         {
                             if (hat_resource >= MIN_PAPERDOLL_RESOURCE)
                             {
-                                i->resources->DrawFrontLayerPixelKeyed(ii, 28, 5, hat_library, hat_resource);
-                                i->resources->DrawBackLayerPixelKeyed(ii, 28, 5, hat_library, hat_resource + 2);
+                                i->resources->DrawFrontLayerPixelKeyed(hat_tail_frame, 28, 5, hat_library,
+                                    hat_resource);
+                                i->resources->DrawBackLayerPixelKeyed(hat_tail_frame, 28, 5, hat_library,
+                                    hat_resource + 2);
                             }
                         }
                     }
                     if ((!gender && hair_library_gender_zero) || (gender == 1 && hair_library_gender_one))
                     {
-                        for (int late_hair_tail_sheet = 3; late_hair_tail_sheet <= 4; late_hair_tail_sheet++)
+                        for (int late_hair_tail_frame = 3; late_hair_tail_frame <= 4; late_hair_tail_frame++)
                         {
                             if (hair_resource >= MIN_PAPERDOLL_RESOURCE && hair_over_hat)
                             {
-                                i->resources->DrawFrontLayer(late_hair_tail_sheet, 28, 8, hair_library,
+                                i->resources->DrawFrontLayer(late_hair_tail_frame, 28, 8, hair_library,
                                     hair_resource + 1);
-                                i->resources->DrawBackLayer(late_hair_tail_sheet, 28, 8, hair_library,
+                                i->resources->DrawBackLayer(late_hair_tail_frame, 28, 8, hair_library,
                                     hair_resource + 3);
                             }
                         }
@@ -1125,22 +1131,24 @@ void Players::LoadPendingGraphics()
                     }
                     if ((!gender && shield_library_gender_zero) || (gender == 1 && shield_library_gender_one))
                     {
-                        for (int kk = 3; kk <= 4; kk++)
+                        for (int shield_tail_frame = 3; shield_tail_frame <= 4; shield_tail_frame++)
                         {
                             if (shield_resource >= MIN_PAPERDOLL_RESOURCE && !back_shield)
                             {
-                                i->resources->DrawFrontLayer(kk, 19, 34, shield_library, kk + shield_resource + 1);
-                                i->resources->DrawBackLayer(kk, 19, 34, shield_library, kk + shield_resource + 5);
+                                i->resources->DrawFrontLayer(shield_tail_frame, 19, 34, shield_library,
+                                    shield_tail_frame + shield_resource + 1);
+                                i->resources->DrawBackLayer(shield_tail_frame, 19, 34, shield_library,
+                                    shield_tail_frame + shield_resource + 5);
                             }
                         }
                     }
                     if ((!gender && shield_library_gender_zero) || (gender == 1 && shield_library_gender_one))
                     {
-                        for (int back_shield_rear_tail_sheet = 3; back_shield_rear_tail_sheet <= 4;
-                            back_shield_rear_tail_sheet++)
+                        for (int back_shield_rear_tail_frame = 3; back_shield_rear_tail_frame <= 4;
+                            back_shield_rear_tail_frame++)
                         {
                             if (shield_resource >= MIN_PAPERDOLL_RESOURCE && back_shield)
-                                i->resources->DrawBackLayer(back_shield_rear_tail_sheet, 18, 1, shield_library,
+                                i->resources->DrawBackLayer(back_shield_rear_tail_frame, 18, 1, shield_library,
                                     shield_resource + 1);
                         }
                     }
@@ -1669,22 +1677,22 @@ void Players::SortByPosition()
         swapped = false;
         for (int i = 0; i < (int)GetCount() - 1; i++)
         {
-            Player handle;
+            Player swapped_player;
             if (players[i].y == players[i + 1].y)
             {
                 if (players[i].x > players[i + 1].x)
                 {
-                    handle = players[i];
+                    swapped_player = players[i];
                     players[i] = players[i + 1];
-                    players[i + 1] = handle;
+                    players[i + 1] = swapped_player;
                     swapped = true;
                 }
             }
             if (players[i].y > players[i + 1].y)
             {
-                handle = players[i];
+                swapped_player = players[i];
                 players[i] = players[i + 1];
-                players[i + 1] = handle;
+                players[i + 1] = swapped_player;
                 swapped = true;
             }
         }
@@ -1696,16 +1704,16 @@ void Players::AddPreviewPlayer(int x, int y)
 {
     if (!HasPlayer(PlayerId_Preview))
     {
-        Player handle(x, y, "template", 0, 0, 1, 0, true);
-        handle.CreateResources();
-        handle.boots = 0;
-        handle.hat = HatGraphic_None;
-        handle.shield = ShieldGraphic_None;
-        handle.weapon = 0;
-        handle.armor = 0;
-        handle.player_id = PlayerId_Preview;
-        handle.draw_group = CharacterSlotState_Preview;
-        players.insert(players.end(), handle);
+        Player player(x, y, "template", 0, 0, 1, 0, true);
+        player.CreateResources();
+        player.boots = 0;
+        player.hat = HatGraphic_None;
+        player.shield = ShieldGraphic_None;
+        player.weapon = 0;
+        player.armor = 0;
+        player.player_id = PlayerId_Preview;
+        player.draw_group = CharacterSlotState_Preview;
+        players.insert(players.end(), player);
     }
 }
 
@@ -1714,11 +1722,11 @@ void Players::AddCharacterSlots()
 {
     if (!HasPlayer(PlayerId_SlotFirst))
     {
-        Player handle(390, 71, "", 0, 0, 0, 0, false);
-        handle.CreateResources();
-        handle.player_id = PlayerId_SlotFirst;
-        handle.draw_group = CharacterSlotState_Taken;
-        players.insert(players.end(), handle);
+        Player player(390, 71, "", 0, 0, 0, 0, false);
+        player.CreateResources();
+        player.player_id = PlayerId_SlotFirst;
+        player.draw_group = CharacterSlotState_Taken;
+        players.insert(players.end(), player);
     }
     if (!HasPlayer(PlayerId_SlotSecond))
     {
@@ -1806,54 +1814,54 @@ void Players::SetPreviewHairColor(int hair_color)
 
 // Adds a player from the nearby-entities packet, unless one with the id is on the list.
 // The parameters come in the order of the player's record; the name is the token before it.
-void Players::AddPlayer(int player_id, String name, String secondary_name, int position_extra, int x, int y,
-    int direction, int record_value_a, String guild_tag, int unused_value, int gender, int hair_style, int hair_color,
-    int skin, int equip_slot_a, int equip_slot_b, int equip_slot_c, int equip_slot_d, int boots,
-    int equip_after_boots_a, int equip_after_boots_b, int equip_after_armor, int armor, int equip_before_hat, int hat,
+void Players::AddPlayer(int player_id, String name, String secondary_name, int map_id, int x, int y,
+    int direction, int class_id, String guild_tag, int level, int gender, int hair_style, int hair_color,
+    int skin, int max_health, int health, int max_mana, int mana, int boots,
+    int accessory, int gloves, int belt, int armor, int necklace, int hat,
     int shield, int weapon, int sit_state, int hidden, int arrival_type)
 {
     if (!HasPlayer(player_id))
     {
-        Player handle(x, y, name, gender, skin, hair_style, hair_color, true);
-        handle.player_id = player_id;
-        handle.secondary_name = secondary_name;
-        handle.position_extra = position_extra;
-        handle.direction = direction;
-        handle.record_value_a = record_value_a;
-        handle.guild_tag = guild_tag;
-        handle.hair_style = hair_style;
-        handle.hair_color = hair_color;
-        handle.skin = skin;
-        handle.equip_slot_a = equip_slot_a;
-        handle.equip_slot_b = equip_slot_b;
-        handle.equip_slot_c = equip_slot_c;
-        handle.equip_slot_d = equip_slot_d;
-        handle.boots = boots;
-        handle.equip_after_boots_a = equip_after_boots_a;
-        handle.equip_after_boots_b = equip_after_boots_b;
-        handle.equip_after_armor = equip_after_armor;
-        handle.armor = armor;
-        handle.equip_before_hat = equip_before_hat;
-        handle.hat = hat;
-        handle.shield = shield;
-        handle.weapon = weapon;
+        Player player(x, y, name, gender, skin, hair_style, hair_color, true);
+        player.player_id = player_id;
+        player.secondary_name = secondary_name;
+        player.map_id = map_id;
+        player.direction = direction;
+        player.class_id = class_id;
+        player.guild_tag = guild_tag;
+        player.hair_style = hair_style;
+        player.hair_color = hair_color;
+        player.skin = skin;
+        player.max_health = max_health;
+        player.health = health;
+        player.max_mana = max_mana;
+        player.mana = mana;
+        player.boots = boots;
+        player.accessory = accessory;
+        player.gloves = gloves;
+        player.belt = belt;
+        player.armor = armor;
+        player.necklace = necklace;
+        player.hat = hat;
+        player.shield = shield;
+        player.weapon = weapon;
         if (!hidden)
-            handle.hidden = false;
+            player.hidden = false;
         if (hidden == 1)
-            handle.hidden = true;
+            player.hidden = true;
         // A sit_state of 1 is a chair, 2 the floor.
         if (sit_state == 1)
-            handle.sitting_on_chair = true;
+            player.sitting_on_chair = true;
         if (sit_state == 2)
-            handle.sitting_on_floor = true;
+            player.sitting_on_floor = true;
         // The arrival type picks whether the player appears with an effect.
         if (!hidden && arrival_type == 2)
-            handle.pending_effect = 3;
+            player.pending_effect = 3;
         else
-            handle.pending_effect = -1;
-        handle.draw_group = CharacterSlotState_Empty;
-        handle.CreateResources();
-        players.insert(players.end(), handle);
+            player.pending_effect = -1;
+        player.draw_group = CharacterSlotState_Empty;
+        player.CreateResources();
+        players.insert(players.end(), player);
         SortByPosition();
     }
 }
@@ -2061,13 +2069,13 @@ void Players::SetBadgeLevel(int player_id, int badge_level)
     }
 }
 
-void Players::SetDisplayNumber(int player_id, int display_number)
+void Players::SetLevel(int player_id, int level)
 {
     for (vector<Player>::iterator it = players.begin(); it != players.end(); it++)
     {
         if (player_id == it->player_id)
         {
-            it->display_number = display_number;
+            it->level = level;
             return;
         }
     }
@@ -2169,7 +2177,7 @@ void Players::SetWeapon(int player_id, int weapon)
     }
 }
 
-int Players::GetPositionExtra(int player_id)
+int Players::GetMapId(int player_id)
 {
     int value = 0;
     vector<Player>::iterator it;
@@ -2177,7 +2185,7 @@ int Players::GetPositionExtra(int player_id)
     {
         if (player_id == it->player_id)
         {
-            value = it->position_extra;
+            value = it->map_id;
             break;
         }
     }
@@ -2357,58 +2365,58 @@ bool Players::HasPlayer(int player_id)
 
 int Players::GetBoots(int player_id)
 {
-    int attacking = false;
+    int boots = false;
     for (vector<Player>::iterator it = players.begin(); it != players.end(); it++)
     {
         if (player_id == it->player_id)
         {
-            attacking = it->boots;
+            boots = it->boots;
             break;
         }
     }
-    return attacking;
+    return boots;
 }
 
 int Players::GetArmor(int player_id)
 {
-    int casting = false;
+    int armor = false;
     for (vector<Player>::iterator it = players.begin(); it != players.end(); it++)
     {
         if (player_id == it->player_id)
         {
-            casting = it->armor;
+            armor = it->armor;
             break;
         }
     }
-    return casting;
+    return armor;
 }
 
 int Players::GetShield(int player_id)
 {
-    int result = 0;
+    int shield = 0;
     for (vector<Player>::iterator it = players.begin(); it != players.end(); it++)
     {
         if (player_id == it->player_id)
         {
-            result = it->shield;
+            shield = it->shield;
             break;
         }
     }
-    return result;
+    return shield;
 }
 
 int Players::GetWeapon(int player_id)
 {
-    int result = 0;
+    int weapon = 0;
     for (vector<Player>::iterator it = players.begin(); it != players.end(); it++)
     {
         if (player_id == it->player_id)
         {
-            result = it->weapon;
+            weapon = it->weapon;
             break;
         }
     }
-    return result;
+    return weapon;
 }
 
 // Shows a speech balloon over the player when balloons are on, named after the player unless a speaker is given; a

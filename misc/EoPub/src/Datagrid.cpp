@@ -297,7 +297,7 @@ int DataGrid::ViewCount()
     return views.size();
 }
 
-void Datagrid_UnusedLiterals1()
+void UnusedNumberTexts()
 {
     ": ";
     "0";

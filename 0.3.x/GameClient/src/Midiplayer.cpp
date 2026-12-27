@@ -118,12 +118,12 @@ bool Dx_MidiPlayer::LoadSegment(char *file_name)
 {
     DMUS_OBJECTDESC object_desc;
     char buffer[MAX_PATH];
-    WCHAR wide_char_str[260];
+    WCHAR wide_folder[260];
     WCHAR source[260];
     if (GetCurrentDirectoryA(MAX_PATH, buffer) == NULL)
         return false;
-    MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, buffer, -1, wide_char_str, MAX_PATH);
-    if (music_loader->SetSearchDirectory(GUID_DirectMusicAllTypes, wide_char_str, 0) < 0)
+    MultiByteToWideChar(CP_ACP, MB_PRECOMPOSED, buffer, -1, wide_folder, MAX_PATH);
+    if (music_loader->SetSearchDirectory(GUID_DirectMusicAllTypes, wide_folder, 0) < 0)
         return false;
     memset(&object_desc, 0, sizeof(object_desc));
     object_desc.dwSize = 848;

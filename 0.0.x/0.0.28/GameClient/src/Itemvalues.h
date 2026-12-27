@@ -37,7 +37,7 @@ struct ItemValues
         short water_resist, short fire_resist, int spec_value, short gender,
         short spec3, short required_level, short required_class, short required_str,
         short required_int, short required_wis, short required_agi, short required_con, short required_cha,
-        short element, short element_power, short weight, short spare_byte,
+        short element, short element_power, short weight, short area,
         short size);
     void Clear();
     ItemValue GetItem(int item_id);

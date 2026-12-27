@@ -15,9 +15,9 @@ struct KeyBoard
     String repeat_key;
     int repeat_delay;
     int repeat_interval;
-    int backspace_delay;
-    int tab_delay;
-    int key_delay;
+    int backspace_wait;
+    int tab_wait;
+    int grid_key_wait;
     bool arrow_held;
     bool ctrl_attacked;
     bool two_arrows_held;

@@ -15,8 +15,8 @@ TopWrapper::TopWrapper(int requested_id)
 {
     graphic_id = requested_id;
     is_loaded = false;
-    was_used = false;
-    idle_ticks = 0;
+    has_resource = false;
+    fail_count = 0;
     fetched = false;
     unfetched_frames = 0;
 }
@@ -27,10 +27,10 @@ TopWrapper::~TopWrapper()
 
 void TopWrapper::CreateResource()
 {
-    if (!was_used)
+    if (!has_resource)
     {
         resource = new TopResource();
-        was_used = true;
+        has_resource = true;
     }
 }
 

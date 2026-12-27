@@ -29,16 +29,7 @@ struct Tooltip
     unsigned char pad_y;
     unsigned char pad_x;
     int default_color;
-    int colors[1];
-    int color_1;
-    int color_2;
-    int color_3;
-    int color_4;
-    int color_5;
-    int color_6;
-    int color_7;
-    int color_8;
-    int color_9;
+    int colors[10];
     char show_cursed;
 
     Tooltip(int left, int fixed);

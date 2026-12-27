@@ -60,7 +60,7 @@ GameController::GameController()
     amount_item_id = -1;
     amount_ok_hovered = false;
     amount_cancel_hovered = false;
-    restricted_map_id = -1;
+    jail_map_id = -1;
     form_visible = false;
     form_x = 155;
     form_y = 32;

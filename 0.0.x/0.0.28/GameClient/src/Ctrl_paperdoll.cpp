@@ -13,7 +13,7 @@ PaperdollController::PaperdollController()
 {
     window_x = 133;
     window_y = 13;
-    frame_index = 0;
+    gender = 0;
     admin_level = 0;
     is_visible = false;
     close_hovered = false;
@@ -231,7 +231,7 @@ void PaperdollController::EquipDroppedItem(int item_id, int x, int y)
 }
 
 // Shows the paperdoll from the paperdoll reply: the info lines, and every box empty until the slot setters fill it.
-void PaperdollController::Open(int frame_row, String name_text, String home_text, String partner_text,
+void PaperdollController::Open(int new_gender, String name_text, String home_text, String partner_text,
     String title_text, String player_class_name, String guild_text, String guild_rank_text, int new_icon_type,
     int new_admin_level, char own_character_flag)
 {
@@ -243,7 +243,7 @@ void PaperdollController::Open(int frame_row, String name_text, String home_text
     class_name = player_class_name;
     guild_name = guild_text;
     guild_rank_name = guild_rank_text;
-    frame_index = frame_row;
+    gender = new_gender;
     icon_type = new_icon_type;
     admin_level = new_admin_level;
     // A text shorter than four characters is not shown
@@ -811,21 +811,21 @@ void PaperdollController::MouseMove(int x, int y)
         MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information, belt_text);
         hovered_slot = PaperdollSlot_Belt;
     }
-    if (x >= window_x + 151 && y >= window_y + 187 && x <= window_x + 173 && y <= window_y + 209 && hovered_slot != PaperdollSlot_Text71Left)
+    if (x >= window_x + 151 && y >= window_y + 187 && x <= window_x + 173 && y <= window_y + 209 && hovered_slot != PaperdollSlot_Ring1)
     {
         String ring1_text = MainForm->strings->GetText(GameText_RingEquipment);
         if (ring1_item_id > 0)
             ring1_text = ring1_text + ", " + MainForm->item_values->GetName(ring1_item_id);
         MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information, ring1_text);
-        hovered_slot = PaperdollSlot_Text71Left;
+        hovered_slot = PaperdollSlot_Ring1;
     }
-    if (x >= window_x + 184 && y >= window_y + 187 && x <= window_x + 206 && y <= window_y + 209 && hovered_slot != PaperdollSlot_Text71Right)
+    if (x >= window_x + 184 && y >= window_y + 187 && x <= window_x + 206 && y <= window_y + 209 && hovered_slot != PaperdollSlot_Ring2)
     {
         String ring2_text = MainForm->strings->GetText(GameText_RingEquipment);
         if (ring2_item_id > 0)
             ring2_text = ring2_text + ", " + MainForm->item_values->GetName(ring2_item_id);
         MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information, ring2_text);
-        hovered_slot = PaperdollSlot_Text71Right;
+        hovered_slot = PaperdollSlot_Ring2;
     }
     if (x >= window_x + 86 && y >= window_y + 218 && x <= window_x + 141 && y <= window_y + 271 && hovered_slot != PaperdollSlot_Boots)
     {
@@ -835,45 +835,45 @@ void PaperdollController::MouseMove(int x, int y)
         MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information, boots_text);
         hovered_slot = PaperdollSlot_Boots;
     }
-    if (x >= window_x + 151 && y >= window_y + 218 && x <= window_x + 173 && y <= window_y + 240 && hovered_slot != PaperdollSlot_Text72Left)
+    if (x >= window_x + 151 && y >= window_y + 218 && x <= window_x + 173 && y <= window_y + 240 && hovered_slot != PaperdollSlot_Armlet1)
     {
         String armlet1_text = MainForm->strings->GetText(GameText_ArmletEquipment);
         if (armlet1_item_id > 0)
             armlet1_text = armlet1_text + ", " + MainForm->item_values->GetName(armlet1_item_id);
         MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information, armlet1_text);
-        hovered_slot = PaperdollSlot_Text72Left;
+        hovered_slot = PaperdollSlot_Armlet1;
     }
-    if (x >= window_x + 184 && y >= window_y + 218 && x <= window_x + 206 && y <= window_y + 240 && hovered_slot != PaperdollSlot_Text72Right)
+    if (x >= window_x + 184 && y >= window_y + 218 && x <= window_x + 206 && y <= window_y + 240 && hovered_slot != PaperdollSlot_Armlet2)
     {
         String armlet2_text = MainForm->strings->GetText(GameText_ArmletEquipment);
         if (armlet2_item_id > 0)
             armlet2_text = armlet2_text + ", " + MainForm->item_values->GetName(armlet2_item_id);
         MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information, armlet2_text);
-        hovered_slot = PaperdollSlot_Text72Right;
+        hovered_slot = PaperdollSlot_Armlet2;
     }
-    if (x >= window_x + 151 && y >= window_y + 249 && x <= window_x + 173 && y <= window_y + 271 && hovered_slot != PaperdollSlot_Text73Left)
+    if (x >= window_x + 151 && y >= window_y + 249 && x <= window_x + 173 && y <= window_y + 271 && hovered_slot != PaperdollSlot_Bracer1)
     {
         String bracer1_text = MainForm->strings->GetText(GameText_BracerEquipment);
         if (bracer1_item_id > 0)
             bracer1_text = bracer1_text + ", " + MainForm->item_values->GetName(bracer1_item_id);
         MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information, bracer1_text);
-        hovered_slot = PaperdollSlot_Text73Left;
+        hovered_slot = PaperdollSlot_Bracer1;
     }
-    if (x >= window_x + 184 && y >= window_y + 249 && x <= window_x + 206 && y <= window_y + 271 && hovered_slot != PaperdollSlot_Text73Right)
+    if (x >= window_x + 184 && y >= window_y + 249 && x <= window_x + 206 && y <= window_y + 271 && hovered_slot != PaperdollSlot_Bracer2)
     {
         String bracer2_text = MainForm->strings->GetText(GameText_BracerEquipment);
         if (bracer2_item_id > 0)
             bracer2_text = bracer2_text + ", " + MainForm->item_values->GetName(bracer2_item_id);
         MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information, bracer2_text);
-        hovered_slot = PaperdollSlot_Text73Right;
+        hovered_slot = PaperdollSlot_Bracer2;
     }
-    if (x >= window_x + 54 && y >= window_y + 249 && x <= window_x + 76 && y <= window_y + 271 && hovered_slot != PaperdollSlot_Text76)
+    if (x >= window_x + 54 && y >= window_y + 249 && x <= window_x + 76 && y <= window_y + 271 && hovered_slot != PaperdollSlot_Accessory)
     {
         String accessory_text = MainForm->strings->GetText(GameText_MiscellaneousEquipment);
         if (accessory_item_id > 0)
             accessory_text = accessory_text + ", " + MainForm->item_values->GetName(accessory_item_id);
         MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information, accessory_text);
-        hovered_slot = PaperdollSlot_Text76;
+        hovered_slot = PaperdollSlot_Accessory;
     }
 }
 

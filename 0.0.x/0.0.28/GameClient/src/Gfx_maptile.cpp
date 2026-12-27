@@ -15,8 +15,8 @@ TileWrapper::TileWrapper(int requested_id)
 {
     graphic_id = requested_id;
     is_loaded = false;
-    was_used = false;
-    idle_ticks = 0;
+    fetched = false;
+    unfetched_frames = 0;
 }
 
 TileWrapper::~TileWrapper()

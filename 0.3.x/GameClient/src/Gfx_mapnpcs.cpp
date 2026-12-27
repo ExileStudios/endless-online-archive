@@ -26,11 +26,11 @@ void NpcGraphics::AgeGraphics()
 {
     for (vector<NpcWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
     {
-        if (!it->was_used && it->is_loaded)
-            it->idle_ticks++;
+        if (!it->fetched && it->is_loaded)
+            it->unfetched_frames++;
         else
-            it->idle_ticks = 0;
-        it->was_used = false;
+            it->unfetched_frames = 0;
+        it->fetched = false;
     }
 }
 
@@ -158,7 +158,7 @@ void NpcGraphics::LoadPendingGraphic()
                     if (it->load_stage == 4)
                     {
                         it->is_loaded = true;
-                        it->idle_ticks = 0;
+                        it->unfetched_frames = 0;
                         it->fail_count = 0;
                         it->load_stage++;
                         pending_count--;
@@ -179,7 +179,7 @@ void NpcGraphics::PurgeUnusedGraphics()
         erased = false;
         for (vector<NpcWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
         {
-            if (it->idle_ticks >= 1000)
+            if (it->unfetched_frames >= 1000)
             {
                 it->FreeResource();
                 entries.erase(it);
@@ -306,7 +306,7 @@ NpcWrapper *NpcGraphics::GetGraphic(int graphic_id)
     {
         if (graphic_id == it->graphic_id && it->is_loaded)
         {
-            it->was_used = true;
+            it->fetched = true;
             return it;
         }
     }
@@ -315,8 +315,8 @@ NpcWrapper *NpcGraphics::GetGraphic(int graphic_id)
 
 void NpcGraphics::QueueGraphic(int graphic_id)
 {
-    NpcWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    NpcWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }
 

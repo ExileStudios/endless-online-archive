@@ -403,7 +403,7 @@ String Client::FlipHighBits(String data)
     return data;
 }
 
-void Packetcontrols_UnusedLiterals1()
+void UnusedSendTexts()
 {
     "";
     "";
@@ -443,7 +443,7 @@ void Client::ReaderInit(String data, char break_byte)
     reader_break_byte = break_byte;
 }
 
-void Packetcontrols_UnusedLiterals2()
+void UnusedReaderTexts()
 {
     "";
     "";
@@ -489,7 +489,7 @@ void Client::SetSequence(int sequence)
     sequence_start = sequence;
 }
 
-void Packetcontrols_UnusedLiterals3()
+void UnusedPacketTexts()
 {
     "";
     "";

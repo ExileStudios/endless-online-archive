@@ -83,11 +83,11 @@ void ObjectGraphics::LoadPendingGraphic()
         {
             if (!it->is_loaded)
             {
-                if (it->idle_ticks > 1)
+                if (it->fail_count > 1)
                 {
-                    if (it->idle_ticks == 2)
+                    if (it->fail_count == 2)
                     {
-                        it->idle_ticks = 250;
+                        it->fail_count = 250;
                         it->FreeResource();
                         pending_count--;
                         if (!pending_count)
@@ -96,19 +96,19 @@ void ObjectGraphics::LoadPendingGraphic()
                 }
                 else
                 {
-                    int library_handle = (int)library;
+                    int open_library = (int)library;
                     it->CreateResource();
-                    GraphicSize size = it->resource->LoadSurface(library_handle, it->graphic_id + 100);
+                    GraphicSize size = it->resource->LoadSurface(open_library, it->graphic_id + 100);
                     it->width = size.width;
                     it->height = size.height;
                     if (size.width == -1)
                     {
-                        it->idle_ticks++;
+                        it->fail_count++;
                         break;
                     }
                     it->is_loaded = true;
                     it->unfetched_frames = 0;
-                    it->idle_ticks = 0;
+                    it->fail_count = 0;
                     pending_count--;
                     if (!pending_count)
                         queue_drained = true;
@@ -211,8 +211,8 @@ GraphicSize ObjectGraphics::GetGraphicSize(int graphic_id)
 
 void ObjectGraphics::QueueGraphic(int graphic_id)
 {
-    ObjectWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    ObjectWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }
 

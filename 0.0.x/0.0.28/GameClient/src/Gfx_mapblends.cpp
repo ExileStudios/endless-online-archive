@@ -45,11 +45,11 @@ void BlendGraphics::AgeGraphics()
 {
     for (vector<BlendWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
     {
-        if (!it->was_used && it->is_loaded)
-            it->idle_ticks++;
+        if (!it->fetched && it->is_loaded)
+            it->unfetched_frames++;
         else
-            it->idle_ticks = 0;
-        it->was_used = false;
+            it->unfetched_frames = 0;
+        it->fetched = false;
     }
 }
 
@@ -86,7 +86,7 @@ void BlendGraphics::LoadPendingGraphic()
                 if (size.width != -1 && size.height != 1)
                 {
                     it->is_loaded = true;
-                    it->idle_ticks = 0;
+                    it->unfetched_frames = 0;
                     pending_count--;
                 }
                 if (!pending_count)
@@ -107,7 +107,7 @@ bool BlendGraphics::PurgeUnusedGraphics()
         result = false;
         for (vector<BlendWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
         {
-            if (it->idle_ticks >= 16)
+            if (it->unfetched_frames >= 16)
             {
                 it->FreeResource();
                 entries.erase(it);
@@ -160,7 +160,7 @@ BlendWrapper BlendGraphics::GetGraphic(int graphic_id)
     {
         if (graphic_id == i->graphic_id && i->is_loaded)
         {
-            i->was_used = true;
+            i->fetched = true;
             break;
         }
     }
@@ -169,8 +169,8 @@ BlendWrapper BlendGraphics::GetGraphic(int graphic_id)
 
 void BlendGraphics::QueueGraphic(int graphic_id)
 {
-    BlendWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    BlendWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }
 

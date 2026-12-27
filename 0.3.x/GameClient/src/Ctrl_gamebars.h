@@ -42,7 +42,7 @@ struct GameBars
     void SetManaBar(int mana, int max_mana);
     void SetStaminaBar(int stamina, int max_stamina);
     void SetExperiencePercent(int percent);
-    void SetExperienceBar(int value, int maximum);
+    void SetExperienceBar(int level_progress, int level_span);
     int GetHealthBarSegments();
     int GetManaBarSegments();
     int GetStaminaBarSegments();

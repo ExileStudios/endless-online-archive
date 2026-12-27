@@ -178,7 +178,7 @@ struct Client
     bool IsInDrawRange(int from_x, int from_y, int to_x, int to_y);
     bool IsAdjacent(int from_x, int from_y, int to_x, int to_y);
     unsigned int DecodeLength(String encoded);
-    String EncodeNumber(unsigned int value, int min_length);
+    String EncodeNumber(unsigned int value, int width);
     unsigned int DecodeNumber(String encoded);
     int HashChallenge(int sent_challenge);
     String EncryptPacket(int key, String packet);

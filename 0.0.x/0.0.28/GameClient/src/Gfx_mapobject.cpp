@@ -17,8 +17,8 @@ ObjectWrapper::ObjectWrapper(int requested_id)
     width = 0;
     height = 0;
     is_loaded = false;
-    was_used = false;
-    idle_ticks = 0;
+    fetched = false;
+    unfetched_frames = 0;
 }
 
 ObjectWrapper::~ObjectWrapper()

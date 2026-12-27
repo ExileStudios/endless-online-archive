@@ -11,8 +11,8 @@ struct NpcWrapper
     char has_resource;
     unsigned char fail_count;
     unsigned char load_stage;
-    char was_used;
-    unsigned short idle_ticks;
+    char fetched;
+    unsigned short unfetched_frames;
 
     NpcWrapper();
     NpcWrapper(int requested_id);

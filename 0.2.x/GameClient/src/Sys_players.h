@@ -79,10 +79,10 @@ struct Players
     void SetPreviewSkin(int skin);
     void SetPreviewHairStyle(int hair_style);
     void SetPreviewHairColor(int hair_color);
-    void AddPlayer(int player_id, String name, String secondary_name, int position_extra, int x, int y, int direction,
-        int record_value_a, String guild_tag, int unused_value, int gender, int hair_style, int hair_color, int skin,
-        int equip_slot_a, int equip_slot_b, int equip_slot_c, int equip_slot_d, int boots, int equip_after_boots_a,
-        int equip_after_boots_b, int equip_after_armor, int armor, int equip_before_hat, int hat, int shield,
+    void AddPlayer(int player_id, String name, String secondary_name, int map_id, int x, int y, int direction,
+        int class_id, String guild_tag, int level, int gender, int hair_style, int hair_color, int skin,
+        int max_health, int health, int max_mana, int mana, int boots, int accessory,
+        int gloves, int belt, int armor, int necklace, int hat, int shield,
         int weapon, int sit_state, int hidden, int arrival_type);
     void HidePlayer(int player_id);
     void UnhidePlayer(int player_id);
@@ -97,7 +97,7 @@ struct Players
     void SetHairStyle(int player_id, int hair_style);
     void SetSkin(int player_id, int skin);
     void SetBadgeLevel(int player_id, int badge_level);
-    void SetDisplayNumber(int player_id, int display_number);
+    void SetLevel(int player_id, int level);
     void SetCharacterId(int player_id, int character_id);
     void SetDrawGroup(int player_id, int draw_group);
     void SetName(int player_id, String name);

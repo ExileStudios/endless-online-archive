@@ -49,8 +49,8 @@ void BossBars::Update()
     }
 }
 
-// Sets the bar's health percent and its time; a hit starts it blinking from empty.
-void BossBars::ApplyHealth(int npc_index, int percent, char was_hit)
+// Sets the bar's health percent and its time; a kill empties it and starts it blinking.
+void BossBars::ApplyHealth(int npc_index, int percent, char was_killed)
 {
     BossBar *bar;
     if (percent < 0)
@@ -63,7 +63,7 @@ void BossBars::ApplyHealth(int npc_index, int percent, char was_hit)
         if (npc_index == bar->npc_index)
         {
             bar->health_percent = percent;
-            if (was_hit)
+            if (was_killed)
             {
                 bar->is_blinking = true;
                 bar->blink_counter = 0;
@@ -140,7 +140,7 @@ int BossBars::ScanNpcs()
                     else
                         bar->health_color = 1;
                 }
-                if (npc.killed_by_hit)
+                if (npc.killed_by_player)
                 {
                     bar->is_blinking = true;
                     bar->blink_counter = 0;

@@ -294,11 +294,11 @@ void GameBars::SetExperiencePercent(int percent)
 }
 
 // Sets the experience bar from the value out of the maximum.
-void GameBars::SetExperienceBar(int value, int maximum)
+void GameBars::SetExperienceBar(int level_progress, int level_span)
 {
-    if (maximum > 0 && value > 0)
+    if (level_span > 0 && level_progress > 0)
     {
-        double ratio = (double)value / maximum;
+        double ratio = (double)level_progress / level_span;
         SetExperiencePercent((int)(ratio * PERCENT_SCALE));
     }
     else

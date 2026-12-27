@@ -201,45 +201,45 @@ void InventoryController::UseItem(int item_id)
     }
     if (item_type >= EifItemType_Weapon && item_type <= EifItemType_Bracer)
     {
-        ItemValue handle = MainForm->item_values->GetItem(item_id);
+        ItemValue item_value = MainForm->item_values->GetItem(item_id);
         if (!MainForm->class_values->IsDescendantOf(MainForm->animation->interface_controller->status->class_id,
-            handle.required_class))
+            item_value.required_class))
         {
-            String required_class_name = MainForm->class_values->GetName(handle.required_class);
+            String required_class_name = MainForm->class_values->GetName(item_value.required_class);
             MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information,
                 MainForm->strings->GetText(GameText_ThisItemCanOnly) + required_class_name);
             SuppressHoverMessage();
             CancelDrag();
             return;
         }
-        if (handle.required_level > MainForm->animation->interface_controller->status->level)
+        if (item_value.required_level > MainForm->animation->interface_controller->status->level)
         {
             MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information,
-                MainForm->strings->GetText(GameText_ThisItemRequires) + "LVL " + IntToStr(handle.required_level));
+                MainForm->strings->GetText(GameText_ThisItemRequires) + "LVL " + IntToStr(item_value.required_level));
             SuppressHoverMessage();
             CancelDrag();
             return;
         }
         // The stats the item needs, listed in the refusal
         String stat_requirements = "";
-        if (handle.required_str > 0)
-            stat_requirements = stat_requirements + IntToStr(handle.required_str) + " STR ";
-        if (handle.required_int > 0)
-            stat_requirements = stat_requirements + IntToStr(handle.required_int) + " INT ";
-        if (handle.required_wis > 0)
-            stat_requirements = stat_requirements + IntToStr(handle.required_wis) + " WIS ";
-        if (handle.required_agi > 0)
-            stat_requirements = stat_requirements + IntToStr(handle.required_agi) + " AGI ";
-        if (handle.required_con > 0)
-            stat_requirements = stat_requirements + IntToStr(handle.required_con) + " CON ";
-        if (handle.required_cha > 0)
-            stat_requirements = stat_requirements + IntToStr(handle.required_cha) + " CHA ";
-        if (handle.required_str > MainForm->animation->interface_controller->status->stat_str ||
-            handle.required_int > MainForm->animation->interface_controller->status->stat_int ||
-            handle.required_wis > MainForm->animation->interface_controller->status->stat_wis ||
-            handle.required_agi > MainForm->animation->interface_controller->status->stat_agi ||
-            handle.required_con > MainForm->animation->interface_controller->status->stat_con ||
-            handle.required_cha > MainForm->animation->interface_controller->status->stat_cha)
+        if (item_value.required_str > 0)
+            stat_requirements = stat_requirements + IntToStr(item_value.required_str) + " STR ";
+        if (item_value.required_int > 0)
+            stat_requirements = stat_requirements + IntToStr(item_value.required_int) + " INT ";
+        if (item_value.required_wis > 0)
+            stat_requirements = stat_requirements + IntToStr(item_value.required_wis) + " WIS ";
+        if (item_value.required_agi > 0)
+            stat_requirements = stat_requirements + IntToStr(item_value.required_agi) + " AGI ";
+        if (item_value.required_con > 0)
+            stat_requirements = stat_requirements + IntToStr(item_value.required_con) + " CON ";
+        if (item_value.required_cha > 0)
+            stat_requirements = stat_requirements + IntToStr(item_value.required_cha) + " CHA ";
+        if (item_value.required_str > MainForm->animation->interface_controller->status->stat_str ||
+            item_value.required_int > MainForm->animation->interface_controller->status->stat_int ||
+            item_value.required_wis > MainForm->animation->interface_controller->status->stat_wis ||
+            item_value.required_agi > MainForm->animation->interface_controller->status->stat_agi ||
+            item_value.required_con > MainForm->animation->interface_controller->status->stat_con ||
+            item_value.required_cha > MainForm->animation->interface_controller->status->stat_cha)
         {
             MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information,
                 MainForm->strings->GetText(GameText_ThisItemRequires) + stat_requirements);
@@ -423,15 +423,15 @@ void InventoryController::UpdateItemHover(int x, int y)
     int item_extra_rows;
     char uncounted;
     char found;
-    int extra_rows;
+    int hover_extra_rows;
     HDC dc;
     int col = 0;
     int drag_size;
-    int item_size;
+    int other_size;
     int j;
     int k;
     int result;
-    int extra_cols;
+    int hover_extra_cols;
     // Cells are squares from the grid's top-left corner
     col = (x - 114) / INVENTORY_CELL_SIZE;
     row = (y - 339) / INVENTORY_CELL_SIZE;
@@ -470,16 +470,16 @@ void InventoryController::UpdateItemHover(int x, int y)
             {
                 if (i->item_id == drag_item_id)
                     continue;
-                item_size = MainForm->item_values->GetSize(i->item_id);
-                if (item_size > 3)
+                other_size = MainForm->item_values->GetSize(i->item_id);
+                if (other_size > 3)
                 {
                     item_extra_cols = 1;
-                    item_extra_rows = item_size - 4;
+                    item_extra_rows = other_size - 4;
                 }
                 else
                 {
                     item_extra_cols = 0;
-                    item_extra_rows = item_size;
+                    item_extra_rows = other_size;
                 }
                 uncounted = true;
                 for (j = 0; j <= drag_extra_cols; j++)
@@ -517,16 +517,16 @@ void InventoryController::UpdateItemHover(int x, int y)
                 result = MainForm->item_values->GetSize(m->item_id);
                 if (result > 3)
                 {
-                    extra_cols = 1;
-                    extra_rows = result - 4;
+                    hover_extra_cols = 1;
+                    hover_extra_rows = result - 4;
                 }
                 else
                 {
-                    extra_cols = 0;
-                    extra_rows = result;
+                    hover_extra_cols = 0;
+                    hover_extra_rows = result;
                 }
-                if (col >= m->grid_x && col <= extra_cols + m->grid_x && m->grid_y <= row &&
-                    m->grid_y + extra_rows >= row && m->is_visible)
+                if (col >= m->grid_x && col <= hover_extra_cols + m->grid_x && m->grid_y <= row &&
+                    m->grid_y + hover_extra_rows >= row && m->is_visible)
                 {
                     found = true;
                     if (hover_col != m->grid_x || hover_row != m->grid_y)
@@ -535,8 +535,8 @@ void InventoryController::UpdateItemHover(int x, int y)
                         hover_item_id = m->item_id;
                         hover_col = m->grid_x;
                         hover_row = m->grid_y;
-                        hover_col_end = m->grid_x + extra_cols;
-                        hover_row_end = m->grid_y + extra_rows;
+                        hover_col_end = m->grid_x + hover_extra_cols;
+                        hover_row_end = m->grid_y + hover_extra_rows;
                         if (m->amount > 1)
                         {
                             // Gold shows its amount first, other stacks show it after the name
@@ -628,24 +628,24 @@ void InventoryController::MouseDown(int x, int y, int button)
             // The drop button: a stack asks for the amount first
             if (is_dragging && x >= 492 && x <= 530 && y >= 398 && y <= 436)
             {
-                char can_drop = true;
+                char drop_allowed = true;
                 if (MainForm->item_values->GetSpecial(drag_item_id) == ItemSpecial_Bound)
                 {
-                    can_drop = false;
+                    drop_allowed = false;
                     MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None,
                         MainForm->strings->GetDialogText(DialogText_LoreItem, false),
                         MainForm->strings->GetDialogText(DialogText_LoreItem, true));
                     MainForm->edits->caret_enabled = false;
                 }
-                if (can_drop && MainForm->map->GetMapId() == MainForm->animation->game->restricted_map_id)
+                if (drop_allowed && MainForm->map->GetMapId() == MainForm->animation->game->jail_map_id)
                 {
-                    can_drop = false;
+                    drop_allowed = false;
                     MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None,
                         MainForm->strings->GetText(GameText_Warning),
                         MainForm->strings->GetText(GameText_YouCannotDropItems));
                     MainForm->edits->caret_enabled = false;
                 }
-                if (can_drop)
+                if (drop_allowed)
                 {
                     if (GetItemAmount(drag_item_id) < 2)
                     {
@@ -685,9 +685,9 @@ void InventoryController::MouseDown(int x, int y, int button)
                     {
                         if (!GetItemAmount(drag_item_id))
                         {
-                            String junk_gold_name = MainForm->item_values->GetName(ItemId_Gold);
+                            String drop_gold_name = MainForm->item_values->GetName(ItemId_Gold);
                             MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information,
-                                MainForm->strings->GetText(GameText_YouHaveNoMore) + " " + junk_gold_name);
+                                MainForm->strings->GetText(GameText_YouHaveNoMore) + " " + drop_gold_name);
                         }
                         else
                         {
@@ -713,11 +713,11 @@ void InventoryController::MouseDown(int x, int y, int button)
             if (can_click)
             {
                 char cancel_drag = false;
-                int col = (x - 114) / INVENTORY_CELL_SIZE;
+                int grid_col = (x - 114) / INVENTORY_CELL_SIZE;
                 int row = (y - 339) / INVENTORY_CELL_SIZE;
                 if (!button)
                 {
-                    if (!(row < 0 || row > 3 || col < 0 || col > 13 || x <= 109 || y <= 333))
+                    if (!(row < 0 || row > 3 || grid_col < 0 || grid_col > 13 || x <= 109 || y <= 333))
                     {
                         if (MainForm->animation->game->amount_box_visible)
                         {
@@ -728,7 +728,7 @@ void InventoryController::MouseDown(int x, int y, int button)
                         if (this->is_dragging)
                         {
                             // A second click on the same cell soon after the first uses the item
-                            if (this->click_ticks < 3 && col == this->click_col && this->click_row == row)
+                            if (this->click_ticks < 3 && grid_col == this->click_col && this->click_row == row)
                                 this->UseItem(this->drag_item_id);
                             else
                             {
@@ -745,15 +745,15 @@ void InventoryController::MouseDown(int x, int y, int button)
                                     drag_extra_rows = this->drag_item_size;
                                 }
                                 if (drag_extra_cols >= 1)
-                                    col = (x - 126) / INVENTORY_CELL_SIZE;
+                                    grid_col = (x - 126) / INVENTORY_CELL_SIZE;
                                 if (drag_extra_rows >= 1)
                                     row = (y - 339 - 12 * drag_extra_rows) / INVENTORY_CELL_SIZE;
-                                if (col + drag_extra_cols > 13)
-                                    col = 13 - drag_extra_cols;
+                                if (grid_col + drag_extra_cols > 13)
+                                    grid_col = 13 - drag_extra_cols;
                                 if (row + drag_extra_rows > 3)
                                     row = 3 - drag_extra_rows;
-                                if (col < 0)
-                                    col = 0;
+                                if (grid_col < 0)
+                                    grid_col = 0;
                                 if (row < 0)
                                     row = 0;
                                 vector<InventoryItem>::iterator it;
@@ -781,9 +781,10 @@ void InventoryController::MouseDown(int x, int y, int button)
                                     {
                                         for (int k = 0; k <= drag_extra_rows; k++)
                                         {
-                                            if (col + j >= it->grid_x && col + j <= it->grid_x + item_extra_cols &&
-                                                k + row >= it->grid_y && k + row <= it->grid_y + item_extra_rows &&
-                                                it->is_visible && not_counted)
+                                            if (grid_col + j >= it->grid_x &&
+                                                grid_col + j <= it->grid_x + item_extra_cols && k + row >= it->grid_y &&
+                                                k + row <= it->grid_y + item_extra_rows && it->is_visible &&
+                                                not_counted)
                                             {
                                                 overlap_count++;
                                                 overlapped_item_id = it->item_id;
@@ -801,11 +802,11 @@ void InventoryController::MouseDown(int x, int y, int button)
                                     {
                                         if (it->item_id == this->drag_item_id)
                                         {
-                                            it->grid_x = col;
+                                            it->grid_x = grid_col;
                                             it->grid_y = row;
                                             it->is_placed = true;
                                             it->is_visible = true;
-                                            this->RecordLayoutChange(this->drag_item_id, col, row);
+                                            this->RecordLayoutChange(this->drag_item_id, grid_col, row);
                                             break;
                                         }
                                     }
@@ -864,10 +865,10 @@ void InventoryController::MouseDown(int x, int y, int button)
                                         }
                                         if (it->item_id == held_item_id)
                                         {
-                                            it->grid_x = col;
+                                            it->grid_x = grid_col;
                                             it->grid_y = row;
                                             dropped_item_id = held_item_id;
-                                            dropped_col = col;
+                                            dropped_col = grid_col;
                                             dropped_row = row;
                                             it->is_placed = true;
                                             it->is_visible = true;
@@ -886,7 +887,7 @@ void InventoryController::MouseDown(int x, int y, int button)
                         {
                             vector<InventoryItem>::iterator it;
                             this->click_ticks = 0;
-                            this->click_col = col;
+                            this->click_col = grid_col;
                             this->click_row = row;
                             this->BackupLayout();
                             this->ResetLayoutChanges();
@@ -905,8 +906,8 @@ void InventoryController::MouseDown(int x, int y, int button)
                                     picked_extra_cols = 0;
                                     picked_extra_rows = picked_item_size;
                                 }
-                                if (col >= it->grid_x && col <= it->grid_x + picked_extra_cols && it->grid_y <= row &&
-                                    it->grid_y + picked_extra_rows >= row)
+                                if (grid_col >= it->grid_x && grid_col <= it->grid_x + picked_extra_cols &&
+                                    it->grid_y <= row && it->grid_y + picked_extra_rows >= row)
                                 {
                                     MainForm->sfx->PlaySfx(SfxSound_ItemPickup);
                                     this->RecordLayoutChange(it->item_id, it->grid_x, it->grid_y);
@@ -1347,17 +1348,17 @@ bool InventoryController::AddItem(int item_id, int amount)
     int extra_rows;
     int free_col;
     int free_row;
-    int j;
+    int try_row;
     int overlap_count;
     int other_extra_cols;
     int other_extra_rows;
     char uncounted;
     char stacked = false;
     int item_size;
-    int k = 0;
+    int try_col = 0;
     int other_size;
     int n;
-    int ii;
+    int row_offset;
     placed = true;
     stacked = false;
     for (vector<InventoryItem>::iterator i = items.begin(); i != items.end(); i++)
@@ -1385,9 +1386,9 @@ bool InventoryController::AddItem(int item_id, int amount)
             extra_cols = 0;
             extra_rows = item_size;
         }
-        for (j = 0; 4 - extra_rows > j && !placed; j++)
+        for (try_row = 0; 4 - extra_rows > try_row && !placed; try_row++)
         {
-            for (k = 0; k < 14 - extra_cols && !placed; k++)
+            for (try_col = 0; try_col < 14 - extra_cols && !placed; try_col++)
             {
                 overlap_count = 0;
                 for (vector<InventoryItem>::iterator m = items.begin(); m != items.end(); m++)
@@ -1406,10 +1407,11 @@ bool InventoryController::AddItem(int item_id, int amount)
                     uncounted = true;
                     for (n = 0; n <= extra_cols; n++)
                     {
-                        for (ii = 0; ii <= extra_rows; ii++)
+                        for (row_offset = 0; row_offset <= extra_rows; row_offset++)
                         {
-                            if (k + n >= m->grid_x && k + n <= m->grid_x + other_extra_cols && ii + j >= m->grid_y &&
-                                ii + j <= m->grid_y + other_extra_rows && uncounted)
+                            if (try_col + n >= m->grid_x && try_col + n <= m->grid_x + other_extra_cols &&
+                                row_offset + try_row >= m->grid_y &&
+                                row_offset + try_row <= m->grid_y + other_extra_rows && uncounted)
                             {
                                 overlap_count++;
                                 uncounted = false;
@@ -1419,19 +1421,19 @@ bool InventoryController::AddItem(int item_id, int amount)
                 }
                 if (!overlap_count)
                 {
-                    free_col = k;
-                    free_row = j;
+                    free_col = try_col;
+                    free_row = try_row;
                     placed = true;
                 }
             }
         }
         if (placed)
         {
-            InventoryItem handle(item_id);
-            handle.grid_x = free_col;
-            handle.grid_y = free_row;
-            handle.amount = amount;
-            items.insert(items.end(), handle);
+            InventoryItem item(item_id);
+            item.grid_x = free_col;
+            item.grid_y = free_row;
+            item.amount = amount;
+            items.insert(items.end(), item);
             int value = 14 * free_row + free_col;
             MainForm->registry->WriteSlotValue(LayoutKey_Inventory, value, item_id);
             hover_dirty = true;
@@ -1527,10 +1529,10 @@ DEFINE_GET_ITEM_AMOUNT(InventoryController)
 // Keeps an item of the character's inventory until PlaceLoadedItems places it.
 void InventoryController::AddLoadedItem(int item_id, int amount)
 {
-    InventoryItem handle(item_id);
-    handle.amount = amount;
-    handle.is_placed = false;
-    loaded_items.insert(loaded_items.end(), handle);
+    InventoryItem item(item_id);
+    item.amount = amount;
+    item.is_placed = false;
+    loaded_items.insert(loaded_items.end(), item);
 }
 
 // Places the loaded items at the cells saved in the registry; the rest go to the first free places.
@@ -1544,42 +1546,42 @@ void InventoryController::PlaceLoadedItems()
         {
             int cell_col = i % 14;
             int cell_row = i / 14;
-            InventoryItem handle(slot_item_id);
-            handle.grid_y = cell_row;
-            handle.grid_x = cell_col;
-            saved_slots.insert(saved_slots.end(), handle);
+            InventoryItem item(slot_item_id);
+            item.grid_y = cell_row;
+            item.grid_x = cell_col;
+            saved_slots.insert(saved_slots.end(), item);
         }
     }
-    vector<InventoryItem>::iterator it;
-    for (it = loaded_items.begin(); it != loaded_items.end(); it++)
+    vector<InventoryItem>::iterator loaded_item;
+    for (loaded_item = loaded_items.begin(); loaded_item != loaded_items.end(); loaded_item++)
     {
         char matched = false;
         for (vector<InventoryItem>::iterator saved_slot = saved_slots.begin();
             saved_slot != saved_slots.end() && !matched; saved_slot++)
         {
-            if (saved_slot->item_id != it->item_id)
+            if (saved_slot->item_id != loaded_item->item_id)
                 continue;
             if (saved_slot->item_id == ItemId_Gold)
-                MainForm->animation->interface_controller->status->gold = it->amount;
-            it->is_placed = true;
+                MainForm->animation->interface_controller->status->gold = loaded_item->amount;
+            loaded_item->is_placed = true;
             matched = true;
-            InventoryItem placed_item(it->item_id);
+            InventoryItem placed_item(loaded_item->item_id);
             placed_item.grid_x = saved_slot->grid_x;
             placed_item.grid_y = saved_slot->grid_y;
-            placed_item.amount = it->amount;
+            placed_item.amount = loaded_item->amount;
             items.insert(items.end(), placed_item);
-            int restored_graphic = MainForm->item_values->GetGraphic(it->item_id) - 1;
+            int restored_graphic = MainForm->item_values->GetGraphic(loaded_item->item_id) - 1;
             MainForm->gfx->items->RequestSubItemGraphic(restored_graphic);
         }
     }
-    for (it = loaded_items.begin(); it != loaded_items.end(); it++)
+    for (loaded_item = loaded_items.begin(); loaded_item != loaded_items.end(); loaded_item++)
     {
-        if (it->is_placed)
+        if (loaded_item->is_placed)
             continue;
-        if (!AddItem(it->item_id, it->amount))
+        if (!AddItem(loaded_item->item_id, loaded_item->amount))
             continue;
-        it->is_placed = true;
-        int pending_graphic = MainForm->item_values->GetGraphic(it->item_id) - 1;
+        loaded_item->is_placed = true;
+        int pending_graphic = MainForm->item_values->GetGraphic(loaded_item->item_id) - 1;
         MainForm->gfx->items->RequestSubItemGraphic(pending_graphic);
     }
     input_enabled = true;

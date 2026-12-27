@@ -88,10 +88,10 @@
 #pragma link "TDx_InputDevice"
 #pragma resource "*.dfm"
 
-char *TMainForm_UnusedTable1[16] = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"};
+char *hex_digits[16] = {"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F"};
 TMainForm *MainForm;
 
-String TMainForm_UnusedLiterals1()
+String GetHexPrefix()
 {
     return "0x";
 }
@@ -103,7 +103,7 @@ __fastcall TMainForm::TMainForm(TComponent *owner)
     mm_timer_id = 0;
     draw_error_count = 0;
     show_frame_rate = false;
-    start_time = DateTimeToTimeStamp(Now());
+    start_stamp = DateTimeToTimeStamp(Now());
     time_value_a = 0;
     time_value_b = 12;
 }
@@ -190,7 +190,7 @@ void __fastcall TMainForm::FormCreate(TObject *Sender)
         sound_driver_names = new TStringList();
         sound_driver_modules = new TStringList();
         sound_driver_guids = new TList();
-        int driver = 0;
+        int sound_driver_index = 0;
         if (Dx_Sound1->DSEnumerate(0))
         {
             do
@@ -201,9 +201,9 @@ void __fastcall TMainForm::FormCreate(TObject *Sender)
                     Sleep(150);
                 }
                 if (sound_driver_names->Count > 0)
-                    Dx_Sound1->Create((_GUID *)sound_driver_guids->Items[driver]);
-                driver++;
-            } while (!Dx_Sound1->Created && driver < sound_driver_guids->Count);
+                    Dx_Sound1->Create((_GUID *)sound_driver_guids->Items[sound_driver_index]);
+                sound_driver_index++;
+            } while (!Dx_Sound1->Created && sound_driver_index < sound_driver_guids->Count);
         }
         if (!Dx_Sound1->Created)
         {
@@ -544,7 +544,7 @@ void __fastcall TMainForm::RestoreForm(TObject *sender)
     minimized = false;
 }
 
-// The version as major.minor.patch, with minor and patch padded to three digits.
+// The version as major.minor.patch.
 String TMainForm::VersionString(int major, int minor, int build)
 {
     return String(major) + "." + String(minor) + "." + String(build);
@@ -994,10 +994,11 @@ void __fastcall TMainForm::FormMouseDown(TObject *Sender, TMouseButton Button, T
         edits->MoveFirst();
         do
         {
-            Edit handle = edits->GetCurrentEdit();
-            if (X >= handle.x && X <= handle.x + handle.width && Y >= handle.y && Y <= handle.y + handle.height)
+            Edit current_edit = edits->GetCurrentEdit();
+            if (X >= current_edit.x && X <= current_edit.x + current_edit.width && Y >= current_edit.y &&
+                Y <= current_edit.y + current_edit.height)
             {
-                edits->FocusClickedEdit(handle);
+                edits->FocusClickedEdit(current_edit);
                 sfx->PlaySfx(SfxSound_Select);
                 break;
             }
@@ -1247,12 +1248,12 @@ void __fastcall TMainForm::OnIdle(TObject *sender, bool &done)
                                 if (map->GetPathMarkerTimer() > 4)
                                     gfx->game->BlitClippedAlpha(screen_x, screen_y,
                                         gfx->interface_graphics->tile_cursor,
-                                        gfx->interface_graphics->GetWideCellRect(3),
+                                        gfx->interface_graphics->GetTileCursorRect(3),
                                         24 * map->GetPathMarkerTimer() + 12);
                                 else
                                     gfx->game->BlitClippedAlpha(screen_x, screen_y,
                                         gfx->interface_graphics->tile_cursor,
-                                        gfx->interface_graphics->GetWideCellRect(4),
+                                        gfx->interface_graphics->GetTileCursorRect(4),
                                         24 * map->GetPathMarkerTimer() + 12);
                             }
                             if (ii == map->GetCursorX() && n == map->GetCursorY() && !map->blocked[ii][n] &&
@@ -1262,14 +1263,14 @@ void __fastcall TMainForm::OnIdle(TObject *sender, bool &done)
                             {
                                 if (MainForm->map_items->HasItemAt(ii, n))
                                     gfx->game->BlitClipped(screen_x, screen_y, gfx->interface_graphics->tile_cursor,
-                                        gfx->interface_graphics->GetWideCellRect(2));
+                                        gfx->interface_graphics->GetTileCursorRect(2));
                                 else if (map->has_tile_spec[ii][n] || players->HasVisiblePlayerAt(ii, n) ||
                                     npcs->HasNpcAt(ii, n))
                                     gfx->game->BlitClipped(screen_x, screen_y, gfx->interface_graphics->tile_cursor,
-                                        gfx->interface_graphics->GetWideCellRect(1));
+                                        gfx->interface_graphics->GetTileCursorRect(1));
                                 else
                                     gfx->game->BlitClipped(screen_x, screen_y, gfx->interface_graphics->tile_cursor,
-                                        gfx->interface_graphics->GetWideCellRect(0));
+                                        gfx->interface_graphics->GetTileCursorRect(0));
                             }
                             if ((int)MainForm->map_items->GetCount() > item_index)
                             {
@@ -1792,17 +1793,17 @@ void __fastcall TMainForm::OnIdle(TObject *sender, bool &done)
                                             int effect_x =
                                                 32 * map_effect.x - 32 * map_effect.y +
                                                     MainForm->map->GetScrollOffsetX() + 309;
-                                            int map_effect_y =
+                                            int effect_y =
                                                 16 * map_effect.x + 16 * map_effect.y +
                                                     MainForm->map->GetScrollOffsetY() + 120;
                                             effect_x -= effect_size.width / 2;
-                                            map_effect_y -= effect_size.height / 2;
+                                            effect_y -= effect_size.height / 2;
                                             if (map_effect.has_blend_layer)
-                                                gfx->game->BlitClippedHalfBlend(effect_x + shake_offset, map_effect_y,
+                                                gfx->game->BlitClippedHalfBlend(effect_x + shake_offset, effect_y,
                                                     gfx->effects->GetGraphic(map_effect.effect_id).resource->layer1_surface,
                                                     gfx->effects->GetGraphic(map_effect.effect_id).resource->GetFrameRect(map_effect.frame));
                                             if (map_effect.has_solid_layer)
-                                                gfx->game->BlitClipped(effect_x + shake_offset, map_effect_y,
+                                                gfx->game->BlitClipped(effect_x + shake_offset, effect_y,
                                                     gfx->effects->GetGraphic(map_effect.effect_id).resource->layer2_surface,
                                                     gfx->effects->GetGraphic(map_effect.effect_id).resource->GetFrameRect(map_effect.frame));
                                         }
@@ -2441,7 +2442,7 @@ void __fastcall TMainForm::OnIdle(TObject *sender, bool &done)
                         OffscreenSurface->BltFast(animation->game->amount_box_x + 11,
                             animation->game->amount_box_y + 10, gfx->interface_graphics->control_sheet,
                             &gfx->game->junk_title_rect, DDBLTFAST_WAIT);
-                    if (animation->game->amount_box_kind == AmountBoxKind_Amount)
+                    if (animation->game->amount_box_kind == AmountBoxKind_GiveItem)
                         OffscreenSurface->BltFast(animation->game->amount_box_x + 11,
                             animation->game->amount_box_y + 10, gfx->interface_graphics->control_sheet,
                             &gfx->game->amount_title_rect, DDBLTFAST_WAIT);
@@ -3187,7 +3188,7 @@ void __fastcall TMainForm::OnIdle(TObject *sender, bool &done)
                         draw_canvas->TextOut(410, 341, MainForm->strings->GetText(GameText_UpdatingClasses));
                         text_shown = true;
                     }
-                    if (!text_shown && animation->menu->IsReservedFileNeeded() && animation->menu->IsEnteringGame())
+                    if (!text_shown && animation->menu->IsGuildFileNeeded() && animation->menu->IsEnteringGame())
                     {
                         draw_canvas->TextOut(410, 341, MainForm->strings->GetText(GameText_UpdatingGuilds));
                         text_shown = true;
@@ -3485,10 +3486,10 @@ void __fastcall TMainForm::OnIdle(TObject *sender, bool &done)
     if (skill_drag_drawn)
         gfx->interface_graphics->RestoreSkillDragBackground();
     frame_count++;
-    int dw_milliseconds = 1;
+    int sleep_time = 1;
     if (animation->GetScreenMode() == ScreenMode_Intro)
-        dw_milliseconds = 10;
-    Sleep((unsigned int)dw_milliseconds);
+        sleep_time = 10;
+    Sleep((unsigned int)sleep_time);
     done = false;
 }
 

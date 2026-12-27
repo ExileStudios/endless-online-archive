@@ -124,15 +124,15 @@ void NpcValues::ReadHeader()
 // Writes one part of the NPC file as the server sent it.
 void NpcValues::SaveFilePart(int part_number, String data)
 {
-    String lpFileName = file_prefix;
+    String part_path = file_prefix;
     if (part_number < 10)
-        lpFileName = lpFileName + "00" + IntToStr(part_number) + ".enf";
+        part_path = part_path + "00" + IntToStr(part_number) + ".enf";
     else
-        lpFileName = lpFileName + "0" + IntToStr(part_number) + ".enf";
-    std::ofstream handle;
-    handle.open(lpFileName.c_str(), std::ios::binary);
-    handle << data.c_str();
-    handle.close();
+        part_path = part_path + "0" + IntToStr(part_number) + ".enf";
+    std::ofstream file;
+    file.open(part_path.c_str(), std::ios::binary);
+    file << data.c_str();
+    file.close();
 }
 
 // Reads every NPC part file into the list, once until the files change.
@@ -141,7 +141,7 @@ void NpcValues::Load()
     int file_number;
     int loaded_count;
     int record_total;
-    int hFile;
+    int file_handle;
     if (!is_loaded)
     {
         file_number = 1;
@@ -159,12 +159,12 @@ void NpcValues::Load()
             {
                 DWORD file_size;
                 char *buffer;
-                hFile = FileOpen(file_path.c_str(), fmOpenRead);
-                file_size = FileSeek(hFile, 0, 2);
-                FileSeek(hFile, 0, 0);
+                file_handle = FileOpen(file_path.c_str(), fmOpenRead);
+                file_size = FileSeek(file_handle, 0, 2);
+                FileSeek(file_handle, 0, 0);
                 buffer = new char[file_size + 1];
-                FileRead(hFile, buffer, file_size);
-                FileClose(hFile);
+                FileRead(file_handle, buffer, file_size);
+                FileClose(file_handle);
                 file_text = buffer;
                 file_text.SetLength(file_size);
                 delete[] buffer;
@@ -211,7 +211,7 @@ void NpcValues::Load()
             }
             catch (...)
             {
-                FileClose(hFile);
+                FileClose(file_handle);
                 is_loaded = false;
             }
             file_number++;
@@ -223,18 +223,18 @@ void NpcValues::Load()
 void NpcValues::DeleteFiles()
 {
     char file_found = true;
-    String lpFileName;
+    String part_path;
     try
     {
         for (int i = 1; i <= 100 && file_found; i++)
         {
-            lpFileName = file_prefix;
+            part_path = file_prefix;
             if (i < 10)
-                lpFileName = lpFileName + "00" + IntToStr(i) + ".enf";
+                part_path = part_path + "00" + IntToStr(i) + ".enf";
             else
-                lpFileName = lpFileName + "0" + IntToStr(i) + ".enf";
-            if (!access(lpFileName.c_str(), 0))
-                remove(lpFileName.c_str());
+                part_path = part_path + "0" + IntToStr(i) + ".enf";
+            if (!access(part_path.c_str(), 0))
+                remove(part_path.c_str());
             else
                 file_found = false;
         }
@@ -251,30 +251,30 @@ void NpcValues::AddNpc(int npc_id, String name, short graphic, short race, short
     short element_damage, short element_weakness, short element_weakness_damage, short level,
     int experience)
 {
-    NpcValue handle(npc_id);
-    handle.npc_id = npc_id;
-    handle.name = name;
-    handle.graphic = graphic;
-    handle.race = race;
-    handle.boss = boss;
-    handle.child = child;
-    handle.npc_type = npc_type;
-    handle.behavior_id = behavior_id;
-    handle.hp = hp;
-    handle.tp = tp;
-    handle.min_damage = min_damage;
-    handle.max_damage = max_damage;
-    handle.accuracy = accuracy;
-    handle.evade = evade;
-    handle.armor = armor;
-    handle.return_damage = return_damage;
-    handle.element = element;
-    handle.element_damage = element_damage;
-    handle.element_weakness = element_weakness;
-    handle.element_weakness_damage = element_weakness_damage;
-    handle.level = level;
-    handle.experience = experience;
-    records.insert(records.end(), handle);
+    NpcValue npc_value(npc_id);
+    npc_value.npc_id = npc_id;
+    npc_value.name = name;
+    npc_value.graphic = graphic;
+    npc_value.race = race;
+    npc_value.boss = boss;
+    npc_value.child = child;
+    npc_value.npc_type = npc_type;
+    npc_value.behavior_id = behavior_id;
+    npc_value.hp = hp;
+    npc_value.tp = tp;
+    npc_value.min_damage = min_damage;
+    npc_value.max_damage = max_damage;
+    npc_value.accuracy = accuracy;
+    npc_value.evade = evade;
+    npc_value.armor = armor;
+    npc_value.return_damage = return_damage;
+    npc_value.element = element;
+    npc_value.element_damage = element_damage;
+    npc_value.element_weakness = element_weakness;
+    npc_value.element_weakness_damage = element_weakness_damage;
+    npc_value.level = level;
+    npc_value.experience = experience;
+    records.insert(records.end(), npc_value);
 }
 
 DEFINE_CLEAR(NpcValues)

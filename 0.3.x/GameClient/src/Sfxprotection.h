@@ -98,7 +98,7 @@ struct SfxController
     void UpdateSounds();
     bool IsMusicRetryReady();
     void StartMusicRetryDelay();
-    void SetSoundEnabled(int enabled);
+    void SetSoundVolume(int volume);
     void SetMusicVolume(int volume);
     int GetDistanceVolume(short x, short y);
 };

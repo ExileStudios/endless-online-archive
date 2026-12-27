@@ -26,9 +26,9 @@ ChestController::~ChestController()
 // Adds an item with its amount from the server's chest list.
 void ChestController::AddItem(int item_id, int amount)
 {
-    InventoryItem handle(item_id);
-    handle.amount = amount;
-    items.insert(items.end(), handle);
+    InventoryItem item(item_id);
+    item.amount = amount;
+    items.insert(items.end(), item);
 }
 
 // Empties the item list.

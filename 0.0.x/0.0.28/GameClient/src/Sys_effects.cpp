@@ -73,19 +73,19 @@ void Effects::AddEffect(int x, int y, int effect_id)
         swapped = false;
         for (int i = 0; i < GetCount() - 1; i++)
         {
-            MapEffect handle;
+            MapEffect map_effect;
             if (effects[i].y == effects[i + 1].y && effects[i].x > effects[i + 1].x)
             {
-                handle = effects[i];
+                map_effect = effects[i];
                 effects[i] = effects[i + 1];
-                effects[i + 1] = handle;
+                effects[i + 1] = map_effect;
                 swapped = true;
             }
             if (effects[i].y > effects[i + 1].y)
             {
-                handle = effects[i];
+                map_effect = effects[i];
                 effects[i] = effects[i + 1];
-                effects[i + 1] = handle;
+                effects[i + 1] = map_effect;
                 swapped = true;
             }
         }

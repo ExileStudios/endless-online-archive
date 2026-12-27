@@ -6,7 +6,7 @@
 struct StatusController
 {
     String character_name;
-    String character_second_text;
+    String title;
     String guild_rank_name;
     int class_id;
     int guild_rank;

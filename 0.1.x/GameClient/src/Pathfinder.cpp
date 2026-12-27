@@ -76,14 +76,14 @@ char PathFinder::FindPath(int target_x, int target_y)
                             {
                                 if (!ContainsNode(node_x + 1, node_y))
                                 {
-                                    PathNode handle(next_node_id, nodes[i].id, node_x + 1, node_y, depth);
+                                    PathNode node(next_node_id, nodes[i].id, node_x + 1, node_y, depth);
                                     next_node_id++;
-                                    nodes.insert(nodes.end(), handle);
+                                    nodes.insert(nodes.end(), node);
                                     if (node_x + 1 == target_x)
                                     {
                                         if (node_y == target_y)
                                         {
-                                            path_node_id = handle.id;
+                                            path_node_id = node.id;
                                             found = true;
                                             break;
                                         }

@@ -241,7 +241,7 @@ TRect SpriteGraphics::GetRangedAttackFrameRect(int gender, int direction, int sk
 }
 
 // The rect of the face strip for one gender and skin: one row holding every emote face side by side.
-TRect SpriteGraphics::GetFaceFrameRect(int gender, int skin)
+TRect SpriteGraphics::GetFaceStripRect(int gender, int skin)
 {
     TRect face_strip_rect;
     face_strip_rect.left = 0;
@@ -1414,12 +1414,12 @@ void SpriteGraphics::DrawPreviewPlayers(int group)
     {
         for (int i = 0; i < (int)MainForm->players->GetCount(); i++)
         {
-            Player handle = MainForm->players->GetPlayer(i);
-            if (handle.draw_group == group)
+            Player player = MainForm->players->GetPlayer(i);
+            if (player.draw_group == group)
             {
-                player_x = handle.x;
-                int player_y = handle.y;
-                if (handle.direction >= FacingDirection_Up)
+                player_x = player.x;
+                int player_y = player.y;
+                if (player.direction >= FacingDirection_Up)
                 {
                     blt_fx->FX = 2;
                     is_mirrored = true;
@@ -1433,16 +1433,16 @@ void SpriteGraphics::DrawPreviewPlayers(int group)
                 frame_rect.right = player_x + 34;
                 frame_rect.top = player_y - 18;
                 frame_rect.bottom = player_y + 66;
-                if (handle.direction > FacingDirection_Left)
+                if (player.direction > FacingDirection_Left)
                 {
                     frame_rect.left += 18;
                     frame_rect.right += 18;
                 }
-                if (handle.direction == FacingDirection_Down || handle.direction == FacingDirection_Right)
-                    BlitFrame(frame_rect, handle.resources->front_sheet, handle.resources->GetFrameRect(0), false,
+                if (player.direction == FacingDirection_Down || player.direction == FacingDirection_Right)
+                    BlitFrame(frame_rect, player.resources->front_sheet, player.resources->GetFrameRect(0), false,
                         true);
                 else
-                    BlitFrame(frame_rect, handle.resources->back_sheet, handle.resources->GetFrameRect(0), false, true);
+                    BlitFrame(frame_rect, player.resources->back_sheet, player.resources->GetFrameRect(0), false, true);
             }
         }
     }
@@ -1633,13 +1633,13 @@ void SpriteGraphics::DrawNameLabel()
     {
         for (int k = 0; k < (int)MainForm->map_items->GetCount(); k++)
         {
-            MapItem handle = MainForm->map_items->GetItem(k);
-            if (handle.label_shown)
+            MapItem map_item = MainForm->map_items->GetItem(k);
+            if (map_item.label_shown)
             {
                 int item_label_x =
-                    32 * handle.x - 32 * handle.y + MainForm->map->GetScrollOffsetX() + 306 -
+                    32 * map_item.x - 32 * map_item.y + MainForm->map->GetScrollOffsetX() + 306 -
                         (MainForm->gfx->hover_label->text_width - 4) / 2;
-                    int item_label_y = 16 * handle.x + 16 * handle.y + MainForm->map->GetScrollOffsetY() + 135 -
+                    int item_label_y = 16 * map_item.x + 16 * map_item.y + MainForm->map->GetScrollOffsetY() + 135 -
                         MainForm->gfx->hover_label->text_height;
                 item_label_x += MainForm->animation->interface_controller->shake_offset;
                 MainForm->gfx->game->BlitClipped(item_label_x, item_label_y, MainForm->gfx->hover_label->surface,
@@ -1849,7 +1849,7 @@ void SpriteGraphics::DrawLayerToEmoteBuffer(int x_offset, int y_offset, int libr
 void SpriteGraphics::DrawLayerToEmoteBufferPixelKeyed(int x_offset, int y_offset, int library, int resource_id)
 {
     char key_red;
-    int get_b_value;
+    int pixel;
     unsigned char key_blue;
     unsigned char key_green;
     HDC dc;
@@ -1859,10 +1859,10 @@ void SpriteGraphics::DrawLayerToEmoteBufferPixelKeyed(int x_offset, int y_offset
         MainForm->resource_bitmap->Width = 0;
         MainForm->resource_bitmap->Height = 0;
         MainForm->resource_bitmap->LoadFromResourceID(library, resource_id);
-        get_b_value = MainForm->resource_bitmap->Canvas->Pixels[1][32];
-        key_red = get_b_value;
-        key_blue = get_b_value >> 16;
-        key_green = (unsigned short)get_b_value >> 8;
+        pixel = MainForm->resource_bitmap->Canvas->Pixels[1][32];
+        key_red = pixel;
+        key_blue = pixel >> 16;
+        key_green = (unsigned short)pixel >> 8;
         MainForm->resource_bitmap->TransparentColor =
             (TColor)((unsigned char)key_red | ((unsigned short)key_green << 8) | (key_blue << 16));
         MainForm->resource_bitmap->Transparent = true;

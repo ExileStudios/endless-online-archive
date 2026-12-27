@@ -76,14 +76,14 @@ bool FileController::VerifyFiles()
     bool all_ok = true;
     for (int i = 0; i < file_names->Count; i++)
     {
-        String lp_file_name = file_names->Strings[i];
-        if (!access(lp_file_name.c_str(), 0))
+        String file_path = file_names->Strings[i];
+        if (!access(file_path.c_str(), 0))
         {
             if (file_sizes->Strings[i] != "")
             {
                 try
                 {
-                    file_handle = open(lp_file_name.c_str(), 0);
+                    file_handle = open(file_path.c_str(), 0);
                     int file_length = filelength(file_handle);
                     if (file_length != StrToInt(file_sizes->Strings[i]))
                     {
@@ -94,7 +94,7 @@ bool FileController::VerifyFiles()
                 }
                 catch (...)
                 {
-                    error_message = "Corrupt file : " + lp_file_name;
+                    error_message = "Corrupt file : " + file_path;
                     error_kind = file_kinds->Strings[i];
                     all_ok = false;
                 }
@@ -102,7 +102,7 @@ bool FileController::VerifyFiles()
         }
         else
         {
-            error_message = "Corrupt file : " + lp_file_name;
+            error_message = "Corrupt file : " + file_path;
             error_kind = file_kinds->Strings[i];
             all_ok = false;
             break;
@@ -186,7 +186,7 @@ String FileController::GetInstrumentSoundPath(int instrument)
 }
 
 // The path of the numbered jukebox song, the number padded to three digits.
-String FileController::GetJukeboxPath(int file_number)
+String FileController::GetJukeboxMusicPath(int file_number)
 {
     string scrambled_name = ".d!ijmb.oxxo!bj";
     String file_name = RestorePathSeparators(UnscrambleString(4, scrambled_name.begin(), scrambled_name.end()));

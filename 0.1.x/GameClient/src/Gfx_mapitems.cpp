@@ -101,11 +101,11 @@ void ItemGraphics::LoadPendingGraphics()
         {
             if (!it->is_loaded)
             {
-                if (it->idle_ticks > 1)
+                if (it->fail_count > 1)
                 {
-                    if (it->idle_ticks == 2)
+                    if (it->fail_count == 2)
                     {
-                        it->idle_ticks = 250;
+                        it->fail_count = 250;
                         it->FreeResource();
                         pending_count--;
                         if (!pending_count && !sub_item_pending_count)
@@ -122,12 +122,12 @@ void ItemGraphics::LoadPendingGraphics()
                     it->height = size.height;
                     if (size.width == -1)
                     {
-                        it->idle_ticks++;
+                        it->fail_count++;
                         break;
                     }
                     it->is_loaded = true;
                     it->unfetched_frames = 0;
-                    it->idle_ticks = 0;
+                    it->fail_count = 0;
                     pending_count--;
                     if (!pending_count && !sub_item_pending_count)
                         sub_items_drained = true;
@@ -149,11 +149,11 @@ void ItemGraphics::LoadPendingGraphics()
         {
             if (!sub_item->is_loaded)
             {
-                if (sub_item->idle_ticks > 1)
+                if (sub_item->fail_count > 1)
                 {
-                    if (sub_item->idle_ticks == 2)
+                    if (sub_item->fail_count == 2)
                     {
-                        sub_item->idle_ticks = 250;
+                        sub_item->fail_count = 250;
                         sub_item->FreeResource();
                         sub_item_pending_count--;
                         if (!pending_count && !sub_item_pending_count)
@@ -170,12 +170,12 @@ void ItemGraphics::LoadPendingGraphics()
                     sub_item->height = sub_item_size.height;
                     if (sub_item_size.width == -1)
                     {
-                        sub_item->idle_ticks++;
+                        sub_item->fail_count++;
                         break;
                     }
                     sub_item->is_loaded = true;
                     sub_item->unfetched_frames = 0;
-                    sub_item->idle_ticks = 0;
+                    sub_item->fail_count = 0;
                     sub_item_pending_count--;
                     if (!pending_count && !sub_item_pending_count)
                         sub_items_drained = true;
@@ -333,15 +333,15 @@ SubItemWrapper ItemGraphics::GetSubItemGraphic(int graphic_id)
 
 void ItemGraphics::QueueGraphic(int graphic_id)
 {
-    ItemWrapper handle(graphic_id);
-    items.insert(items.end(), handle);
+    ItemWrapper wrapper(graphic_id);
+    items.insert(items.end(), wrapper);
     pending_count++;
 }
 
 void ItemGraphics::QueueSubItemGraphic(int graphic_id)
 {
-    SubItemWrapper handle(graphic_id);
-    sub_items.insert(sub_items.end(), handle);
+    SubItemWrapper wrapper(graphic_id);
+    sub_items.insert(sub_items.end(), wrapper);
     sub_item_pending_count++;
 }
 

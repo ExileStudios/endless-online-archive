@@ -343,18 +343,18 @@ void StatusController::SetExperience(int new_experience)
         if (MainForm->animation->game->GetExperienceForLevel(level_index + 1) >= experience || level_index >= 252)
             break;
     }
-    int level_start = MainForm->animation->game->GetExperienceForLevel(level_index);
-    int next_level_start = MainForm->animation->game->GetExperienceForLevel(level_index + 1);
+    int level_start_experience = MainForm->animation->game->GetExperienceForLevel(level_index);
+    int level_end_experience = MainForm->animation->game->GetExperienceForLevel(level_index + 1);
     if (level_index < level)
-        next_level_start = MainForm->animation->game->GetExperienceForLevel(level + 1);
-    next_level_experience = next_level_start - level_start;
-    experience_to_next_level = next_level_start - experience;
+        level_end_experience = MainForm->animation->game->GetExperienceForLevel(level + 1);
+    next_level_experience = level_end_experience - level_start_experience;
+    experience_to_next_level = level_end_experience - experience;
     int progress = next_level_experience - experience_to_next_level;
     MainForm->animation->interface_controller->game_bars->SetExperienceBar(progress, next_level_experience);
     is_dirty = true;
 }
 
-// Sets the level and updates the experience bar and the amounts to the next level.
+// Sets the level and marks the status panel to be drawn again.
 void StatusController::SetLevel(int new_level)
 {
     level = new_level;

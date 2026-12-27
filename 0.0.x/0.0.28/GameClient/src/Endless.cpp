@@ -201,12 +201,12 @@ USELIB("msimg32.lib");
 // given its title and its main form, and run until it closes.
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
 {
-    HANDLE hObject;
-    hObject = CreateMutexA(0, 1, "EOINST");
+    HANDLE instance_mutex;
+    instance_mutex = CreateMutexA(0, 1, "EOINST");
     if (GetLastError() == 183)
     {
-        if (hObject)
-            CloseHandle(hObject);
+        if (instance_mutex)
+            CloseHandle(instance_mutex);
         return 0;
     }
     try
@@ -220,7 +220,7 @@ int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int)
     {
         Application->ShowException(&exception);
     }
-    ReleaseMutex(hObject);
-    CloseHandle(hObject);
+    ReleaseMutex(instance_mutex);
+    CloseHandle(instance_mutex);
     return 0;
 }

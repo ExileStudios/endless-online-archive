@@ -62,7 +62,7 @@ struct SpriteGraphics
     TRect GetChairSitFrameRect(int gender, int direction, int skin);
     TRect GetFloorSitFrameRect(int gender, int direction, int skin);
     TRect GetRangedAttackFrameRect(int gender, int direction, int skin);
-    TRect GetFaceFrameRect(int gender, int skin);
+    TRect GetFaceStripRect(int gender, int skin);
     void LoadStandSheet(int library, int resource_id);
     void LoadWalkSheet(int library, int resource_id);
     void LoadAttackSheet(int library, int resource_id);

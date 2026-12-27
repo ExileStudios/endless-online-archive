@@ -93,7 +93,7 @@ it does instead, so the comments in `src/` can stay about what the code is for.
                 MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None, MainForm->strings->GetDialogText(DialogText_RecruiterNotFoundNeeds, false),
                     MainForm->strings->GetDialogText(DialogText_RecruiterNotFoundNeeds, true));
     ...
-            if (guild_reply == GuildReply_Unknown14)
+            if (guild_reply == GuildReply_NotPresent)
                 MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None, MainForm->strings->GetDialogText(DialogText_RefusedRanking, false),
                     MainForm->strings->GetDialogText(DialogText_RecruiterNotFoundNeeds, true));
 ```
@@ -345,8 +345,8 @@ int ItemValues::GetGraphic(int item_id)
   - The STR requirement is read from bytes 41 and 42.
   - `DecodeNumber` stops at a byte of 254; otherwise byte 41 gives the low digit and byte 42 the digit worth 253.
 - **Evidence, from the code and not from the names:**
-  - use: `Ctrl_inventory.cpp` `stat_requirements = stat_requirements + IntToStr(handle.required_str) + " STR ";` the
-    field read from bytes 41 and 42 is shown as the STR requirement
+  - use: `Ctrl_inventory.cpp` `stat_requirements = stat_requirements + IntToStr(item_value.required_str) + " STR ";`
+    the field read from bytes 41 and 42 is shown as the STR requirement
   - decode: `Itemvalues.cpp` `value += NUMBER_ENCODING_BASE * digit;` the second byte is the digit worth 253
 - **When it happens:** Every item, each time `RequestGameData` loads the files. `InventoryController::UseItem` reads the
   STR requirement when an item of type 10 to 21 is used, and refuses the item with a message when it is not met.
@@ -1784,6 +1784,39 @@ void GameController::StartSpotCountdown(int x, int y)
 - **What you see:** The lock icon goes away, but the chat box stays hidden and takes no typing. It comes back only when
   the game is entered again and the chat box is made anew.
 
+## The extended tooltip of a spell shows its return damage with the letters of armor
+
+`Ctrl_tooltip.cpp`, `Tooltip::ShowSpell`
+
+```cpp
+    if (spell.armor > 0)
+        lines[line_count] += " " + IntToStr(spell.armor) + "ar";
+    current_line = spell.return_damage;
+    if (current_line > 0)
+        lines[line_count] += " " + IntToStr(current_line) + "ar";
+```
+
+- **What the function is for:** `Tooltip::ShowSpell` builds the tip of a spell. With the extended tips on it adds the
+  kind of spell, its damage, and one line with its hit rate, evade, armor and return damage, each a number with two or
+  three letters behind it.
+- **What the line was written to do:** Show the return damage with letters of its own. The evidence: the tip of an item
+  in the same file, `Tooltip::ShowItemCount`, writes "ar" behind the armor and "rd" behind the return damage.
+- **What it does:** Step by step:
+  - The armor is added to the line with "ar" behind it.
+  - The return damage is added the same way, again with "ar".
+- **Evidence, from the code and not from the names:**
+  - item: `Ctrl_tooltip.cpp` `lines[line_count] += " " + IntToStr(item.return_damage) + "rd";` The same value of an item
+    has "rd" behind it.
+  - spell: `Ctrl_tooltip.cpp` `lines[line_count] = "r.dam+" + lines[line_count];` The line of a spell with nothing but
+    return damage starts with "r.dam+".
+- **When it happens:** The extended tips are on and the mouse is over a spell that has return damage.
+  - `Tooltip::ShowSpell` is called from `LearnController::MouseMove` (`tooltip->ShowSpell(skill_id);`);
+    `SpellController::UpdateHover` (`tooltip->ShowSpell(it->spell_id);`).
+  - Search of the tree for `\+ "rd"`: 1 line(s), in Ctrl_tooltip.cpp.
+  - Reachable with the shipped code: unknown. It depends on whether a spell of the pub files has return damage, which is
+    data outside the program.
+- **What you see:** A spell with 3 armor and 5 return damage reads "aid+ 3ar 5ar", as if it had two values of armor.
+
 ## In the shipped exe, edited by hand after linking, a party invite waits 80 ticks; the source passes 200
 
 `Sys_mouse.cpp`, `Mouser::HandleMouseDown`
@@ -1891,11 +1924,12 @@ void GameController::StartSpotCountdown(int x, int y)
 - **The amount box has a title strip and a prompt for kind 3, but no caller opens the box with kind 3.** `Gfx_game.cpp`,
   `GameGraphics::DrawItemAmountText`; `TMainForm.cpp`, `TMainForm::OnIdle`.
   - Code:
-    `int title_id = 57; if (MainForm->animation->game->amount_box_kind == AmountBoxKind_JunkItem || MainForm->animation->game->amount_box_kind == 3) title_id = title_id + MainForm->animation->game->amount_box_kind - 1; if (animation->game->amount_box_kind == AmountBoxKind_Amount) OffscreenSurface->BltFast(animation->game->amount_box_x + 11, animation->game->amount_box_y + 10, gfx->interface_graphics->control_sheet, &gfx->game->amount_title_rect, DDBLTFAST_WAIT);`
+    `int title_id = 57; if (MainForm->animation->game->amount_box_kind == AmountBoxKind_JunkItem || MainForm->animation->game->amount_box_kind == 3) title_id = title_id + MainForm->animation->game->amount_box_kind - 1; if (animation->game->amount_box_kind == AmountBoxKind_GiveItem) OffscreenSurface->BltFast(animation->game->amount_box_x + 11, animation->game->amount_box_y + 10, gfx->interface_graphics->control_sheet, &gfx->game->amount_title_rect, DDBLTFAST_WAIT);`
   - What it does: Step by step: - `OpenAmountBox` and `OpenAmountBoxAtTile` store their first argument in
     `amount_box_kind`; the search below finds no other store. - The seventeen call sites pass 1, 2, 4, 5, 6, 7, 8, 9, 10
-    or 11 (calls below). - So `amount_box_kind == AmountBoxKind_Amount` never holds: the strip `junk_title_rect` and the
-    third prompt text are not drawn, and the mouse handler `Mouser::HandleMouseDown` has no kind-3 branch of its own.
+    or 11 (calls below). - So `amount_box_kind == AmountBoxKind_GiveItem` never holds: the strip `junk_title_rect` and
+    the third prompt text are not drawn, and the mouse handler `Mouser::HandleMouseDown` has no kind-3 branch of its
+    own.
   - When it happens: The amount box opens from the inventory, bank, guild, shop and trade clicks listed below, and from
     dropping an item on a map tile (`OpenAmountBoxAtTile`). Called from `BankController::MouseDown`,
     `BankController::MouseDown`, `GuildController::MouseDown`, `InventoryController::MouseDown`,
@@ -2180,8 +2214,9 @@ void GameController::StartSpotCountdown(int x, int y)
     `TMainForm::HandleMMTimerEvent` calls `KeyBoard::PollKeyboard`, which calls `HandleMenuKeys`, and the grid is
     entered by Enter or a click on the account name screen. The searches below find the one line that starts the test
     and the two places that open this box. Called from `KeyBoard::PollKeyboard`, `TMainForm::HandleMMTimerEvent`. The
-    search for `Keys\[DIK_0\] & 0x80\) != 0 \|\|` finds 1 line(s). The search for `GetText\(384\)` finds 0 line(s).
-    Reachable with the shipped code: reachable. Any player who types on the password grid.
+    search for `Keys\[DIK_0\] & 0x80\) != 0 \|\|` finds 1 line(s). The search for
+    `GetText\(GameText_UseYourArrowkeysAnd\)` finds 2 line(s). Reachable with the shipped code: reachable. Any player
+    who types on the password grid.
   - What you see: A player who tries to type a password sees the box for most keys, but 2, 4, 6 and 8 give no answer, so
     the box does not come up for them.
 - **While a spell waits for its target, a click puts up status text 122 whenever an untargetable npc is in the list.**
@@ -2197,9 +2232,9 @@ void GameController::StartSpotCountdown(int x, int y)
   - When it happens: Each left click on the map while `awaiting_target` is set, which `SpellController` does when a
     spell that needs a target is chosen; `TMainForm::FormMouseDown` hands every click to `Sys_mouse_HandleClick`. The
     searches below find the one use of text 122 and the one place that starts waiting for a target. The search for
-    `GetText\(122\)` finds 0 line(s). The search for `awaiting_target = true;` finds 1 line(s). Reachable with the
-    shipped code: reachable. Any spell aimed on a map that also holds a shop keeper, a guard or any other npc a spell
-    can not target.
+    `GetText\(GameText_YouCannotAttackThis\)` finds 1 line(s). The search for `awaiting_target = true;` finds 1 line(s).
+    Reachable with the shipped code: reachable. Any spell aimed on a map that also holds a shop keeper, a guard or any
+    other npc a spell can not target.
   - What you see: The status line shows text 122 on clicks that hit a monster, hit a player or hit nothing, as long as
     an untargetable npc sits later in the list than the npc hit, or anywhere in it when none is hit. The cast goes on.
 - **On the account name screen, once a name is typed, a click anywhere moves on to the password grid.** `Sys_mouse.cpp`,

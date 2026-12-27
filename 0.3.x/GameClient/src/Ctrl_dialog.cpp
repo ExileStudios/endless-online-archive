@@ -292,7 +292,7 @@ void DialogController::MouseDown(int x, int y, int button)
                 if (link_line_indices[slot] == line && link_line_indices[slot] != -1)
                 {
                     MainForm->sfx->PlaySfx(SfxSound_ButtonClick);
-                    MainForm->net_client->sender->SendQuestDialogLink(dialog_echo_a, quest_id, dialog_echo_b,
+                    MainForm->net_client->sender->SendQuestDialogLink(dialog_id, quest_id, behavior_id,
                         link_ids[slot]);
                     Close();
                     MainForm->redraw_needed = true;

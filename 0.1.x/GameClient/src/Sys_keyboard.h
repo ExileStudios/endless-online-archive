@@ -18,7 +18,7 @@ struct KeyBoard
     unsigned char tab_wait;
     unsigned char enter_wait;
     unsigned char menu_enter_wait;
-    unsigned char grid_enter_wait;
+    unsigned char grid_key_wait;
     char walk_key_held;
     bool wasd_key_used;
     bool attack_key_used;

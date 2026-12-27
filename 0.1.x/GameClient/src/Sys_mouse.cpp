@@ -769,7 +769,7 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                                 MainForm->Dx_Sound1->Create((_GUID *)MainForm->sound_driver_guids->Items[0]);
                             MainForm->animation->interface_controller->settings->MarkDirty();
                             MainForm->config->SetSoundVolume(100);
-                            MainForm->sfx->SetSoundEnabled(100);
+                            MainForm->sfx->SetSoundVolume(100);
                             MainForm->config->SetSoundAvailable(1);
                             MainForm->sfx->PlaySfx(SfxSound_DialogButtonClick);
                         }
@@ -787,7 +787,7 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                             MainForm->sfx->InitMidiPlayer();
                             MainForm->sfx->PlaySfx(SfxSound_DialogButtonClick);
                             MainForm->animation->interface_controller->settings->MarkDirty();
-                            MainForm->config->SetMusicEnabled(100);
+                            MainForm->config->SetMusicVolume(100);
                             MainForm->config->SetMusicAvailable(100);
                         }
                         catch (...)
@@ -1240,19 +1240,19 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                             MainForm->net_client->sender->RequestWedding(MainForm->animation->priest->GetRequestId(),
                                 partner_name);
                     }
-                    if (MainForm->animation->game->input_box_kind == InputBoxKind_LawOption1)
+                    if (MainForm->animation->game->input_box_kind == InputBoxKind_MarriageApproval)
                     {
-                        String law_request_type_a = MainForm->edits->GetText(EditId_InputBox);
-                        if (law_request_type_a.Length() > 3)
-                            MainForm->net_client->sender->SendLawMenuOption1Request(MainForm->animation->law->npc_session_id,
-                                law_request_type_a);
+                        String approval_partner_name = MainForm->edits->GetText(EditId_InputBox);
+                        if (approval_partner_name.Length() > 3)
+                            MainForm->net_client->sender->RequestMarriageApproval(MainForm->animation->law->npc_session_id,
+                                approval_partner_name);
                     }
-                    if (MainForm->animation->game->input_box_kind == InputBoxKind_LawOption2)
+                    if (MainForm->animation->game->input_box_kind == InputBoxKind_Divorce)
                     {
-                        String law_request_type_b = MainForm->edits->GetText(EditId_InputBox);
-                        if (law_request_type_b.Length() > 3)
-                            MainForm->net_client->sender->SendLawMenuOption2Request(MainForm->animation->law->npc_session_id,
-                                law_request_type_b);
+                        String divorce_partner_name = MainForm->edits->GetText(EditId_InputBox);
+                        if (divorce_partner_name.Length() > 3)
+                            MainForm->net_client->sender->RequestDivorce(MainForm->animation->law->npc_session_id,
+                                divorce_partner_name);
                     }
                     if (MainForm->animation->game->input_box_kind == InputBoxKind_FindSkill)
                     {
@@ -2099,8 +2099,8 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                     else if (MainForm->animation->dialog->next_button_kind == DIALOG_BUTTON_OK_FRAME)
                     {
                         MainForm->sfx->PlaySfx(SfxSound_DialogButtonClick);
-                        MainForm->net_client->sender->SendQuestDialogOk(MainForm->animation->dialog->dialog_echo_a,
-                            MainForm->animation->dialog->quest_id, MainForm->animation->dialog->dialog_echo_b);
+                        MainForm->net_client->sender->SendQuestDialogOk(MainForm->animation->dialog->dialog_id,
+                            MainForm->animation->dialog->quest_id, MainForm->animation->dialog->behavior_id);
                         MainForm->animation->dialog->Close();
                         MainForm->redraw_needed = true;
                     }
@@ -2525,7 +2525,7 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                                     MainForm->edits->caret_enabled = false;
                                 }
                                 if (can_drop &&
-                                    MainForm->map->GetMapId() == MainForm->animation->game->restricted_map_id)
+                                    MainForm->map->GetMapId() == MainForm->animation->game->jail_map_id)
                                 {
                                     can_drop = false;
                                     MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None,
@@ -2706,7 +2706,7 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                                     }
                                     if (MainForm->animation->game->player_menu_hovered_option == 4)
                                     {
-                                        if (MainForm->map->GetMapId() != MainForm->animation->game->restricted_map_id)
+                                        if (MainForm->map->GetMapId() != MainForm->animation->game->jail_map_id)
                                         {
                                             if (MainForm->animation->interface_controller->status->weight <
                                                 MainForm->animation->interface_controller->status->max_weight)
@@ -3564,7 +3564,7 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                     MainForm->animation->menu->SetMapNeeded(false);
                     MainForm->animation->menu->SetItemFileNeeded(false);
                     MainForm->animation->menu->SetClassFileNeeded(false);
-                    MainForm->animation->menu->SetReservedFileNeeded(false);
+                    MainForm->animation->menu->SetGuildFileNeeded(false);
                     MainForm->animation->menu->SetEnteringGame(false);
                     MainForm->net_client->sender->SelectCharacter(MainForm->players->GetCharacterId(PlayerId_SlotFirst));
                 }
@@ -3579,7 +3579,7 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                     MainForm->animation->menu->SetMapNeeded(false);
                     MainForm->animation->menu->SetItemFileNeeded(false);
                     MainForm->animation->menu->SetClassFileNeeded(false);
-                    MainForm->animation->menu->SetReservedFileNeeded(false);
+                    MainForm->animation->menu->SetGuildFileNeeded(false);
                     MainForm->animation->menu->SetEnteringGame(false);
                     MainForm->net_client->sender->SelectCharacter(MainForm->players->GetCharacterId(PlayerId_SlotSecond));
                 }
@@ -3594,7 +3594,7 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                     MainForm->animation->menu->SetMapNeeded(false);
                     MainForm->animation->menu->SetItemFileNeeded(false);
                     MainForm->animation->menu->SetClassFileNeeded(false);
-                    MainForm->animation->menu->SetReservedFileNeeded(false);
+                    MainForm->animation->menu->SetGuildFileNeeded(false);
                     MainForm->animation->menu->SetEnteringGame(false);
                     MainForm->net_client->sender->SelectCharacter(MainForm->players->GetCharacterId(PlayerId_SlotThird));
                 }
@@ -3732,14 +3732,14 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                     MainForm->sfx->PlaySfx(SfxSound_ButtonClick);
                     MainForm->animation->account_name = MainForm->edits->GetText(EditId_AccountName);
                     MainForm->animation->account_password = MainForm->edits->GetText(EditId_AccountPassword);
-                    MainForm->animation->account_detail_a = MainForm->edits->GetText(EditId_AccountDetailA);
-                    MainForm->animation->account_detail_b = MainForm->edits->GetText(EditId_AccountDetailB);
+                    MainForm->animation->account_real_name = MainForm->edits->GetText(EditId_AccountRealName);
+                    MainForm->animation->account_location = MainForm->edits->GetText(EditId_AccountLocation);
                     MainForm->animation->account_email = MainForm->edits->GetText(EditId_Email);
                     if (MainForm->edits->GetText(EditId_AccountName) != "" &&
                         MainForm->edits->GetText(EditId_AccountPassword) != "" &&
                         MainForm->edits->GetText(EditId_ConfirmPassword) != "" &&
-                        MainForm->edits->GetText(EditId_AccountDetailA) != "" &&
-                        MainForm->edits->GetText(EditId_AccountDetailB) != "" &&
+                        MainForm->edits->GetText(EditId_AccountRealName) != "" &&
+                        MainForm->edits->GetText(EditId_AccountLocation) != "" &&
                         MainForm->edits->GetText(EditId_Email) != "")
                     {
                         account_error = false;
@@ -4007,7 +4007,7 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                 if (click_x >= 30 && click_x <= 210 && click_y >= 280 && click_y <= 320)
                 {
                     MainForm->animation->menu->create_account_enabled = true;
-                    // With no session yet the button only connects; the reply then opens the login screen.
+                    // With no session yet the button only connects; the reply then opens the screen for a new account.
                     if (!MainForm->net_client->is_initialized)
                     {
                         if (!MainForm->animation->menu->connect_for_login &&
@@ -4039,9 +4039,9 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                             ACCOUNT_PASSWORD_EDIT_Y, 242, EDIT_LINE_HEIGHT);
                         MainForm->edits->AddEdit(EditId_ConfirmPassword, EditGroup_Menu, ACCOUNT_FORM_EDIT_X,
                             ACCOUNT_CONFIRM_EDIT_Y, 242, EDIT_LINE_HEIGHT);
-                        MainForm->edits->AddEdit(EditId_AccountDetailA, EditGroup_Menu, ACCOUNT_FORM_EDIT_X,
+                        MainForm->edits->AddEdit(EditId_AccountRealName, EditGroup_Menu, ACCOUNT_FORM_EDIT_X,
                             ACCOUNT_EDIT8_Y, 242, EDIT_LINE_HEIGHT);
-                        MainForm->edits->AddEdit(EditId_AccountDetailB, EditGroup_Menu, ACCOUNT_FORM_EDIT_X,
+                        MainForm->edits->AddEdit(EditId_AccountLocation, EditGroup_Menu, ACCOUNT_FORM_EDIT_X,
                             ACCOUNT_EDIT9_Y, 242, EDIT_LINE_HEIGHT);
                         MainForm->edits->AddEdit(EditId_Email, EditGroup_Menu, ACCOUNT_FORM_EDIT_X, ACCOUNT_EDIT10_Y,
                             221, EDIT_LINE_HEIGHT);
@@ -4050,8 +4050,8 @@ void Mouser::HandleMouseDown(int click_x, int click_y, int button)
                         MainForm->edits->SetCharFilter(EditId_AccountName, EditCharFilter_AlphanumericSpaces);
                         MainForm->edits->SetCharFilter(EditId_AccountPassword, EditCharFilter_AlphanumericSpaces);
                         MainForm->edits->SetCharFilter(EditId_ConfirmPassword, EditCharFilter_AlphanumericSpaces);
-                        MainForm->edits->SetCharFilter(EditId_AccountDetailA, EditCharFilter_LettersSpaces);
-                        MainForm->edits->SetCharFilter(EditId_AccountDetailB, EditCharFilter_LettersSpaces);
+                        MainForm->edits->SetCharFilter(EditId_AccountRealName, EditCharFilter_LettersSpaces);
+                        MainForm->edits->SetCharFilter(EditId_AccountLocation, EditCharFilter_LettersSpaces);
                         MainForm->edits->SetCharFilter(EditId_Email, EditCharFilter_NoPunctuation);
                         MainForm->edits->SetMaxLength(EditId_AccountName, 16);
                         MainForm->edits->SetMaxLength(EditId_AccountPassword, 12);
@@ -4428,7 +4428,7 @@ void Mouser::HandleMouseUp()
                             MainForm->strings->GetDialogText(DialogText_LoreItem, true));
                         MainForm->edits->caret_enabled = false;
                     }
-                    if (can_drop && MainForm->map->GetMapId() == MainForm->animation->game->restricted_map_id)
+                    if (can_drop && MainForm->map->GetMapId() == MainForm->animation->game->jail_map_id)
                     {
                         can_drop = false;
                         MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None,

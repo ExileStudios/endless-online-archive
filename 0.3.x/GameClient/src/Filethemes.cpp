@@ -59,7 +59,7 @@ FileTheme::~FileTheme()
 {
 }
 
-void Filethemes_UnusedLiterals1()
+void UnusedThemeTexts()
 {
     ".";
     "";

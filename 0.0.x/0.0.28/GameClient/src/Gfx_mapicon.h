@@ -9,8 +9,8 @@ struct IconWrapper
     IconResource *resource;
     unsigned short graphic_id;
     char is_loaded;
-    char was_used;
-    short idle_ticks;
+    char fetched;
+    short unfetched_frames;
 
     IconWrapper();
     IconWrapper(int requested_id);

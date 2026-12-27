@@ -45,11 +45,11 @@ void TopGraphics::AgeGraphics()
 {
     for (vector<TopWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
     {
-        if (!it->was_used && it->is_loaded)
-            it->idle_ticks++;
+        if (!it->fetched && it->is_loaded)
+            it->unfetched_frames++;
         else
-            it->idle_ticks = 0;
-        it->was_used = false;
+            it->unfetched_frames = 0;
+        it->fetched = false;
     }
 }
 
@@ -83,7 +83,7 @@ void TopGraphics::LoadPendingGraphic()
                 if (size.width != -1 && size.height != 1)
                 {
                     it->is_loaded = true;
-                    it->idle_ticks = 0;
+                    it->unfetched_frames = 0;
                     pending_count--;
                 }
                 if (!pending_count)
@@ -104,7 +104,7 @@ bool TopGraphics::PurgeUnusedGraphics()
         result = false;
         for (vector<TopWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
         {
-            if (it->idle_ticks >= 16)
+            if (it->unfetched_frames >= 16)
             {
                 it->FreeResource();
                 entries.erase(it);
@@ -158,7 +158,7 @@ TopWrapper TopGraphics::GetGraphic(int graphic_id)
     {
         if (graphic_id == i->graphic_id && i->is_loaded)
         {
-            i->was_used = true;
+            i->fetched = true;
             break;
         }
     }
@@ -167,8 +167,8 @@ TopWrapper TopGraphics::GetGraphic(int graphic_id)
 
 void TopGraphics::QueueGraphic(int graphic_id)
 {
-    TopWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    TopWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }
 

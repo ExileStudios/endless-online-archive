@@ -110,7 +110,7 @@ void MapController::ReadMapChecksum(int map_number)
 {
     int file;
     int size;
-    char *file_handle;
+    char *buffer;
     String data;
     try
     {
@@ -122,13 +122,13 @@ void MapController::ReadMapChecksum(int map_number)
         file = FileOpen(data.c_str(), fmOpenRead);
         size = FileSeek(file, 0, 2);
         FileSeek(file, 0, 0);
-        file_handle = new char[size + 1];
-        FileRead(file, file_handle, size);
+        buffer = new char[size + 1];
+        FileRead(file, buffer, size);
         FileClose(file);
-        data = file_handle;
+        data = buffer;
         file_size = size;
         data.SetLength(size);
-        delete[] file_handle;
+        delete[] buffer;
         if (data[1] != 'E' || data[2] != 'M' || data[3] != 'F')
         {
             checksum_high = 0;
@@ -146,16 +146,16 @@ void MapController::ReadMapChecksum(int map_number)
 // Writes the downloaded map data to the map's file.
 void MapController::SaveMapFile(int map_number)
 {
-    String lp_file_name = IntToStr(map_number);
-    int i = lp_file_name.Length();
+    String file_name = IntToStr(map_number);
+    int i = file_name.Length();
     for (; i <= 4; i++)
-        lp_file_name.Insert("0", 0);
-    lp_file_name.Insert("./maps/", 0);
-    lp_file_name.Insert(".emf", lp_file_name.Length() + 1);
-    basic_ofstream<char, char_traits<char> > handle;
-    handle.open(lp_file_name.c_str(), std::ios::binary);
-    handle << map_data.c_str();
-    handle.close();
+        file_name.Insert("0", 0);
+    file_name.Insert("./maps/", 0);
+    file_name.Insert(".emf", file_name.Length() + 1);
+    basic_ofstream<char, char_traits<char> > file;
+    file.open(file_name.c_str(), std::ios::binary);
+    file << map_data.c_str();
+    file.close();
 }
 
 // Loads a map from its .emf file: the name and settings, then the npc spawns, chests, tile kinds, warps, doors and
@@ -165,9 +165,9 @@ void MapController::LoadMap(int map_number)
     int spec_x;
     int spec_y;
     int row_spec_count;
-    int h_file;
-    int n_number_of_bytes_to_read;
-    char *file_handle;
+    int file_handle;
+    int file_size;
+    char *buffer;
     String data;
     try
     {
@@ -177,15 +177,15 @@ void MapController::LoadMap(int map_number)
             data.Insert("0", 0);
         data.Insert("./maps/", 0);
         data.Insert(".emf", data.Length() + 1);
-        h_file = FileOpen(data.c_str(), fmOpenRead);
-        n_number_of_bytes_to_read = FileSeek(h_file, 0, 2);
-        FileSeek(h_file, 0, 0);
-        file_handle = new char[n_number_of_bytes_to_read + 1];
-        FileRead(h_file, file_handle, n_number_of_bytes_to_read);
-        FileClose(h_file);
-        data = file_handle;
-        data.SetLength(n_number_of_bytes_to_read);
-        delete[] file_handle;
+        file_handle = FileOpen(data.c_str(), fmOpenRead);
+        file_size = FileSeek(file_handle, 0, 2);
+        FileSeek(file_handle, 0, 0);
+        buffer = new char[file_size + 1];
+        FileRead(file_handle, buffer, file_size);
+        FileClose(file_handle);
+        data = buffer;
+        data.SetLength(file_size);
+        delete[] buffer;
         if (data[1] != 'E' || data[2] != 'M' || data[3] != 'F')
             return;
         String header = MainForm->net_client->DeobfuscateString(data.SubString(8, 24));
@@ -606,8 +606,8 @@ void MapController::SetChestKey(int x, int y, int key)
     }
     if (!found)
     {
-        MapObject handle(x, y, key);
-        chest_keys.insert(chest_keys.end(), handle);
+        MapObject chest_key(x, y, key);
+        chest_keys.insert(chest_keys.end(), chest_key);
     }
 }
 
@@ -673,27 +673,27 @@ void MapController::AddDoor(int x, int y, int key)
     }
     if (!found)
     {
-        MapDoor handle(x, y, key);
-        doors.insert(doors.end(), handle);
+        MapDoor door(x, y, key);
+        doors.insert(doors.end(), door);
     }
 }
 
 void MapController::SetTileSpec(int x, int y, int spec)
 {
-    MapObject handle(x, y, spec);
-    tile_specs.insert(tile_specs.end(), handle);
+    MapObject map_object(x, y, spec);
+    tile_specs.insert(tile_specs.end(), map_object);
 }
 
 void MapController::AddWarp(int x, int y, int dest_map, int level_required, int dest_x, int dest_y)
 {
-    MapWarp handle(x, y, dest_map, level_required, dest_x, dest_y);
-    warps.insert(warps.end(), handle);
+    MapWarp warp(x, y, dest_map, level_required, dest_x, dest_y);
+    warps.insert(warps.end(), warp);
 }
 
 void MapController::AddSign(int x, int y, String text)
 {
-    MapSign handle(x, y, text);
-    signs.insert(signs.end(), handle);
+    MapSign sign(x, y, text);
+    signs.insert(signs.end(), sign);
 }
 
 void MapController::SetWarpTimeoutAction(int action)
@@ -1034,8 +1034,8 @@ void MapController::UpdateCursorTile(int screen_x, int screen_y)
     int shifted_y = screen_y + 640;
     shifted_x = screen_x + 620;
     int tile_offset_y = (shifted_y + 4 - shifted_x / 2) / 32;
-    int adjusted_y = (shifted_y - -shifted_x / 2) / 32;
-    cursor_x = adjusted_y + center_x - 39;
+    int tile_offset_x = (shifted_y - -shifted_x / 2) / 32;
+    cursor_x = tile_offset_x + center_x - 39;
     cursor_y = tile_offset_y + center_y - 10;
     if (cursor_x != last_cursor_x || cursor_y != last_cursor_y)
         cursor_moved = true;

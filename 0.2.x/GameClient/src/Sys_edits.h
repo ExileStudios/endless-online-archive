@@ -42,8 +42,8 @@ enum EditId
     EditId_OldPassword = 5,
     EditId_NewPassword = 6,
     EditId_ConfirmNewPassword = 7,
-    EditId_AccountDetailA = 8,
-    EditId_AccountDetailB = 9,
+    EditId_AccountRealName = 8,
+    EditId_AccountLocation = 9,
     EditId_Email = 10,
     EditId_Chat = 11,
     EditId_InputBox = 12,
@@ -81,7 +81,7 @@ struct Edits
     void AddEdit(int id, int screen_group, int x, int y, int width, int height);
     void RemoveEdit(int id);
     void UnfocusAll();
-    void FocusClickedEdit(Edit edit_x);
+    void FocusClickedEdit(Edit clicked_edit);
     void FocusEdit(int id);
     bool HasDirtyEdit();
     char ConsumeTextChanged();

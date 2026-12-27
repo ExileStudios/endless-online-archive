@@ -27,7 +27,7 @@ MenuGraphics::MenuGraphics()
     animation_sheet = new TDx_DrawSurface(NULL);
     corner_button = new TDx_DrawSurface(NULL);
     lower_panel = new TDx_DrawSurface(NULL);
-    checkbox_sheet = new TDx_DrawSurface(NULL);
+    forgot_password_sheet = new TDx_DrawSurface(NULL);
     form_sheet = new TDx_DrawSurface(NULL);
     upper_panel = new TDx_DrawSurface(NULL);
     key_sheet = new TDx_DrawSurface(NULL);
@@ -78,8 +78,8 @@ MenuGraphics::MenuGraphics()
     lower_panel->Create(surface_desc, MainForm->Dx_Draw1);
     surface_desc->Width = 199;
     surface_desc->Height = 30;
-    checkbox_sheet->GetSurfaceDesc(surface_desc);
-    checkbox_sheet->Create(surface_desc, MainForm->Dx_Draw1);
+    forgot_password_sheet->GetSurfaceDesc(surface_desc);
+    forgot_password_sheet->Create(surface_desc, MainForm->Dx_Draw1);
     surface_desc->Width = 243;
     surface_desc->Height = 136;
     form_sheet->GetSurfaceDesc(surface_desc);
@@ -264,13 +264,13 @@ TRect MenuGraphics::GetArrowRect(int arrow)
     return rect;
 }
 
-TRect MenuGraphics::GetCheckboxRect(int checked)
+TRect MenuGraphics::GetForgotPasswordRect(int lit)
 {
     TRect rect;
     rect.left = 0;
     rect.right = 199;
-    rect.top = 15 * checked;
-    rect.bottom = 15 * checked + 14;
+    rect.top = 15 * lit;
+    rect.bottom = 15 * lit + 14;
     return rect;
 }
 
@@ -283,7 +283,7 @@ MenuGraphics::~MenuGraphics()
     wide_buttons->Destroy();
     small_buttons->Destroy();
     lower_panel->Destroy();
-    checkbox_sheet->Destroy();
+    forgot_password_sheet->Destroy();
     form_sheet->Destroy();
     upper_panel->Destroy();
     key_sheet->Destroy();
@@ -314,7 +314,7 @@ MenuGraphics::~MenuGraphics()
     delete upper_panel;
     delete key_sheet;
     delete lower_panel;
-    delete checkbox_sheet;
+    delete forgot_password_sheet;
     delete form_sheet;
     delete slot_frame;
     delete label_sheet;
@@ -388,9 +388,9 @@ void MenuGraphics::LoadLowerPanel(int library, int resource_id)
     LoadSurface(lower_panel, library, resource_id);
 }
 
-void MenuGraphics::LoadCheckboxSheet(int library, int resource_id)
+void MenuGraphics::LoadForgotPasswordSheet(int library, int resource_id)
 {
-    LoadSurface(checkbox_sheet, library, resource_id);
+    LoadSurface(forgot_password_sheet, library, resource_id);
 }
 
 void MenuGraphics::LoadFormSheet(int library, int resource_id)
@@ -526,42 +526,42 @@ void MenuGraphics::DrawSlotFrameOnBackground(int x, int y)
 // Copies the create-account form labels from the label sheet onto the menu backdrop, beside their boxes.
 void MenuGraphics::DrawFormLabels(int origin_x, int origin_y)
 {
-    TRect label_left;
-    label_left.left = 3;
-    label_left.right = 23;
-    label_left.top = 93;
-    label_left.bottom = 113;
-    background->BltFast(580, 362, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.right = 110;
-    label_left.top = 0;
-    label_left.bottom = 13;
-    background->BltFast(358, 50, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.right = 61;
-    label_left.top = 14;
-    label_left.bottom = 27;
-    background->BltFast(360, 102, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.right = 124;
-    label_left.top = 28;
-    label_left.bottom = 44;
-    background->BltFast(362, 153, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.right = 124;
-    label_left.top = 44;
-    label_left.bottom = 59;
-    background->BltFast(362, 243, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.right = 124;
-    label_left.top = 59;
-    label_left.bottom = 75;
-    background->BltFast(361, 293, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.right = 70;
-    label_left.top = 75;
-    label_left.bottom = 89;
-    background->BltFast(361, 344, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    TRect label_rect;
+    label_rect.left = 3;
+    label_rect.right = 23;
+    label_rect.top = 93;
+    label_rect.bottom = 113;
+    background->BltFast(580, 362, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.right = 110;
+    label_rect.top = 0;
+    label_rect.bottom = 13;
+    background->BltFast(358, 50, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.right = 61;
+    label_rect.top = 14;
+    label_rect.bottom = 27;
+    background->BltFast(360, 102, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.right = 124;
+    label_rect.top = 28;
+    label_rect.bottom = 44;
+    background->BltFast(362, 153, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.right = 124;
+    label_rect.top = 44;
+    label_rect.bottom = 59;
+    background->BltFast(362, 243, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.right = 124;
+    label_rect.top = 59;
+    label_rect.bottom = 75;
+    background->BltFast(361, 293, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.right = 70;
+    label_rect.top = 75;
+    label_rect.bottom = 89;
+    background->BltFast(361, 344, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
 }
 
 // Copies the sign-up form's background onto the menu backdrop for the style.
@@ -686,24 +686,24 @@ void MenuGraphics::DrawCharacterSlotText()
     {
         for (int i = 0; i < (int)MainForm->players->GetCount(); i++)
         {
-            Player handle = MainForm->players->GetPlayer(i);
-            if (!handle.draw_group)
+            Player player = MainForm->players->GetPlayer(i);
+            if (!player.draw_group)
             {
-                name_x = 529 - (short)MainForm->fonts->TextWidth(handle.name) / 2;
-                if (handle.player_id == PlayerId_SlotFirst)
+                name_x = 529 - (short)MainForm->fonts->TextWidth(player.name) / 2;
+                if (player.player_id == PlayerId_SlotFirst)
                 {
-                    MainForm->fonts->DrawString(name_x, 66, handle.name);
-                    MainForm->fonts->DrawString(356, 136, IntToStr(handle.display_number));
+                    MainForm->fonts->DrawString(name_x, 66, player.name);
+                    MainForm->fonts->DrawString(356, 136, IntToStr(player.level));
                 }
-                if (handle.player_id == PlayerId_SlotSecond)
+                if (player.player_id == PlayerId_SlotSecond)
                 {
-                    MainForm->fonts->DrawString(name_x, 190, handle.name);
-                    MainForm->fonts->DrawString(356, 260, IntToStr(handle.display_number));
+                    MainForm->fonts->DrawString(name_x, 190, player.name);
+                    MainForm->fonts->DrawString(356, 260, IntToStr(player.level));
                 }
-                if (handle.player_id == PlayerId_SlotThird)
+                if (player.player_id == PlayerId_SlotThird)
                 {
-                    MainForm->fonts->DrawString(name_x, 313, handle.name);
-                    MainForm->fonts->DrawString(356, 384, IntToStr(handle.display_number));
+                    MainForm->fonts->DrawString(name_x, 313, player.name);
+                    MainForm->fonts->DrawString(356, 384, IntToStr(player.level));
                 }
             }
         }
@@ -1328,27 +1328,30 @@ void MenuGraphics::DrawKeyHighlights()
         MainForm->OffscreenSurface->BltFast(548, 283, key_sheet, &small_key_rect, DDBLTFAST_WAIT);
 }
 
-// Draws the login screen's two buttons, each lit while hovered, with the checkbox when the soft keypad is skipped.
+// Draws the login screen's two buttons, each lit while hovered, and the line "forgot password?" when the soft keypad is
+// skipped.
 void MenuGraphics::DrawConfirmButtons()
 {
     if (MainForm->config->GetSkipSoftpad())
     {
-        if (MainForm->animation->menu->confirm_ok_hover)
+        if (MainForm->animation->menu->login_ok_button_hover)
             MainForm->OffscreenSurface->BltFast(360, 394, small_buttons, &GetSmallButtonRect(0, 1),
                 DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
         else
             MainForm->OffscreenSurface->BltFast(360, 394, small_buttons, &GetSmallButtonRect(0, 0),
                 DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-        if (MainForm->animation->menu->login_ok_button_hover)
+        if (MainForm->animation->menu->login_cancel_button_hover)
             MainForm->OffscreenSurface->BltFast(452, 394, small_buttons, &GetSmallButtonRect(1, 1),
                 DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
         else
             MainForm->OffscreenSurface->BltFast(452, 394, small_buttons, &GetSmallButtonRect(1, 0),
                 DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-        if (MainForm->animation->menu->login_cancel_button_hover)
-            MainForm->OffscreenSurface->BltFast(344, 371, checkbox_sheet, &GetCheckboxRect(1), DDBLTFAST_WAIT);
+        if (MainForm->animation->menu->forgot_password_hover)
+            MainForm->OffscreenSurface->BltFast(344, 371, forgot_password_sheet, &GetForgotPasswordRect(1),
+                DDBLTFAST_WAIT);
         else
-            MainForm->OffscreenSurface->BltFast(344, 371, checkbox_sheet, &GetCheckboxRect(0), DDBLTFAST_WAIT);
+            MainForm->OffscreenSurface->BltFast(344, 371, forgot_password_sheet, &GetForgotPasswordRect(0),
+                DDBLTFAST_WAIT);
     }
     else
     {
@@ -1356,13 +1359,13 @@ void MenuGraphics::DrawConfirmButtons()
         // On the keypad's password step the first button is the login button.
         if (MainForm->animation->GetSubState() == MenuScreen_PasswordGrid)
             confirm_button = 2;
-        if (MainForm->animation->menu->confirm_ok_hover)
+        if (MainForm->animation->menu->login_ok_button_hover)
             MainForm->OffscreenSurface->BltFast(382, 391, small_buttons, &GetSmallButtonRect(confirm_button, 1),
                 DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
         else
             MainForm->OffscreenSurface->BltFast(382, 391, small_buttons, &GetSmallButtonRect(confirm_button, 0),
                 DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-        if (MainForm->animation->menu->login_ok_button_hover)
+        if (MainForm->animation->menu->login_cancel_button_hover)
             MainForm->OffscreenSurface->BltFast(474, 391, small_buttons, &GetSmallButtonRect(1, 1),
                 DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
         else
@@ -1432,28 +1435,28 @@ void MenuGraphics::DrawCharacterSelect()
             DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
     for (i = 0; i < (int)MainForm->players->GetCount(); i++)
     {
-        Player handle = MainForm->players->GetPlayer(i);
-        if (!handle.draw_group)
+        Player player = MainForm->players->GetPlayer(i);
+        if (!player.draw_group)
         {
             // Badge level one has a badge of its own; the higher levels share another.
-            if (handle.badge_level == 1)
+            if (player.badge_level == 1)
             {
                 TRect single_badge_rect;
                 single_badge_rect.left = 252;
                 single_badge_rect.top = 39;
                 single_badge_rect.right = 269;
                 single_badge_rect.bottom = 55;
-                MainForm->OffscreenSurface->BltFast(handle.x + 40, handle.y + 62, slot_icons, &single_badge_rect,
+                MainForm->OffscreenSurface->BltFast(player.x + 40, player.y + 62, slot_icons, &single_badge_rect,
                     DDBLTFAST_WAIT);
             }
-            if (handle.badge_level > 1)
+            if (player.badge_level > 1)
             {
                 TRect badge_rect;
                 badge_rect.left = 233;
                 badge_rect.top = 39;
                 badge_rect.right = 250;
                 badge_rect.bottom = 55;
-                MainForm->OffscreenSurface->BltFast(handle.x + 40, handle.y + 62, slot_icons, &badge_rect,
+                MainForm->OffscreenSurface->BltFast(player.x + 40, player.y + 62, slot_icons, &badge_rect,
                     DDBLTFAST_WAIT);
             }
         }

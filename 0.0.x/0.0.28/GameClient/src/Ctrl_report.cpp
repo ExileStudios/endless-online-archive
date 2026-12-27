@@ -9,7 +9,7 @@
 #include "Ctrl_law.h"
 #pragma package(smart_init)
 
-void Ctrl_report_UnusedLiterals1()
+void UnusedReportTexts()
 {
     "#";
     "#";

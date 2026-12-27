@@ -13,8 +13,8 @@ struct Npc
     int graphic;
     unsigned char idle_frame;
     char dying;
-    char killed_by_hit;
-    short death_timer;
+    char killed_by_player;
+    short death_countdown;
     char out_of_view;
     int out_of_view_timer;
     char graphics_pending;

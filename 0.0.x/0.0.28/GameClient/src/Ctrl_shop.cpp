@@ -88,16 +88,16 @@ void ShopController::AddCraftItem(int item_id, int first_ingredient_id, int firs
     }
     if (!known)
     {
-        CraftItem handle(item_id);
-        handle.ingredient_ids[0] = first_ingredient_id;
-        handle.ingredient_amounts[0] = first_ingredient_amount;
-        handle.ingredient_ids[1] = second_ingredient_id;
-        handle.ingredient_amounts[1] = second_ingredient_amount;
-        handle.ingredient_ids[2] = third_ingredient_id;
-        handle.ingredient_amounts[2] = third_ingredient_amount;
-        handle.ingredient_ids[3] = fourth_ingredient_id;
-        handle.ingredient_amounts[3] = fourth_ingredient_amount;
-        craft_items.insert(craft_items.end(), handle);
+        CraftItem craft_item(item_id);
+        craft_item.ingredient_ids[0] = first_ingredient_id;
+        craft_item.ingredient_amounts[0] = first_ingredient_amount;
+        craft_item.ingredient_ids[1] = second_ingredient_id;
+        craft_item.ingredient_amounts[1] = second_ingredient_amount;
+        craft_item.ingredient_ids[2] = third_ingredient_id;
+        craft_item.ingredient_amounts[2] = third_ingredient_amount;
+        craft_item.ingredient_ids[3] = fourth_ingredient_id;
+        craft_item.ingredient_amounts[3] = fourth_ingredient_amount;
+        craft_items.insert(craft_items.end(), craft_item);
     }
 }
 
@@ -121,10 +121,10 @@ void ShopController::AddTradeItem(int list_type, int item_id, int item_id_copy, 
         }
         if (!buy_found)
         {
-            ShopItem handle(item_id);
-            handle.price = price;
-            handle.max_amount = amount;
-            buy_items.insert(buy_items.end(), handle);
+            ShopItem shop_item(item_id);
+            shop_item.price = price;
+            shop_item.max_amount = amount;
+            buy_items.insert(buy_items.end(), shop_item);
         }
     }
     else
@@ -253,9 +253,9 @@ void ShopController::MouseDown(int x, int y, int button)
                                 if (m->ingredient_ids[ingredient] > 0 && m->ingredient_amounts[ingredient] > 0)
                                     ingredient_count++;
                             }
-                            ShopItem handle(m->item_id);
-                            handle.price = ingredient_count;
-                            shown_items.insert(shown_items.end(), handle);
+                            ShopItem shop_item(m->item_id);
+                            shop_item.price = ingredient_count;
+                            shown_items.insert(shown_items.end(), shop_item);
                         }
                         page = ShopPage_Craft;
                     }
@@ -416,7 +416,7 @@ void ShopController::MouseDown(int x, int y, int button)
                         MainForm->strings->GetText(GameText_Ingredients) + " " + craft_item_name, craft_text);
                     MainForm->edits->caret_enabled = false;
                 }
-                if (page == ShopPage_Unknown4 && row >= 0 && (int)shown_items.size() > row)
+                if (page == ShopPage_ListOnly && row >= 0 && (int)shown_items.size() > row)
                     handled = true;
             }
         }

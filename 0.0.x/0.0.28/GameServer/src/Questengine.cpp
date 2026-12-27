@@ -481,7 +481,7 @@ String QuestContainer::GetQuestName(int quest_id)
         return quest_list[quest_id - 1]->name;
 }
 
-void Questengine_UnusedLiterals1()
+void UnusedQuestTexts()
 {
     "";
     "";
@@ -538,7 +538,7 @@ String QuestContainer::GetActionData2(int quest_id, int state_index, int behavio
     return data;
 }
 
-void Questengine_UnusedLiterals2()
+void UnusedQuestStateTexts()
 {
     "";
     "";

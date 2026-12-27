@@ -23,22 +23,22 @@ struct ClassValues
     int expected_part_count;
     int received_part_count;
     char is_loaded;
-    bool has_long_name;
+    bool has_bad_record;
     bool file_missing;
-    String part_file_name;
-    String part_file_path;
+    String file_name;
+    String file_path;
     int records_read;
-    int record_count;
+    int records_expected;
     int checksum_high;
     int checksum_low;
-    int header_record_count;
+    int record_count;
     String file_text;
     int read_position;
     vector<ClassValue *> records;
-    vector<PubfileHeader *> part_headers;
+    vector<PubfileHeader *> headers;
     String file_prefix;
-    TStringList *kept_files;
-    char keep_files;
+    TStringList *file_parts;
+    char keep_file_parts;
 
     ClassValues(String folder, char keep);
     ~ClassValues();
@@ -54,22 +54,22 @@ struct ClassValues
     void ClearHeaders();
     void ClearKeptFiles();
     char ReadByte();
-    int DecodeNumber(unsigned char encoded);
+    int DecodeNumber(unsigned char byte_count);
 };
 
 
-// Shared body: a class defines its DecodeNumber with DEFINE_DECODE_NUMBER(TheClass); each class has its own data,
-// read_position.
+// Shared body: a class defines its DecodeNumber with DEFINE_DECODE_NUMBER(TheClass); each class has its own
+// file_text, read_position.
 #define DEFINE_DECODE_NUMBER(Class) \
-int Class::DecodeNumber(unsigned char encoded) \
+int Class::DecodeNumber(unsigned char byte_count) \
 { \
     int digit; \
     int value = 0; \
     try \
     { \
-        for (int i = 0; i < encoded; i++) \
+        for (int i = 0; i < byte_count; i++) \
         { \
-            unsigned char raw_byte = data[read_position + i]; \
+            unsigned char raw_byte = file_text[read_position + i]; \
             if (raw_byte == 254) \
                 break; \
             digit = raw_byte; \
@@ -88,7 +88,7 @@ int Class::DecodeNumber(unsigned char encoded) \
     { \
         value = 0; \
     } \
-    read_position += encoded; \
+    read_position += byte_count; \
     return value; \
 }
 

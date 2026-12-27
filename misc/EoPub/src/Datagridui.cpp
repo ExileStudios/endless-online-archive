@@ -2119,7 +2119,7 @@ void DataGridUI::Unacquire()
     }
 }
 
-void Datagridui_UnusedLiterals1()
+void UnusedGridText()
 {
     "";
 }

@@ -309,7 +309,7 @@ void MsgBoardController::SetDecodeSource(String data, char delimiter)
     read_break = delimiter;
 }
 
-void Msgboardcontrol_UnusedLiterals1()
+void UnusedBoardTexts()
 {
     "";
     "";

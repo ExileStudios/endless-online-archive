@@ -23,7 +23,7 @@ enum ShopPage
     ShopPage_Buy = 1,
     ShopPage_Sell = 2,
     ShopPage_Craft = 3,
-    ShopPage_Unknown4 = 4
+    ShopPage_ListOnly = 4
 };
 
 // The shop window: the items to buy, to sell and to craft, the page shown with its scrolling list, and the item

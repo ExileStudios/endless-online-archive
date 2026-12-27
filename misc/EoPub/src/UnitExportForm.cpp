@@ -1512,7 +1512,7 @@ void __fastcall TFormExport::buttonCancelClick(TObject *Sender)
     ModalResult = mrCancel;
 }
 
-void UnitExportForm_UnusedLiterals1()
+void UnusedEndOfFileText()
 {
     "eof";
 }

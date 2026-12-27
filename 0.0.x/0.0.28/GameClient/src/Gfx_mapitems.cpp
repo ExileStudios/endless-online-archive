@@ -49,11 +49,11 @@ void ItemGraphics::AgeGraphics()
 {
     for (vector<ItemWrapper>::iterator it = items.begin(); it != items.end(); it++)
     {
-        if (!it->was_used && it->is_loaded)
-            it->idle_ticks++;
+        if (!it->fetched && it->is_loaded)
+            it->unfetched_frames++;
         else
-            it->idle_ticks = 0;
-        it->was_used = false;
+            it->unfetched_frames = 0;
+        it->fetched = false;
     }
 }
 
@@ -62,11 +62,11 @@ void ItemGraphics::AgeSubItemGraphics()
 {
     for (vector<SubItemWrapper>::iterator it = sub_items.begin(); it != sub_items.end(); it++)
     {
-        if (!it->was_used && it->is_loaded)
-            it->idle_ticks++;
+        if (!it->fetched && it->is_loaded)
+            it->unfetched_frames++;
         else
-            it->idle_ticks = 0;
-        it->was_used = false;
+            it->unfetched_frames = 0;
+        it->fetched = false;
     }
 }
 
@@ -106,7 +106,7 @@ void ItemGraphics::LoadPendingGraphics()
                 if (size.width != -1 && size.height != 1)
                 {
                     it->is_loaded = true;
-                    it->idle_ticks = 0;
+                    it->unfetched_frames = 0;
                     pending_count--;
                 }
                 if (pending_count <= 0 && sub_item_pending_count <= 0)
@@ -135,7 +135,7 @@ void ItemGraphics::LoadPendingGraphics()
                 if (sub_item_size.width != -1 && sub_item_size.height != 1)
                 {
                     it->is_loaded = true;
-                    it->idle_ticks = 0;
+                    it->unfetched_frames = 0;
                     sub_item_pending_count--;
                 }
                 if (pending_count <= 0 && sub_item_pending_count <= 0)
@@ -158,7 +158,7 @@ bool ItemGraphics::PurgeUnusedGraphics()
         purged = false;
         for (it = items.begin(); it != items.end(); it++)
         {
-            if (it->idle_ticks >= 40)
+            if (it->unfetched_frames >= 40)
             {
                 it->FreeResource();
                 items.erase(it);
@@ -173,7 +173,7 @@ bool ItemGraphics::PurgeUnusedGraphics()
         result = false;
         for (it = sub_items.begin(); it != sub_items.end(); it++)
         {
-            if (it->idle_ticks >= 50)
+            if (it->unfetched_frames >= 50)
             {
                 it->FreeResource();
                 sub_items.erase(it);
@@ -258,7 +258,7 @@ ItemWrapper ItemGraphics::GetGraphic(int graphic_id)
     {
         if (graphic_id == i->graphic_id && i->is_loaded)
         {
-            i->was_used = true;
+            i->fetched = true;
             break;
         }
     }
@@ -273,7 +273,7 @@ SubItemWrapper ItemGraphics::GetSubItemGraphic(int graphic_id)
     {
         if (graphic_id == i->graphic_id && i->is_loaded)
         {
-            i->was_used = true;
+            i->fetched = true;
             break;
         }
     }
@@ -282,15 +282,15 @@ SubItemWrapper ItemGraphics::GetSubItemGraphic(int graphic_id)
 
 void ItemGraphics::QueueGraphic(int graphic_id)
 {
-    ItemWrapper handle(graphic_id);
-    items.insert(items.end(), handle);
+    ItemWrapper wrapper(graphic_id);
+    items.insert(items.end(), wrapper);
     pending_count++;
 }
 
 void ItemGraphics::QueueSubItemGraphic(int graphic_id)
 {
-    SubItemWrapper handle(graphic_id);
-    sub_items.insert(sub_items.end(), handle);
+    SubItemWrapper wrapper(graphic_id);
+    sub_items.insert(sub_items.end(), wrapper);
     sub_item_pending_count++;
 }
 

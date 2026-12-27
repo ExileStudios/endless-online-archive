@@ -265,7 +265,7 @@ void __fastcall TMainForm::clientRead(System::TObject *Sender, Scktcomp::TCustom
     packet_controls->HandleRead(Socket->RemoteAddress, Socket->SocketHandle, Socket->ReceiveText());
 }
 
-void TMainForm_UnusedLiterals1()
+void UnusedFormTexts()
 {
     "";
     "";

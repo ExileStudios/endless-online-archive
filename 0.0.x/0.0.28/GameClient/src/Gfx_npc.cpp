@@ -83,7 +83,7 @@ void NpcResources::LoadFrontFrame(int frame, int library, int resource_id)
 {
     HDC dc;
     HDC blit_dc;
-    HDC CompatibleDC;
+    HDC compatible_dc;
     MainForm->resource_bitmap->Width = 0;
     MainForm->resource_bitmap->Height = 0;
     MainForm->resource_bitmap->LoadFromResourceID(library, resource_id);
@@ -109,21 +109,21 @@ void NpcResources::LoadFrontFrame(int frame, int library, int resource_id)
     }
     else
     {
-        CompatibleDC = CreateCompatibleDC(0);
-        SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle);
+        compatible_dc = CreateCompatibleDC(0);
+        SelectObject(compatible_dc, MainForm->resource_bitmap->Handle);
         if (front_sheet->GetDC(&blit_dc))
         {
             try
             {
                 BitBlt(blit_dc, frame * frame_width, 0, MainForm->resource_bitmap->Width,
-                    MainForm->resource_bitmap->Height, CompatibleDC, 0, 0, SRCCOPY);
+                    MainForm->resource_bitmap->Height, compatible_dc, 0, 0, SRCCOPY);
             }
             catch (Exception &)
             {
             }
             front_sheet->ReleaseDC(blit_dc);
         }
-        DeleteDC(CompatibleDC);
+        DeleteDC(compatible_dc);
     }
 }
 
@@ -131,7 +131,7 @@ void NpcResources::LoadFrontFrame(int frame, int library, int resource_id)
 void NpcResources::LoadBackFrame(int frame, int library, int resource_id)
 {
     HDC dc;
-    HDC CompatibleDC;
+    HDC compatible_dc;
     MainForm->resource_bitmap->Width = 0;
     MainForm->resource_bitmap->Height = 0;
     MainForm->resource_bitmap->LoadFromResourceID(library, resource_id);
@@ -157,21 +157,21 @@ void NpcResources::LoadBackFrame(int frame, int library, int resource_id)
     }
     else
     {
-        CompatibleDC = CreateCompatibleDC(0);
-        SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle);
+        compatible_dc = CreateCompatibleDC(0);
+        SelectObject(compatible_dc, MainForm->resource_bitmap->Handle);
         if (back_sheet->GetDC(&dc))
         {
             try
             {
                 BitBlt(dc, frame * frame_width, 0, MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height,
-                    CompatibleDC, 0, 0, SRCCOPY);
+                    compatible_dc, 0, 0, SRCCOPY);
             }
             catch (Exception &)
             {
             }
             back_sheet->ReleaseDC(dc);
         }
-        DeleteDC(CompatibleDC);
+        DeleteDC(compatible_dc);
     }
 }
 

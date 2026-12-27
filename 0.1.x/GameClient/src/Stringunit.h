@@ -26,7 +26,7 @@ enum DialogText
     DialogText_ConnectionIsBlockedPermanent = 16,
     DialogText_ConnectionIsBlockedTemporary = 17,
     DialogText_CouldNotFindServer = 18,
-    DialogText_ServerBusy19 = 19,
+    DialogText_ServerBusyLogin = 19,
     DialogText_LoginRefusedCharacters = 20,
     DialogText_LoginRefusedName = 21,
     DialogText_LoginRefusedPassword = 22,

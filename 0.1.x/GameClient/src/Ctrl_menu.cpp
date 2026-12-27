@@ -73,7 +73,7 @@ MenuController::MenuController()
     new_skin = 0;
     map_needed = false;
     item_file_needed = false;
-    reserved_file_needed = 0;
+    guild_file_needed = 0;
     class_file_needed = false;
     npc_file_needed = false;
     skill_file_needed = false;
@@ -300,9 +300,9 @@ void MenuController::SetMapNeeded(char needed)
     map_needed = needed;
 }
 
-void MenuController::SetReservedFileNeeded(char needed)
+void MenuController::SetGuildFileNeeded(char needed)
 {
-    reserved_file_needed = needed;
+    guild_file_needed = needed;
 }
 
 void MenuController::SetClassFileNeeded(char needed)
@@ -330,9 +330,9 @@ char MenuController::IsMapNeeded()
     return map_needed;
 }
 
-char MenuController::IsReservedFileNeeded()
+char MenuController::IsGuildFileNeeded()
 {
-    return reserved_file_needed;
+    return guild_file_needed;
 }
 
 char MenuController::IsClassFileNeeded()

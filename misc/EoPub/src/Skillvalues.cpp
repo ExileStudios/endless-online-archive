@@ -25,7 +25,7 @@ SkillValues::~SkillValues()
 {
 }
 
-void Skillvalues_UnusedLiterals1()
+void UnusedSkillFileName()
 {
     "001.esf";
     "";
@@ -168,7 +168,7 @@ void SkillValues::Load()
     }
 }
 
-void Skillvalues_UnusedLiterals2()
+void UnusedSkillPartName()
 {
     "00";
     ".esf";

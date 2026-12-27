@@ -82,7 +82,7 @@ struct ItemValue
     unsigned short required_cha;
     unsigned char weight;
     unsigned char size;
-    unsigned char spare_byte;
+    unsigned char area;
     unsigned char element;
     unsigned char element_power;
 

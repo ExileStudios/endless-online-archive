@@ -82,11 +82,11 @@ void TopGraphics::LoadPendingGraphic()
         {
             if (!it->is_loaded)
             {
-                if (it->idle_ticks > 1)
+                if (it->fail_count > 1)
                 {
-                    if (it->idle_ticks == 2)
+                    if (it->fail_count == 2)
                     {
-                        it->idle_ticks = 250;
+                        it->fail_count = 250;
                         it->FreeResource();
                         pending_count--;
                         if (!pending_count)
@@ -100,12 +100,12 @@ void TopGraphics::LoadPendingGraphic()
                     GraphicSize size = it->resource->LoadSurface(open_library, it->graphic_id + 100);
                     if (size.width == -1)
                     {
-                        it->idle_ticks++;
+                        it->fail_count++;
                         break;
                     }
                     it->is_loaded = true;
                     it->unfetched_frames = 0;
-                    it->idle_ticks = 0;
+                    it->fail_count = 0;
                     pending_count--;
                     if (!pending_count)
                         queue_drained = true;
@@ -192,8 +192,8 @@ TopWrapper TopGraphics::GetGraphic(int graphic_id)
 
 void TopGraphics::QueueGraphic(int graphic_id)
 {
-    TopWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    TopWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }
 

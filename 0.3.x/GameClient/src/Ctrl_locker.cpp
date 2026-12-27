@@ -51,10 +51,10 @@ LockerController::~LockerController()
 // Adds an item with its amount from the server's locker list.
 void LockerController::AddItem(int item_id, int amount)
 {
-    InventoryItem handle(item_id);
-    handle.amount = amount;
-    handle.is_placed = true;
-    items.insert(items.end(), handle);
+    InventoryItem item(item_id);
+    item.amount = amount;
+    item.is_placed = true;
+    items.insert(items.end(), item);
 }
 
 // Sets the amount of the item in the locker, or adds the item when the locker does not hold it.
@@ -246,18 +246,18 @@ void LockerController::MouseDown(int x, int y, int button)
             locker_pos.x = locker_x;
             locker_pos.y = locker_y;
             // Four slots to a row; the item must fit the inventory and the weight limit.
-            int row = (x - window_x - 17) / 57;
-            if (row > 3)
-                row = 3;
-            row = row + 4 * ((y - window_y - 50) / NPC_LIST_ROW_HEIGHT) + 4 * top_row;
-            if (row >= 0 && (int)items.size() > row)
+            int item_index = (x - window_x - 17) / 57;
+            if (item_index > 3)
+                item_index = 3;
+            item_index = item_index + 4 * ((y - window_y - 50) / NPC_LIST_ROW_HEIGHT) + 4 * top_row;
+            if (item_index >= 0 && (int)items.size() > item_index)
             {
-                if (MainForm->animation->interface_controller->inventory->HasRoomForItem(items[row].item_id))
+                if (MainForm->animation->interface_controller->inventory->HasRoomForItem(items[item_index].item_id))
                 {
                     if (MainForm->animation->interface_controller->status->weight +
-                        MainForm->item_values->GetWeight(items[row].item_id) <=
+                        MainForm->item_values->GetWeight(items[item_index].item_id) <=
                         MainForm->animation->interface_controller->status->max_weight)
-                        MainForm->net_client->sender->SendLockerTakeItem(locker_pos, items[row].item_id);
+                        MainForm->net_client->sender->SendLockerTakeItem(locker_pos, items[item_index].item_id);
                     else
                     {
                         MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None,

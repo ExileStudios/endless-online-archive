@@ -18,7 +18,7 @@ ItemValues::ItemValues(String prefix)
     is_downloading = false;
     is_loaded = false;
     has_bad_record = false;
-    header_read = false;
+    file_missing = false;
     checksum_high = 0;
     checksum_high = 0;
     record_count = 0;
@@ -33,27 +33,27 @@ void ItemValues::ReadHeader()
 {
     int file_handle;
     char *header_bytes;
-    int file_length;
+    int file_size;
     String header_path = file_prefix + "001.eif";
     try
     {
         file_handle = FileOpen(header_path.c_str(), fmOpenRead);
-        file_length = FileSeek(file_handle, 0, 2);
-        if (file_length < 0)
+        file_size = FileSeek(file_handle, 0, 2);
+        if (file_size < 0)
         {
-            header_read = true;
+            file_missing = true;
             return;
         }
         FileSeek(file_handle, 0, 0);
         header_bytes = new char[11];
         FileRead(file_handle, header_bytes, 10);
         FileClose(file_handle);
-        data = header_bytes;
-        data.SetLength(file_length);
+        file_text = header_bytes;
+        file_text.SetLength(file_size);
         delete[] header_bytes;
-        if (data.Length() < 10)
+        if (file_text.Length() < 10)
             return;
-        if (data[1] != 'E' || data[2] != 'I' || data[3] != 'F')
+        if (file_text[1] != 'E' || file_text[2] != 'I' || file_text[3] != 'F')
             return;
         read_position = 4;
         checksum_high = DecodeNumber(2);
@@ -71,15 +71,15 @@ void ItemValues::ReadHeader()
 // Writes one part of the item file as the server sent it.
 void ItemValues::SaveFilePart(int part_number, String data)
 {
-    String lp_file_name = file_prefix;
+    String part_path = file_prefix;
     if (part_number < 10)
-        lp_file_name = lp_file_name + "00" + IntToStr(part_number) + ".eif";
+        part_path = part_path + "00" + IntToStr(part_number) + ".eif";
     else
-        lp_file_name = lp_file_name + "0" + IntToStr(part_number) + ".eif";
-    basic_ofstream<char, char_traits<char> > handle;
-    handle.open(lp_file_name.c_str(), std::ios::binary);
-    handle << data.c_str();
-    handle.close();
+        part_path = part_path + "0" + IntToStr(part_number) + ".eif";
+    basic_ofstream<char, char_traits<char> > file;
+    file.open(part_path.c_str(), std::ios::binary);
+    file << data.c_str();
+    file.close();
 }
 
 // Loads the item records from the numbered .eif files, checking each file's mark and reading up to 900 records from
@@ -87,7 +87,7 @@ void ItemValues::SaveFilePart(int part_number, String data)
 void ItemValues::Load()
 {
     int file_handle;
-    int part_length;
+    int file_size;
     short file_number;
     char *buffer;
     if (!is_loaded)
@@ -109,26 +109,26 @@ void ItemValues::Load()
             try
             {
                 file_handle = FileOpen(file_path.c_str(), fmOpenRead);
-                part_length = FileSeek(file_handle, 0, 2);
-                if (part_length < 0)
+                file_size = FileSeek(file_handle, 0, 2);
+                if (file_size < 0)
                 {
-                    header_read = true;
+                    file_missing = true;
                     return;
                 }
                 FileSeek(file_handle, 0, 0);
-                buffer = new char[part_length + 1];
-                FileRead(file_handle, buffer, part_length);
+                buffer = new char[file_size + 1];
+                FileRead(file_handle, buffer, file_size);
                 FileClose(file_handle);
-                data = buffer;
-                data.SetLength(part_length);
+                file_text = buffer;
+                file_text.SetLength(file_size);
                 delete[] buffer;
-                if (data.Length() < 14)
+                if (file_text.Length() < 14)
                     return;
-                if (data[1] != 'E' || data[2] != 'I' || data[3] != 'F')
+                if (file_text[1] != 'E' || file_text[2] != 'I' || file_text[3] != 'F')
                     return;
                 read_position = 4;
                 PubfileHeader *header = new PubfileHeader(file_name);
-                header->file_length = data.Length();
+                header->file_length = file_text.Length();
                 header->checksum_high = DecodeNumber(2);
                 header->checksum_low = DecodeNumber(2);
                 header->record_count = DecodeNumber(2);
@@ -146,7 +146,7 @@ void ItemValues::Load()
                         has_bad_record = true;
                         header->load_state = 3;
                     }
-                    String item_name = data.SubString(read_position, name_length);
+                    String item_name = file_text.SubString(read_position, name_length);
                     ItemValue item(Count() + 1);
                     item.name = item_name;
                     read_position += name_length;
@@ -188,19 +188,19 @@ void ItemValues::Load()
                     item.element = ReadByte();
                     item.element_power = ReadByte();
                     item.weight = ReadByte();
-                    item.spare_byte = ReadByte();
+                    item.area = ReadByte();
                     item.size = ReadByte();
                     records.insert(records.end(), item);
                     header->records_read++;
                     records_read++;
-                    if (read_position - 1 == data.Length())
+                    if (read_position - 1 == file_text.Length())
                     {
                         if (header->load_state != 3)
                             header->load_state = 0;
                         break;
                     }
                 }
-                data = "";
+                file_text = "";
             }
             catch (...)
             {
@@ -216,18 +216,18 @@ void ItemValues::Load()
 void ItemValues::DeleteFiles()
 {
     char file_found = true;
-    String lp_file_name;
+    String part_path;
     try
     {
         for (int i = 1; i <= 100 && file_found; i++)
         {
-            lp_file_name = file_prefix;
+            part_path = file_prefix;
             if (i < 10)
-                lp_file_name = lp_file_name + "00" + IntToStr(i) + ".eif";
+                part_path = part_path + "00" + IntToStr(i) + ".eif";
             else
-                lp_file_name = lp_file_name + "0" + IntToStr(i) + ".eif";
-            if (!access(lp_file_name.c_str(), 0))
-                remove(lp_file_name.c_str());
+                part_path = part_path + "0" + IntToStr(i) + ".eif";
+            if (!access(part_path.c_str(), 0))
+                remove(part_path.c_str());
             else
                 file_found = false;
         }
@@ -237,7 +237,7 @@ void ItemValues::DeleteFiles()
     }
 }
 
-void Itemvalues_UnusedLiterals1()
+void UnusedItemFileName()
 {
     "dat";
 }
@@ -378,7 +378,7 @@ unsigned char ItemValues::ReadByte()
     unsigned char value;
     try
     {
-        value = data[read_position];
+        value = file_text[read_position];
         value--;
     }
     catch (...)

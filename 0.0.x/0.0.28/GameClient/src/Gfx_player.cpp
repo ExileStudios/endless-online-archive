@@ -87,7 +87,7 @@ void PlayerResources::ClearSheets()
 void PlayerResources::DrawFrontLayer(int frame_slot, int x_offset, int y_offset, int library, int resource_id)
 {
     HDC dc;
-    HDC CompatibleDC;
+    HDC compatible_dc;
     MainForm->resource_bitmap->Width = 0;
     MainForm->resource_bitmap->Height = 0;
     MainForm->resource_bitmap->LoadFromResourceID(library, resource_id);
@@ -112,14 +112,14 @@ void PlayerResources::DrawFrontLayer(int frame_slot, int x_offset, int y_offset,
     }
     else
     {
-        CompatibleDC = CreateCompatibleDC(0);
-        SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle);
+        compatible_dc = CreateCompatibleDC(0);
+        SelectObject(compatible_dc, MainForm->resource_bitmap->Handle);
         if (front_sheet->GetDC(&dc))
         {
             try
             {
                 TransparentBlt(dc, PLAYER_FRAME_WIDTH * frame_slot + x_offset, y_offset,
-                    MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, CompatibleDC, 0, 0,
+                    MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, compatible_dc, 0, 0,
                     MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, 0);
             }
             catch (Exception &)
@@ -127,7 +127,7 @@ void PlayerResources::DrawFrontLayer(int frame_slot, int x_offset, int y_offset,
             }
             front_sheet->ReleaseDC(dc);
         }
-        DeleteDC(CompatibleDC);
+        DeleteDC(compatible_dc);
     }
 }
 
@@ -135,7 +135,7 @@ void PlayerResources::DrawFrontLayer(int frame_slot, int x_offset, int y_offset,
 void PlayerResources::DrawBackLayer(int frame_slot, int x_offset, int y_offset, int library, int resource_id)
 {
     HDC dc;
-    HDC CompatibleDC;
+    HDC compatible_dc;
     MainForm->resource_bitmap->Width = 0;
     MainForm->resource_bitmap->Height = 0;
     MainForm->resource_bitmap->LoadFromResourceID(library, resource_id);
@@ -160,14 +160,14 @@ void PlayerResources::DrawBackLayer(int frame_slot, int x_offset, int y_offset, 
     }
     else
     {
-        CompatibleDC = CreateCompatibleDC(0);
-        SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle);
+        compatible_dc = CreateCompatibleDC(0);
+        SelectObject(compatible_dc, MainForm->resource_bitmap->Handle);
         if (back_sheet->GetDC(&dc))
         {
             try
             {
                 TransparentBlt(dc, PLAYER_FRAME_WIDTH * frame_slot + x_offset, y_offset,
-                    MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, CompatibleDC, 0, 0,
+                    MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, compatible_dc, 0, 0,
                     MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, 0);
             }
             catch (Exception &)
@@ -175,7 +175,7 @@ void PlayerResources::DrawBackLayer(int frame_slot, int x_offset, int y_offset, 
             }
             back_sheet->ReleaseDC(dc);
         }
-        DeleteDC(CompatibleDC);
+        DeleteDC(compatible_dc);
     }
 }
 
@@ -212,14 +212,14 @@ void PlayerResources::DrawFrontLayerPixelKeyed(int frame_slot, int x_offset, int
     }
     else
     {
-        HDC CompatibleDC = CreateCompatibleDC(0);
-        SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle);
+        HDC compatible_dc = CreateCompatibleDC(0);
+        SelectObject(compatible_dc, MainForm->resource_bitmap->Handle);
         if (front_sheet->GetDC(&dc))
         {
             try
             {
                 TransparentBlt(dc, PLAYER_FRAME_WIDTH * frame_slot + x_offset, y_offset,
-                    MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, CompatibleDC, 0, 0,
+                    MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, compatible_dc, 0, 0,
                     MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, RGB(red, green, blue));
             }
             catch (Exception &)
@@ -227,7 +227,7 @@ void PlayerResources::DrawFrontLayerPixelKeyed(int frame_slot, int x_offset, int
             }
             front_sheet->ReleaseDC(dc);
         }
-        DeleteDC(CompatibleDC);
+        DeleteDC(compatible_dc);
     }
 }
 
@@ -264,14 +264,14 @@ void PlayerResources::DrawBackLayerPixelKeyed(int frame_slot, int x_offset, int 
     }
     else
     {
-        HDC CompatibleDC = CreateCompatibleDC(0);
-        SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle);
+        HDC compatible_dc = CreateCompatibleDC(0);
+        SelectObject(compatible_dc, MainForm->resource_bitmap->Handle);
         if (back_sheet->GetDC(&dc))
         {
             try
             {
                 TransparentBlt(dc, PLAYER_FRAME_WIDTH * frame_slot + x_offset, y_offset,
-                    MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, CompatibleDC, 0, 0,
+                    MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, compatible_dc, 0, 0,
                     MainForm->resource_bitmap->Width, MainForm->resource_bitmap->Height, RGB(red, green, blue));
             }
             catch (Exception &)
@@ -279,7 +279,7 @@ void PlayerResources::DrawBackLayerPixelKeyed(int frame_slot, int x_offset, int 
             }
             back_sheet->ReleaseDC(dc);
         }
-        DeleteDC(CompatibleDC);
+        DeleteDC(compatible_dc);
     }
 }
 

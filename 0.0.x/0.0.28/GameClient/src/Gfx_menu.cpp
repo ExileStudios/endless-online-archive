@@ -684,42 +684,42 @@ void MenuGraphics::DrawSlotFrameOnBackground(int x, int y)
 // Copies the create-account form labels from the label sheet onto the menu backdrop, beside their boxes.
 void MenuGraphics::DrawFormLabels(int origin_x, int origin_y)
 {
-    TRect label_left;
-    label_left.left = 3;
-    label_left.top = 93;
-    label_left.right = 23;
-    label_left.bottom = 113;
-    background->BltFast(580, 362, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.top = 0;
-    label_left.right = 110;
-    label_left.bottom = 13;
-    background->BltFast(358, 50, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.top = 14;
-    label_left.right = 61;
-    label_left.bottom = 27;
-    background->BltFast(360, 102, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.top = 28;
-    label_left.right = 124;
-    label_left.bottom = 44;
-    background->BltFast(362, 153, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.top = 44;
-    label_left.right = 124;
-    label_left.bottom = 59;
-    background->BltFast(362, 243, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.top = 59;
-    label_left.right = 124;
-    label_left.bottom = 75;
-    background->BltFast(361, 293, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-    label_left.left = 0;
-    label_left.top = 75;
-    label_left.right = 70;
-    label_left.bottom = 89;
-    background->BltFast(361, 344, label_sheet, &label_left, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    TRect label_rect;
+    label_rect.left = 3;
+    label_rect.top = 93;
+    label_rect.right = 23;
+    label_rect.bottom = 113;
+    background->BltFast(580, 362, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.top = 0;
+    label_rect.right = 110;
+    label_rect.bottom = 13;
+    background->BltFast(358, 50, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.top = 14;
+    label_rect.right = 61;
+    label_rect.bottom = 27;
+    background->BltFast(360, 102, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.top = 28;
+    label_rect.right = 124;
+    label_rect.bottom = 44;
+    background->BltFast(362, 153, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.top = 44;
+    label_rect.right = 124;
+    label_rect.bottom = 59;
+    background->BltFast(362, 243, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.top = 59;
+    label_rect.right = 124;
+    label_rect.bottom = 75;
+    background->BltFast(361, 293, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
+    label_rect.left = 0;
+    label_rect.top = 75;
+    label_rect.right = 70;
+    label_rect.bottom = 89;
+    background->BltFast(361, 344, label_sheet, &label_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
 }
 
 // Draws the account name and, as stars, the password on the soft keypad login screen.
@@ -756,24 +756,24 @@ void MenuGraphics::DrawCharacterSlotText()
     {
         for (i = 0; i < (int)MainForm->players->GetCount(); i++)
         {
-            Player handle = MainForm->players->GetPlayer(i);
-            if (!handle.draw_group)
+            Player player = MainForm->players->GetPlayer(i);
+            if (!player.draw_group)
             {
-                name_x = 539 - MainForm->text_canvas->TextWidth(handle.name) / 2;
-                if (handle.player_id == PlayerId_SlotFirst)
+                name_x = 539 - MainForm->text_canvas->TextWidth(player.name) / 2;
+                if (player.player_id == PlayerId_SlotFirst)
                 {
-                    MainForm->text_canvas->TextOut(name_x, 66, handle.name);
-                    MainForm->text_canvas->TextOut(364, 136, IntToStr(handle.display_number));
+                    MainForm->text_canvas->TextOut(name_x, 66, player.name);
+                    MainForm->text_canvas->TextOut(364, 136, IntToStr(player.level));
                 }
-                if (handle.player_id == PlayerId_SlotSecond)
+                if (player.player_id == PlayerId_SlotSecond)
                 {
-                    MainForm->text_canvas->TextOut(name_x, 190, handle.name);
-                    MainForm->text_canvas->TextOut(364, 260, IntToStr(handle.display_number));
+                    MainForm->text_canvas->TextOut(name_x, 190, player.name);
+                    MainForm->text_canvas->TextOut(364, 260, IntToStr(player.level));
                 }
-                if (handle.player_id == PlayerId_SlotThird)
+                if (player.player_id == PlayerId_SlotThird)
                 {
-                    MainForm->text_canvas->TextOut(name_x, 313, handle.name);
-                    MainForm->text_canvas->TextOut(364, 384, IntToStr(handle.display_number));
+                    MainForm->text_canvas->TextOut(name_x, 313, player.name);
+                    MainForm->text_canvas->TextOut(364, 384, IntToStr(player.level));
                 }
             }
         }
@@ -822,7 +822,7 @@ void MenuGraphics::DrawMessageBoxText()
     int line_index;
     int line_start;
     int line_end;
-    int i;
+    int break_at;
     MainForm->draw_canvas->Brush->Color = clWhite;
     MainForm->draw_canvas->Brush->Style = bsClear;
     MainForm->draw_canvas->Font->Color = (TColor)0xC8F0F0;
@@ -848,23 +848,25 @@ void MenuGraphics::DrawMessageBoxText()
                 line_end == message.Length())
             {
                 char seeking_break = true;
-                for (i = line_end; i >= 1 && seeking_break; i--)
+                for (break_at = line_end; break_at >= 1 && seeking_break; break_at--)
                 {
-                    if (message[i] != ' ')
+                    if (message[break_at] != ' ')
                     {
-                        if (i != message.Length())
+                        if (break_at != message.Length())
                             continue;
                     }
-                    if (line_index <= MESSAGE_BOX_LINE_COUNT && message.SubString(line_start, i).Length() >= 1)
+                    if (line_index <= MESSAGE_BOX_LINE_COUNT && message.SubString(line_start, break_at).Length() >= 1)
                     {
-                        if (message.SubString(line_start, i)[1] == ' ')
-                            MainForm->animation->menu->message_lines[line_index] = message.SubString(line_start + 1, i);
+                        if (message.SubString(line_start, break_at)[1] == ' ')
+                            MainForm->animation->menu->message_lines[line_index] =
+                                message.SubString(line_start + 1, break_at);
                         else
-                            MainForm->animation->menu->message_lines[line_index] = message.SubString(line_start, i);
+                            MainForm->animation->menu->message_lines[line_index] =
+                                message.SubString(line_start, break_at);
                     }
                     seeking_break = false;
-                    line_start = i;
-                    line_end = i;
+                    line_start = break_at;
+                    line_end = break_at;
                     line_end++;
                     line_index++;
                 }
@@ -1245,28 +1247,28 @@ void MenuGraphics::DrawCharacterSelect()
             DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
     for (int i = 0; i < (int)MainForm->players->GetCount(); i++)
     {
-        Player handle = MainForm->players->GetPlayer(i);
-        if (!handle.draw_group)
+        Player player = MainForm->players->GetPlayer(i);
+        if (!player.draw_group)
         {
             // Badge level one has a badge of its own; the higher levels share another.
-            if (handle.badge_level == 1)
+            if (player.badge_level == 1)
             {
                 TRect single_badge_rect;
                 single_badge_rect.left = 252;
                 single_badge_rect.top = 39;
                 single_badge_rect.right = 269;
                 single_badge_rect.bottom = 55;
-                MainForm->OffscreenSurface->BltFast(handle.x + 42, handle.y + 62, slot_icons, &single_badge_rect,
+                MainForm->OffscreenSurface->BltFast(player.x + 42, player.y + 62, slot_icons, &single_badge_rect,
                     DDBLTFAST_WAIT);
             }
-            if (handle.badge_level > 1)
+            if (player.badge_level > 1)
             {
                 TRect badge_rect;
                 badge_rect.left = 233;
                 badge_rect.top = 39;
                 badge_rect.right = 250;
                 badge_rect.bottom = 55;
-                MainForm->OffscreenSurface->BltFast(handle.x + 42, handle.y + 62, slot_icons, &badge_rect,
+                MainForm->OffscreenSurface->BltFast(player.x + 42, player.y + 62, slot_icons, &badge_rect,
                     DDBLTFAST_WAIT);
             }
         }

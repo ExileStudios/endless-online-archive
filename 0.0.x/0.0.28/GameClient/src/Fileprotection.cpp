@@ -77,31 +77,31 @@ char FileController::VerifyFiles()
 {
     char all_ok;
     int i;
-    int FileHandle;
+    int file_handle;
     all_ok = true;
     for (i = 0; i < file_names->Count; i++)
     {
-        String lpFileName = file_names->Strings[i];
+        String file_path = file_names->Strings[i];
         // Set before each file, so after a failure it names that file.
-        error_message = "Corrupt file : " + lpFileName;
-        if (!access(lpFileName.c_str(), 0))
+        error_message = "Corrupt file : " + file_path;
+        if (!access(file_path.c_str(), 0))
         {
             if (file_sizes->Strings[i] != "")
             {
                 try
                 {
-                    FileHandle = open(lpFileName.c_str(), 0);
-                    int file_length = filelength(FileHandle);
+                    file_handle = open(file_path.c_str(), 0);
+                    int file_length = filelength(file_handle);
                     if (file_length != StrToInt(file_sizes->Strings[i]))
                     {
                         all_ok = false;
                         break;
                     }
-                    close(FileHandle);
+                    close(file_handle);
                 }
                 catch (...)
                 {
-                    close(FileHandle);
+                    close(file_handle);
                 }
             }
         }

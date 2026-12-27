@@ -45,11 +45,11 @@ void MaskGraphics::AgeGraphics()
 {
     for (vector<MaskWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
     {
-        if (!it->was_used && it->is_loaded)
-            it->idle_ticks++;
+        if (!it->fetched && it->is_loaded)
+            it->unfetched_frames++;
         else
-            it->idle_ticks = 0;
-        it->was_used = false;
+            it->unfetched_frames = 0;
+        it->fetched = false;
     }
 }
 
@@ -86,7 +86,7 @@ void MaskGraphics::LoadPendingGraphic()
                 if (size.width != -1 && size.height != 1)
                 {
                     it->is_loaded = true;
-                    it->idle_ticks = 0;
+                    it->unfetched_frames = 0;
                     pending_count--;
                 }
                 if (!pending_count)
@@ -107,7 +107,7 @@ bool MaskGraphics::PurgeUnusedGraphics()
         result = false;
         for (vector<MaskWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
         {
-            if (it->idle_ticks >= 16)
+            if (it->unfetched_frames >= 16)
             {
                 it->FreeResource();
                 entries.erase(it);
@@ -160,7 +160,7 @@ MaskWrapper MaskGraphics::GetGraphic(int graphic_id)
     {
         if (graphic_id == i->graphic_id && i->is_loaded)
         {
-            i->was_used = true;
+            i->fetched = true;
             break;
         }
     }
@@ -184,8 +184,8 @@ GraphicSize MaskGraphics::GetGraphicSize(int graphic_id)
 
 void MaskGraphics::QueueGraphic(int graphic_id)
 {
-    MaskWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    MaskWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }
 

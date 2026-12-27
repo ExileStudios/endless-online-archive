@@ -137,7 +137,7 @@ DEFINE_READ_NEXT_NUMBER(LearnValues)
 // The digits of the text as a number; 0 when it has none.
 DEFINE_PARSE_NUMBER(LearnValues)
 
-void Learnvalues_UnusedLiterals1()
+void UnusedTrainerFileTexts()
 {
     "";
     "serv_trainers.epf";

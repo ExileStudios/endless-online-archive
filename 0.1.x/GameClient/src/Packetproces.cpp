@@ -316,17 +316,17 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
                     MainForm->animation->interface_controller->welcome_notice_pending = false;
                 }
             }
-            if (welcome_reply == WelcomeReply_RejectedDialog19)
+            if (welcome_reply == WelcomeReply_ServerBusy)
             {
                 MainForm->gfx->FreeGameGraphics();
                 MainForm->animation->StopReplyTimeout();
                 MainForm->animation->menu->is_loading_world = false;
                 MainForm->edits->caret_enabled = false;
                 MainForm->animation->menu->ShowMessageBox(MessageBoxKind_Plain,
-                    MainForm->strings->GetDialogText(DialogText_ServerBusy19, false),
-                    MainForm->strings->GetDialogText(DialogText_ServerBusy19, true));
+                    MainForm->strings->GetDialogText(DialogText_ServerBusyLogin, false),
+                    MainForm->strings->GetDialogText(DialogText_ServerBusyLogin, true));
             }
-            if (welcome_reply == WelcomeReply_RejectedDialog20)
+            if (welcome_reply == WelcomeReply_LoggedIn)
             {
                 MainForm->gfx->FreeGameGraphics();
                 MainForm->animation->StopReplyTimeout();
@@ -345,7 +345,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
         // 3 = accepted when the challenge answer matches; the character list follows
         // 4 to 6 = name and password are cleared and logging in is disabled
         int login_reply = DecodeNumber(packet.SubString(1, 2));
-        if (login_reply == LoginReply_FailedDialog21)
+        if (login_reply == LoginReply_WrongUser)
         {
             MainForm->net_client->login_failure_count++;
             MainForm->edits->caret_enabled = false;
@@ -376,7 +376,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
                 MainForm->edits->FocusEdit(EditId_AccountName);
             }
         }
-        if (login_reply == LoginReply_FailedDialog22)
+        if (login_reply == LoginReply_WrongUserPassword)
         {
             MainForm->net_client->login_failure_count++;
             MainForm->edits->caret_enabled = false;
@@ -422,7 +422,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
             MainForm->edits->FocusEdit(EditId_Password);
             MainForm->animation->menu->login_enabled = false;
         }
-        if (login_reply == LoginReply_RefusedDialog23)
+        if (login_reply == LoginReply_LoggedIn)
         {
             MainForm->edits->caret_enabled = false;
             MainForm->animation->menu->ShowMessageBox(MessageBoxKind_Plain,
@@ -445,7 +445,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
     if (family == OP_ACCOUNT && action == AC_RESULT)
     {
         int account_reply = DecodeNumber(packet.SubString(1, 2));
-        if (account_reply == AccountReply_NameDialog24)
+        if (account_reply == AccountReply_Exists)
         {
             MainForm->edits->caret_enabled = false;
             MainForm->animation->menu->ShowMessageBox(MessageBoxKind_Plain,
@@ -455,7 +455,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
             MainForm->edits->SetText(EditId_AccountName, "");
             MainForm->edits->FocusEdit(EditId_AccountName);
         }
-        if (account_reply == AccountReply_NameDialog25)
+        if (account_reply == AccountReply_NotApproved)
         {
             MainForm->edits->caret_enabled = false;
             MainForm->animation->menu->ShowMessageBox(MessageBoxKind_Plain,
@@ -475,7 +475,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
                 MainForm->strings->GetDialogText(DialogText_Welcome, false),
                 MainForm->strings->GetDialogText(DialogText_Welcome, true));
         }
-        if (account_reply == AccountReply_FieldsDialog27)
+        if (account_reply == AccountReply_ChangeFailed)
         {
             MainForm->edits->SetText(EditId_AccountName, "");
             MainForm->edits->SetText(EditId_OldPassword, "");
@@ -486,7 +486,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
                 MainForm->strings->GetDialogText(DialogText_RequestDeniedAccount, false),
                 MainForm->strings->GetDialogText(DialogText_RequestDeniedAccount, true));
         }
-        if (account_reply == AccountReply_ResetDialog28)
+        if (account_reply == AccountReply_Changed)
         {
             MainForm->edits->Clear();
             MainForm->animation->menu->is_form_open = false;
@@ -1098,7 +1098,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
         if (action == AC_RESULT)
         {
             int create_character_reply = DecodeNumber(packet.SubString(1, 2));
-            if (create_character_reply == CharacterReply_RetryDialog31)
+            if (create_character_reply == CharacterReply_Exists)
             {
                 MainForm->edits->caret_enabled = false;
                 MainForm->animation->menu->ShowMessageBox(MessageBoxKind_Plain,
@@ -1108,8 +1108,8 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
                 MainForm->edits->SetText(EditId_InputBox, "");
                 MainForm->edits->FocusEdit(EditId_InputBox);
             }
-            if (create_character_reply == CharacterReply_ClosedDialog32 ||
-                create_character_reply == CharacterReply_Unknown3)
+            if (create_character_reply == CharacterReply_Full ||
+                create_character_reply == CharacterReply_FullRequest)
             {
                 MainForm->edits->Clear();
                 MainForm->players->RemovePreviewPlayer();
@@ -1119,7 +1119,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
                     MainForm->strings->GetDialogText(DialogText_RequestDeniedOnly, false),
                     MainForm->strings->GetDialogText(DialogText_RequestDeniedOnly, true));
             }
-            if (create_character_reply == CharacterReply_RetryDialog33)
+            if (create_character_reply == CharacterReply_NotApproved)
             {
                 MainForm->edits->caret_enabled = false;
                 MainForm->animation->menu->ShowMessageBox(MessageBoxKind_Plain,
@@ -1437,15 +1437,15 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
         if (action == AC_OPEN && packet.Length() > 1)
         {
             char jukebox_playing = false;
-            String jukebox_text = "";
+            String jukebox_requester = "";
             int jukebox_id = DecodeNumber(packet.SubString(1, 2));
             packet.Delete(1, 2);
             if (packet.Length() > 3)
             {
                 jukebox_playing = true;
-                jukebox_text = packet;
+                jukebox_requester = packet;
             }
-            MainForm->animation->jukebox->Open(jukebox_id, jukebox_playing, 0, jukebox_text);
+            MainForm->animation->jukebox->Open(jukebox_id, jukebox_playing, 0, jukebox_requester);
             MainForm->animation->interface_controller->ShowStatusMessage(StatusCategory_Information,
                 MainForm->strings->GetText(GameText_JukeboxIsNowViewed));
         }
@@ -1475,25 +1475,25 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
         }
         if (action == AC_GROUP)
         {
-            int cast_spell_id = DecodeNumber(packet.SubString(1, 2));
+            int group_spell_id = DecodeNumber(packet.SubString(1, 2));
             int group_caster_id = DecodeNumber(packet.SubString(3, 2));
             int group_spell_type;
-            group_spell_type = MainForm->skill_values->GetType(cast_spell_id);
+            group_spell_type = MainForm->skill_values->GetType(group_spell_id);
             if (!group_spell_type)
             {
-                int group_spell_graphic = MainForm->skill_values->GetGraphic(cast_spell_id);
+                int group_spell_graphic = MainForm->skill_values->GetGraphic(group_spell_id);
                 int group_heal_amount = DecodeNumber(packet.SubString(7, 2));
                 int group_caster_mana = DecodeNumber(packet.SubString(5, 2));
                 if (MainForm->net_client->GetPlayerId() == group_caster_id)
                 {
                     int group_stamina_left;
-                    group_stamina_left = MainForm->skill_values->GetSpCost(cast_spell_id);
+                    group_stamina_left = MainForm->skill_values->GetSpCost(group_spell_id);
                     group_stamina_left =
                         MainForm->animation->interface_controller->status->stamina - group_stamina_left;
                     MainForm->animation->interface_controller->status->SetMana(group_caster_mana);
                     MainForm->animation->interface_controller->status->SetStamina(group_stamina_left);
                 }
-                String group_spell_shout = MainForm->skill_values->GetShout(cast_spell_id);
+                String group_spell_shout = MainForm->skill_values->GetShout(group_spell_id);
                 MainForm->players->ShowTextLabel(group_caster_id, group_spell_shout, LabelColor_LightBlue, false, 10);
                 MainForm->players->StartSpellCast(group_caster_id, FacingDirection_Current);
                 packet.Delete(1, 8);
@@ -1577,11 +1577,11 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
         }
         if (action == AC_RESULT)
         {
-            int group_spell_id = DecodeNumber(packet.SubString(1, 2));
+            int cast_spell_id = DecodeNumber(packet.SubString(1, 2));
             int cast_new_health = DecodeNumber(packet.SubString(3, 2));
             int cast_new_mana = DecodeNumber(packet.SubString(5, 2));
             int cast_stamina_left;
-            cast_stamina_left = MainForm->skill_values->GetSpCost(group_spell_id);
+            cast_stamina_left = MainForm->skill_values->GetSpCost(cast_spell_id);
             cast_stamina_left = MainForm->animation->interface_controller->status->stamina - cast_stamina_left;
             if (cast_stamina_left < 0)
                 cast_stamina_left = 0;
@@ -1726,8 +1726,8 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
             int pk_killed = DecodeNumber(packet.SubString(10, 1));
             int pk_spell_id = DecodeNumber(packet.SubString(11, 2));
             int attack_spell_graphic = MainForm->skill_values->GetGraphic(pk_spell_id);
-            String attack_spell_shout = MainForm->skill_values->GetShout(pk_spell_id);
-            MainForm->players->ShowTextLabel(pk_caster_id, attack_spell_shout, LabelColor_LightBlue, false, 10);
+            String pk_shout = MainForm->skill_values->GetShout(pk_spell_id);
+            MainForm->players->ShowTextLabel(pk_caster_id, pk_shout, LabelColor_LightBlue, false, 10);
             MainForm->players->StartSpellCast(pk_caster_id, FacingDirection_Current);
             MainForm->players->StartEffect(pk_target_id, attack_spell_graphic - 1);
             MainForm->players->ShowDamage(pk_target_id, pk_damage, false);
@@ -1741,7 +1741,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
         }
         if (action == AC_SET)
         {
-            MainForm->animation->interface_controller->status->character_second_text = packet;
+            MainForm->animation->interface_controller->status->title = packet;
             MainForm->animation->interface_controller->status->MarkDirty();
         }
         if (action == AC_UPDATE)
@@ -2592,8 +2592,8 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
         }
         if (action == AC_RESULT)
         {
-            int inn_answer_value = DecodeNumber(packet.SubString(1, 1));
-            if (inn_answer_value <= 0)
+            int wrong_answer_count = DecodeNumber(packet.SubString(1, 1));
+            if (wrong_answer_count <= 0)
             {
                 MainForm->animation->game->ShowMessageBox(DialogButtons_Default, ConfirmAction_None,
                     MainForm->strings->GetText(GameText_RegistrationService2),
@@ -2603,7 +2603,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
             else
                 MainForm->animation->game->ShowMessageBox(DialogButtons_Default, ConfirmAction_None,
                     MainForm->strings->GetText(GameText_RegistrationService2),
-                    IntToStr(inn_answer_value) + " " + MainForm->strings->GetText(GameText_OfYourAnwersWere));
+                    IntToStr(wrong_answer_count) + " " + MainForm->strings->GetText(GameText_OfYourAnwersWere));
         }
         if (action == AC_OPEN)
         {
@@ -3026,11 +3026,11 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
                     LargeBoxKind_AcceptGuildJoinRequest,
                     MainForm->strings->GetDialogText(DialogText_JoinRequest, false), join_request_text);
             }
-            if (guild_reply == GuildReply_Unknown14)
+            if (guild_reply == GuildReply_NotPresent)
                 MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None,
                     MainForm->strings->GetDialogText(DialogText_RefusedRanking, false),
                     MainForm->strings->GetDialogText(DialogText_RecruiterNotFoundNeeds, true));
-            if (guild_reply == GuildReply_Unknown15)
+            if (guild_reply == GuildReply_AccountLow)
                 MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None,
                     MainForm->strings->GetDialogText(DialogText_AccountLow, false),
                     MainForm->strings->GetDialogText(DialogText_AccountLow, true));
@@ -3841,7 +3841,7 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
                     int withdraw_list_amount = DecodeNumber(packet.SubString(5 * withdraw_item_index + 3, 3));
                     MainForm->animation->locker->AddItem(withdraw_list_item_id, withdraw_list_amount);
                 }
-                MainForm->animation->locker->AdjustScroll();
+                MainForm->animation->locker->UpdateScrollThumb();
             }
             MainForm->redraw_needed = true;
         }
@@ -4281,12 +4281,12 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
         {
             MainForm->net_client->BeginTokens(packet, ByteToChar(TOKEN_BREAK_BYTE));
             String quest_dialog_header = MainForm->net_client->NextToken();
-            // The header: choices, two values the dialog sends back, the quest, then the session id.
+            // The header: choices, the npc's behaviour id, the quest, the session id, then the dialog id.
             int dialog_choice_count = DecodeNumber(quest_dialog_header.SubString(1, 1));
-            int dialog_echo_b = DecodeNumber(quest_dialog_header.SubString(2, 2));
+            int behavior_id = DecodeNumber(quest_dialog_header.SubString(2, 2));
             int quest_id = DecodeNumber(quest_dialog_header.SubString(4, 2));
             int quest_session_id = DecodeNumber(quest_dialog_header.SubString(6, 2));
-            int dialog_echo_a = DecodeNumber(quest_dialog_header.SubString(8, 2));
+            int dialog_id = DecodeNumber(quest_dialog_header.SubString(8, 2));
             int choice_index = 0;
             if (dialog_choice_count > 0)
             {
@@ -4329,8 +4329,8 @@ void PacketProcessor::DispatchPacket(int action, int family, String packet)
                 }
             } while (dialog_part.Length() > ENTRY_ID_LENGTH);
             MainForm->animation->dialog->quest_id = quest_id;
-            MainForm->animation->dialog->dialog_echo_b = dialog_echo_b;
-            MainForm->animation->dialog->dialog_echo_a = dialog_echo_a;
+            MainForm->animation->dialog->behavior_id = behavior_id;
+            MainForm->animation->dialog->dialog_id = dialog_id;
             MainForm->animation->dialog->ShowPage();
         }
         if (action == AC_LIST)
@@ -4469,12 +4469,12 @@ void PacketProcessor::ParseBook(String packet)
     String details = MainForm->net_client->NextToken();
     unsigned int book_player_id = DecodeNumber(details.SubString(1, 2));
     int class_id = DecodeNumber(details.SubString(3, 1));
-    int frame_row = DecodeNumber(details.SubString(4, 1));
+    int gender = DecodeNumber(details.SubString(4, 1));
     int admin_level = DecodeNumber(details.SubString(5, 1));
     int icon_kind = DecodeNumber(details.SubString(6, 1));
     String class_name = MainForm->class_values->GetName(class_id);
     class_name = MainForm->net_client->Capitalize(class_name);
-    MainForm->animation->book->Open(frame_row, player_name, home_name, partner_name, title,
+    MainForm->animation->book->Open(gender, player_name, home_name, partner_name, title,
         class_name, guild_name, guild_rank_name, icon_kind, admin_level);
     String entry;
     do
@@ -4499,7 +4499,7 @@ void PacketProcessor::ParsePaperdoll(String packet)
     String details = MainForm->net_client->NextToken();
     int player_id = DecodeNumber(details.SubString(1, 2));
     int class_id = DecodeNumber(details.SubString(3, 1));
-    int frame_row = DecodeNumber(details.SubString(4, 1));
+    int gender = DecodeNumber(details.SubString(4, 1));
     int admin_level = DecodeNumber(details.SubString(5, 1));
     int boots_item = DecodeNumber(details.SubString(6, 2));
     int accessory_item = DecodeNumber(details.SubString(8, 2));
@@ -4522,7 +4522,7 @@ void PacketProcessor::ParsePaperdoll(String packet)
         is_own_paperdoll = true;
     String class_name = MainForm->class_values->GetName(class_id);
     class_name = MainForm->net_client->Capitalize(class_name);
-    MainForm->animation->paperdoll->Open(frame_row, player_name, home_name, partner_name, title,
+    MainForm->animation->paperdoll->Open(gender, player_name, home_name, partner_name, title,
         class_name, guild_name, guild_rank_name, icon_kind, admin_level, is_own_paperdoll);
     MainForm->animation->paperdoll->SetBootsSlot(boots_item);
     MainForm->animation->paperdoll->SetAccessorySlot(accessory_item);
@@ -4587,7 +4587,7 @@ void PacketProcessor::ParseWelcomeCharacter(String packet)
 {
     MainForm->net_client->BeginTokens(packet, ByteToChar(TOKEN_BREAK_BYTE));
     MainForm->animation->interface_controller->status->character_name = MainForm->net_client->NextToken();
-    MainForm->animation->interface_controller->status->character_second_text = MainForm->net_client->NextToken();
+    MainForm->animation->interface_controller->status->title = MainForm->net_client->NextToken();
     MainForm->animation->interface_controller->status->guild_name = MainForm->net_client->NextToken();
     MainForm->animation->interface_controller->status->guild_rank_name = MainForm->net_client->NextToken();
     String character_data = MainForm->net_client->NextToken();
@@ -4634,10 +4634,10 @@ void PacketProcessor::ParseWelcomeCharacter(String packet)
     MainForm->animation->paperdoll->equipped_bracer1 = DecodeNumber(character_data.SubString(79, 2));
     MainForm->animation->paperdoll->equipped_bracer2 = DecodeNumber(character_data.SubString(81, 2));
     MainForm->animation->interface_controller->status->guild_rank = DecodeNumber(character_data.SubString(83, 1));
-    MainForm->animation->game->restricted_map_id = DecodeNumber(character_data.SubString(84, 2));
-    MainForm->animation->game->welcome_value_a = DecodeNumber(character_data.SubString(86, 2));
-    MainForm->animation->game->welcome_value_b = DecodeNumber(character_data.SubString(88, 1));
-    MainForm->animation->game->welcome_value_c = DecodeNumber(character_data.SubString(89, 1));
+    MainForm->animation->game->jail_map_id = DecodeNumber(character_data.SubString(84, 2));
+    MainForm->animation->game->rescue_map_id = DecodeNumber(character_data.SubString(86, 2));
+    MainForm->animation->game->rescue_x = DecodeNumber(character_data.SubString(88, 1));
+    MainForm->animation->game->rescue_y = DecodeNumber(character_data.SubString(89, 1));
     int low_rank_delay = DecodeNumber(character_data.SubString(90, 2));
     int middle_rank_delay = DecodeNumber(character_data.SubString(92, 2));
     int high_rank_delay = DecodeNumber(character_data.SubString(94, 2));
@@ -4698,7 +4698,7 @@ void PacketProcessor::ParseInventory(String packet)
     }
 }
 
-void Packetproces_UnusedLiterals1()
+void UnusedProcessorTexts()
 {
     "";
 }
@@ -4782,9 +4782,9 @@ void PacketProcessor::ParseOnlinePlayers(String packet)
     for (int i = 0; i < player_count; i++)
     {
         String name = MainForm->net_client->NextToken();
-        String second_token = MainForm->net_client->NextToken();
+        String title = MainForm->net_client->NextToken();
         String info_token = MainForm->net_client->NextToken();
-        int info_token_first_value = DecodeNumber(info_token.SubString(1, 1));
+        int level = DecodeNumber(info_token.SubString(1, 1));
         int player_icon_kind = DecodeNumber(info_token.SubString(2, 1));
         int class_id = DecodeNumber(info_token.SubString(3, 1));
         String class_name = MainForm->class_values->GetName(class_id);
@@ -4792,8 +4792,8 @@ void PacketProcessor::ParseOnlinePlayers(String packet)
         String guild_tag = info_token.SubString(4, 3);
         if (guild_tag == "0  " || guild_tag == "   " || guild_tag == "0" || guild_tag == "")
             guild_tag = "-";
-        MainForm->animation->interface_controller->player_list->AddPlayer(IntToStr(info_token_first_value),
-            player_icon_kind, name, second_token, guild_tag, class_name);
+        MainForm->animation->interface_controller->player_list->AddPlayer(IntToStr(level),
+            player_icon_kind, name, title, guild_tag, class_name);
     }
     MainForm->animation->interface_controller->player_list->ApplyFilter();
     MainForm->gfx->LoadPlayerlistPanel();
@@ -4855,7 +4855,7 @@ void PacketProcessor::ParseCharacterList(String packet)
             MainForm->players->SetDrawGroup(i + 999991, CharacterSlotState_Empty);
             MainForm->players->SetName(i + 999991, MainForm->net_client->Capitalize(character_name));
             MainForm->players->SetCharacterId(i + 999991, DecodeNumber(slot_data.SubString(1, 4)));
-            MainForm->players->SetDisplayNumber(i + 999991, DecodeNumber(slot_data[5]));
+            MainForm->players->SetLevel(i + 999991, DecodeNumber(slot_data[5]));
             MainForm->players->SetGender(i + 999991, DecodeNumber(slot_data[6]));
             MainForm->players->SetHairStyle(i + 999991, DecodeNumber(slot_data[7]));
             MainForm->players->SetHairColor(i + 999991, DecodeNumber(slot_data[8]));
@@ -4878,31 +4878,31 @@ DEFINE_ENCODE_NUMBER(PacketProcessor)
 unsigned int PacketProcessor::DecodeNumber(String encoded)
 {
     int digit;
-    int result = 0;
+    int value = 0;
     try
     {
         for (int i = 1; i <= encoded.Length(); i++)
         {
-            unsigned char quotient_real = encoded[i];
-            if (quotient_real == 254)
+            unsigned char raw_byte = encoded[i];
+            if (raw_byte == 254)
                 break;
-            digit = quotient_real;
+            digit = raw_byte;
             digit--;
             if (i == 1)
-                result += digit;
+                value += digit;
             if (i == 2)
-                result += NUMBER_ENCODING_BASE * digit;
+                value += NUMBER_ENCODING_BASE * digit;
             if (i == 3)
-                result += NUMBER_ENCODING_BASE_SQUARED * digit;
+                value += NUMBER_ENCODING_BASE_SQUARED * digit;
             if (i == 4)
-                result += digit * NUMBER_ENCODING_BASE_CUBED;
+                value += digit * NUMBER_ENCODING_BASE_CUBED;
         }
     }
     catch (...)
     {
-        result = 0;
+        value = 0;
     }
-    return result;
+    return value;
 }
 
 char PacketProcessor::ByteToChar(unsigned char value)

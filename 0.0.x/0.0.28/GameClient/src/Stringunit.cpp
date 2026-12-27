@@ -262,8 +262,8 @@ String StringContainer::UnscrambleString(int divisor, unsigned char *data_begin,
         {
             char current_char = byte_queue.front();
             byte_queue.pop();
-            unsigned char current_byte = current_char;
-            int char_code = current_byte;
+            unsigned char char_byte = current_char;
+            int char_code = char_byte;
             if (!(char_code % divisor_copy))
                 char_stack.push(current_char);
             else

@@ -146,7 +146,7 @@ struct GameGraphics
     void DrawPaperdollText();
     void LoadPaperdollBackground(int library, int resource_id);
     void LoadBookBackground(int library, int resource_id);
-    Windows::TRect GetMenuRowRect(int row);
+    Windows::TRect GetPopupItemRect(int row);
 };
 
 

@@ -17,8 +17,8 @@
 ReportController::ReportController()
 {
     int new_list;
-    int new_list_2;
-    int new_list_3;
+    int second_new_list;
+    int third_new_list;
     lines = new TStringList();
     line_values = new TStringList();
     unused_lines = new TStringList();
@@ -46,7 +46,7 @@ ReportController::~ReportController()
 {
 }
 
-void Ctrl_report_UnusedLiterals1()
+void UnusedReportTexts()
 {
     "#";
     "#";
@@ -209,7 +209,7 @@ void ReportController::MouseDown(int x, int y, int button)
             ShellExecuteA(Application->Handle, "open", url.c_str(), 0, 0, SW_SHOWMAXIMIZED);
             return;
         }
-        if (line == report_link_line)
+        if (line == link_line_indices[1])
         {
             MainForm->sfx->PlaySfx(SfxSound_Select);
             MainForm->animation->game->OpenInputForm(FormKind_ReportPlayer, 2, EditCharFilter_AlphanumericSpaces, 32,

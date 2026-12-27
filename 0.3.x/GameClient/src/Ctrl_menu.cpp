@@ -20,8 +20,8 @@ MenuController::MenuController()
     create_character_enabled = false;
     character_select_cooldown = 0;
     connect_for_create_account = 0;
-    connect_for_login = false;
     connect_for_recovery = false;
+    connect_for_login = false;
     create_account_button_hover = false;
     play_button_hover = false;
     credits_button_hover = false;
@@ -51,9 +51,9 @@ MenuController::MenuController()
     message_confirm_button_hover = false;
     form_ok_button_hover = false;
     form_cancel_button_hover = false;
-    confirm_ok_hover = false;
     login_ok_button_hover = false;
     login_cancel_button_hover = false;
+    forgot_password_hover = false;
     intro_finished = false;
     unused_value = 0;
     is_message_open = false;
@@ -84,7 +84,7 @@ MenuController::MenuController()
     hair_style_count = 20;
     map_needed = false;
     item_file_needed = false;
-    reserved_file_needed = 0;
+    guild_file_needed = 0;
     class_file_needed = false;
     npc_file_needed = false;
     skill_file_needed = false;
@@ -231,9 +231,9 @@ void MenuController::OpenTextWindow()
     first_slot_delete_hover = false;
     second_slot_delete_hover = false;
     third_slot_delete_hover = false;
-    confirm_ok_hover = false;
     login_ok_button_hover = false;
     login_cancel_button_hover = false;
+    forgot_password_hover = false;
 }
 
 // Adds text to the text window, cut at spaces into lines that fit its width.
@@ -332,9 +332,9 @@ void MenuController::ShowMessageBox(int kind, String title, String text)
     first_slot_delete_hover = false;
     second_slot_delete_hover = false;
     third_slot_delete_hover = false;
-    confirm_ok_hover = false;
     login_ok_button_hover = false;
     login_cancel_button_hover = false;
+    forgot_password_hover = false;
 }
 
 void MenuController::SetEnteringGame(char entering)
@@ -373,9 +373,9 @@ void MenuController::SetMapNeeded(char needed)
     map_needed = needed;
 }
 
-void MenuController::SetReservedFileNeeded(char needed)
+void MenuController::SetGuildFileNeeded(char needed)
 {
-    reserved_file_needed = needed;
+    guild_file_needed = needed;
 }
 
 void MenuController::SetClassFileNeeded(char needed)
@@ -403,9 +403,9 @@ char MenuController::IsMapNeeded()
     return map_needed;
 }
 
-char MenuController::IsReservedFileNeeded()
+char MenuController::IsGuildFileNeeded()
 {
-    return reserved_file_needed;
+    return guild_file_needed;
 }
 
 char MenuController::IsClassFileNeeded()

@@ -16,8 +16,8 @@ enum GuildReply
     GuildReply_RecruiterWrongGuild = 11,
     GuildReply_NotRecruiter = 12,
     GuildReply_JoinRequest = 13,
-    GuildReply_Unknown14 = 14,
-    GuildReply_Unknown15 = 15,
+    GuildReply_NotPresent = 14,
+    GuildReply_AccountLow = 15,
     GuildReply_Accepted = 16,
     GuildReply_NotFound = 17,
     GuildReply_Updated = 18,
@@ -55,11 +55,11 @@ enum PriestReply
 
 enum AccountReply
 {
-    AccountReply_NameDialog24 = 1,
-    AccountReply_NameDialog25 = 2,
+    AccountReply_Exists = 1,
+    AccountReply_NotApproved = 2,
     AccountReply_Created = 3,
-    AccountReply_FieldsDialog27 = 5,
-    AccountReply_ResetDialog28 = 6,
+    AccountReply_ChangeFailed = 5,
+    AccountReply_Changed = 6,
     AccountReply_Disconnect = 7,
     AccountReply_WrongPin = 8,
     AccountReply_SessionBase = 10
@@ -76,10 +76,10 @@ enum AppearanceChange
 
 enum CharacterReply
 {
-    CharacterReply_RetryDialog31 = 1,
-    CharacterReply_ClosedDialog32 = 2,
-    CharacterReply_Unknown3 = 3,
-    CharacterReply_RetryDialog33 = 4,
+    CharacterReply_Exists = 1,
+    CharacterReply_Full = 2,
+    CharacterReply_FullRequest = 3,
+    CharacterReply_NotApproved = 4,
     CharacterReply_Created = 5,
     CharacterReply_ListChanged = 6,
     CharacterReply_SessionBase = 10
@@ -87,11 +87,11 @@ enum CharacterReply
 
 enum LoginReply
 {
-    LoginReply_FailedDialog21 = 1,
-    LoginReply_FailedDialog22 = 2,
+    LoginReply_WrongUser = 1,
+    LoginReply_WrongUserPassword = 2,
     LoginReply_Ok = 3,
     LoginReply_Banned = 4,
-    LoginReply_RefusedDialog23 = 5,
+    LoginReply_LoggedIn = 5,
     LoginReply_RetryLater = 6,
     LoginReply_LookupsRefused = 7,
     LoginReply_ServerBusy = 8
@@ -101,8 +101,8 @@ enum WelcomeReply
 {
     WelcomeReply_FileCheck = 1,
     WelcomeReply_EnterGame = 2,
-    WelcomeReply_RejectedDialog19 = 3,
-    WelcomeReply_RejectedDialog20 = 4
+    WelcomeReply_ServerBusy = 3,
+    WelcomeReply_LoggedIn = 4
 };
 #define CHAT_COLOR_DEFAULT 0
 #define CHAT_COLOR_PRIVATE 1
@@ -133,7 +133,7 @@ struct PacketProcessor
     void ParseOnlinePlayers(String packet);
     void ParsePartyMembers(String packet);
     void ParseCharacterList(String packet);
-    String EncodeNumber(unsigned int value, int min_length);
+    String EncodeNumber(unsigned int value, int width);
     unsigned int DecodeNumber(String encoded);
     char ByteToChar(unsigned char value);
 };

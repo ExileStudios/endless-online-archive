@@ -78,7 +78,7 @@ struct FileController
     String GetEffectSoundPath(int file_number);
     String GetAmbientSoundPath(int file_number);
     String GetInstrumentSoundPath(int instrument);
-    String GetJukeboxPath(int file_number);
+    String GetJukeboxMusicPath(int file_number);
     String GetMusicPath(int file_number);
     String PadFileNumber(int file_number);
     String GetDataFilePath(int file_number);

@@ -24,7 +24,7 @@ Npc::Npc(int map_index)
     effect_frame = 0;
     effect_id = SpellEffect_None;
     dying = false;
-    killed_by_hit = false;
+    killed_by_player = false;
     death_countdown = 0;
     label_shown = false;
     idle_frame = 0;
@@ -67,7 +67,7 @@ Npc::Npc(int map_index, int record_id, int graphic_id, String display_name, int 
     attack_start = false;
     attacking = false;
     dying = false;
-    killed_by_hit = false;
+    killed_by_player = false;
     death_countdown = 0;
     out_of_range = true;
     graphics_pending = false;

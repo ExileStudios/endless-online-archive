@@ -23,7 +23,7 @@ struct MenuGraphics
     TDx_DrawSurface *wide_buttons;
     TDx_DrawSurface *small_buttons;
     TDx_DrawSurface *lower_panel;
-    TDx_DrawSurface *checkbox_sheet;
+    TDx_DrawSurface *forgot_password_sheet;
     TDx_DrawSurface *form_sheet;
     TDx_DrawSurface *upper_panel;
     TDx_DrawSurface *key_sheet;
@@ -84,7 +84,7 @@ struct MenuGraphics
     TRect GetSmallButtonRect(int button, int state);
     TRect GetCornerButtonRect(int state);
     TRect GetArrowRect(int arrow);
-    TRect GetCheckboxRect(int checked);
+    TRect GetForgotPasswordRect(int lit);
     bool LoadSurface(TDx_DrawSurface *surface, int library, int resource_id);
     void LoadBackground(int library, int resource_id);
     void LoadScrollIcons(int library, int resource_id);
@@ -92,7 +92,7 @@ struct MenuGraphics
     void LoadUpperPanel(int library, int resource_id);
     void LoadKeySheet(int library, int resource_id);
     void LoadLowerPanel(int library, int resource_id);
-    void LoadCheckboxSheet(int library, int resource_id);
+    void LoadForgotPasswordSheet(int library, int resource_id);
     void LoadFormSheet(int library, int resource_id);
     void LoadSlotFrame(int library, int resource_id);
     void LoadArtwork(int library, int resource_id);

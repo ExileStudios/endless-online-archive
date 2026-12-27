@@ -494,12 +494,12 @@ void AnimationController::UpdateIntroAndDelays()
             {
                 if (GetScreenMode() == ScreenMode_Menu && GetSubState() == MenuScreen_CreateAccount)
                 {
-                    MainForm->net_client->sender->SendAccountCreate(account_name, account_password, account_detail_a,
-                        account_detail_b, account_email);
+                    MainForm->net_client->sender->SendAccountCreate(account_name, account_password, account_real_name,
+                        account_location, account_email);
                     account_name = "";
                     account_password = "";
-                    account_detail_a = "";
-                    account_detail_b = "";
+                    account_real_name = "";
+                    account_location = "";
                     account_email = "";
                     menu->is_message_open = false;
                 }

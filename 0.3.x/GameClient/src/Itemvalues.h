@@ -22,7 +22,7 @@ struct ItemValues
     int received_part_count;
     char is_loaded;
     bool has_bad_record;
-    bool header_read;
+    bool file_missing;
     String file_name;
     String file_path;
     int records_read;
@@ -30,7 +30,7 @@ struct ItemValues
     int checksum_high;
     int checksum_low;
     int record_count;
-    String data;
+    String file_text;
     int read_position;
     vector<ItemValue *> records;
     vector<PubfileHeader *> headers;
@@ -66,7 +66,7 @@ struct ItemValues
     void ClearHeaders();
     void ClearFileParts();
     char ReadByte();
-    int DecodeNumber(unsigned char encoded);
+    int DecodeNumber(unsigned char byte_count);
 };
 
 #endif

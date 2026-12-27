@@ -83,9 +83,9 @@ struct Config
     String TrimSpaces(String text);
     void SetFullscreen(char enabled);
     void SetUseBitBltDraw(char use_bit_blt);
-    void SetMusicEnabled(int enabled);
-    void SetSoundVolume(int enabled);
-    void SetScale(int count);
+    void SetMusicVolume(int volume);
+    void SetSoundVolume(int volume);
+    void SetScale(int new_scale);
     void SetExtendedTooltip(bool value);
     void SetElementalIcons(bool enabled);
     void SetMinimapMode(int mode);

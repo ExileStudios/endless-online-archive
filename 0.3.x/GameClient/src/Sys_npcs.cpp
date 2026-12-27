@@ -516,8 +516,8 @@ void Npcs::Animate()
                 {
                     if (!(*reverse_it)->label_shown)
                     {
-                        NpcValue *npc_name = MainForm->npc_values->GetNpc((*reverse_it)->npc_id - 1);
-                        MainForm->gfx->sprites->ShowNameLabel(npc_name->name, LabelColor_White, npc_name->element);
+                        NpcValue *npc_value = MainForm->npc_values->GetNpc((*reverse_it)->npc_id - 1);
+                        MainForm->gfx->sprites->ShowNameLabel(npc_value->name, LabelColor_White, npc_value->element);
                         (*reverse_it)->label_shown = true;
                         MainForm->redraw_needed = true;
                     }
@@ -659,17 +659,17 @@ bool Npcs::HasNpcAt(int x, int y)
 }
 
 // Starts the npc's death for nine ticks, noting whether a hit killed it.
-void Npcs::KillNpc(int index, int damage)
+void Npcs::KillNpc(int index, int killer_id)
 {
     for (vector<Npc *>::iterator it = npcs.begin(); it != npcs.end(); it++)
     {
         if (index == (*it)->index)
         {
             (*it)->dying = true;
-            if (damage > 0)
-                (*it)->killed_by_hit = true;
-            if (damage <= 0)
-                (*it)->killed_by_hit = false;
+            if (killer_id > 0)
+                (*it)->killed_by_player = true;
+            if (killer_id <= 0)
+                (*it)->killed_by_player = false;
             (*it)->death_countdown = 9;
             break;
         }
@@ -838,7 +838,7 @@ void Npcs::SortByPosition()
 // Adds an npc to the list, or moves the one of that index, keeping the list in drawing order by position.
 void Npcs::AddNpc(int index, int npc_id, int graphic, String name, int x, int y, int direction)
 {
-    char is_new = true;
+    char is_behind = true;
     short insert_at = 0;
     for (vector<Npc *>::iterator it = npcs.begin(); it < npcs.end(); it++)
     {
@@ -868,19 +868,19 @@ void Npcs::AddNpc(int index, int npc_id, int graphic, String name, int x, int y,
             }
             return;
         }
-        if (is_new)
+        if (is_behind)
         {
             if (y <= (*it)->y)
             {
                 if ((*it)->y == y)
                 {
                     if ((*it)->x >= x)
-                        is_new = false;
+                        is_behind = false;
                 }
                 else
-                    is_new = false;
+                    is_behind = false;
             }
-            if (is_new)
+            if (is_behind)
                 insert_at++;
         }
     }

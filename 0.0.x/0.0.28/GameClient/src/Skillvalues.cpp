@@ -127,7 +127,7 @@ void SkillValues::Load()
     int file_number;
     int loaded_count;
     int record_total;
-    int hFile;
+    int file_handle;
     if (!is_loaded)
     {
         file_number = 1;
@@ -145,12 +145,12 @@ void SkillValues::Load()
             {
                 DWORD file_size;
                 char *buffer;
-                hFile = FileOpen(file_path.c_str(), fmOpenRead);
-                file_size = FileSeek(hFile, 0, 2);
-                FileSeek(hFile, 0, 0);
+                file_handle = FileOpen(file_path.c_str(), fmOpenRead);
+                file_size = FileSeek(file_handle, 0, 2);
+                FileSeek(file_handle, 0, 0);
                 buffer = new char[file_size + 1];
-                FileRead(hFile, buffer, file_size);
-                FileClose(hFile);
+                FileRead(file_handle, buffer, file_size);
+                FileClose(file_handle);
                 file_text = buffer;
                 file_text.SetLength(file_size);
                 delete[] buffer;
@@ -210,7 +210,7 @@ void SkillValues::Load()
             }
             catch (...)
             {
-                FileClose(hFile);
+                FileClose(file_handle);
                 is_loaded = false;
             }
             file_number++;
@@ -222,33 +222,33 @@ void SkillValues::Load()
 // Writes one part of the skill file as the server sent it.
 void SkillValues::SaveFilePart(int part_number, String data)
 {
-    String lpFileName = file_prefix;
+    String part_path = file_prefix;
     if (part_number < 10)
-        lpFileName = lpFileName + "00" + IntToStr(part_number) + ".esf";
+        part_path = part_path + "00" + IntToStr(part_number) + ".esf";
     else
-        lpFileName = lpFileName + "0" + IntToStr(part_number) + ".esf";
-    std::ofstream handle;
-    handle.open(lpFileName.c_str(), std::ios::binary);
-    handle << data.c_str();
-    handle.close();
+        part_path = part_path + "0" + IntToStr(part_number) + ".esf";
+    std::ofstream file;
+    file.open(part_path.c_str(), std::ios::binary);
+    file << data.c_str();
+    file.close();
 }
 
 // Deletes the skill part files from 001 up to the first one missing, 100 at most.
 void SkillValues::DeleteFiles()
 {
     char file_found = true;
-    String lpFileName;
+    String part_path;
     try
     {
         for (int i = 1; i <= 100 && file_found; i++)
         {
-            lpFileName = file_prefix;
+            part_path = file_prefix;
             if (i < 10)
-                lpFileName = lpFileName + "00" + IntToStr(i) + ".esf";
+                part_path = part_path + "00" + IntToStr(i) + ".esf";
             else
-                lpFileName = lpFileName + "0" + IntToStr(i) + ".esf";
-            if (!access(lpFileName.c_str(), 0))
-                remove(lpFileName.c_str());
+                part_path = part_path + "0" + IntToStr(i) + ".esf";
+            if (!access(part_path.c_str(), 0))
+                remove(part_path.c_str());
             else
                 file_found = false;
         }
@@ -268,40 +268,40 @@ void SkillValues::AddSkill(int skill_id, String name, String shout, short icon, 
     short bonus_str, short bonus_int, short bonus_wis,
     short bonus_agi, short bonus_con, short bonus_cha)
 {
-    SkillValue handle(skill_id);
-    handle.name = name;
-    handle.shout = shout;
-    handle.icon = icon;
-    handle.graphic = graphic;
-    handle.max_level = max_level;
-    handle.tp_cost = tp_cost;
-    handle.sp_cost = sp_cost;
-    handle.cast_time = cast_time;
-    handle.category = category;
-    handle.spare_byte = spare_byte;
-    handle.type = type;
-    handle.element = element;
-    handle.element_power = element_power;
-    handle.target_restriction = target_restriction;
-    handle.target_type = target_type;
-    handle.target_time = target_time;
-    handle.area = area;
-    handle.min_damage = min_damage;
-    handle.max_damage = max_damage;
-    handle.accuracy = accuracy;
-    handle.evade = evade;
-    handle.armor = armor;
-    handle.return_damage = return_damage;
-    handle.hp_heal = hp_heal;
-    handle.tp_heal = tp_heal;
-    handle.sp_heal = sp_heal;
-    handle.bonus_str = bonus_str;
-    handle.bonus_int = bonus_int;
-    handle.bonus_wis = bonus_wis;
-    handle.bonus_agi = bonus_agi;
-    handle.bonus_con = bonus_con;
-    handle.bonus_cha = bonus_cha;
-    records.insert(records.end(), handle);
+    SkillValue skill(skill_id);
+    skill.name = name;
+    skill.shout = shout;
+    skill.icon = icon;
+    skill.graphic = graphic;
+    skill.max_level = max_level;
+    skill.tp_cost = tp_cost;
+    skill.sp_cost = sp_cost;
+    skill.cast_time = cast_time;
+    skill.category = category;
+    skill.spare_byte = spare_byte;
+    skill.type = type;
+    skill.element = element;
+    skill.element_power = element_power;
+    skill.target_restriction = target_restriction;
+    skill.target_type = target_type;
+    skill.target_time = target_time;
+    skill.area = area;
+    skill.min_damage = min_damage;
+    skill.max_damage = max_damage;
+    skill.accuracy = accuracy;
+    skill.evade = evade;
+    skill.armor = armor;
+    skill.return_damage = return_damage;
+    skill.hp_heal = hp_heal;
+    skill.tp_heal = tp_heal;
+    skill.sp_heal = sp_heal;
+    skill.bonus_str = bonus_str;
+    skill.bonus_int = bonus_int;
+    skill.bonus_wis = bonus_wis;
+    skill.bonus_agi = bonus_agi;
+    skill.bonus_con = bonus_con;
+    skill.bonus_cha = bonus_cha;
+    records.insert(records.end(), skill);
 }
 
 DEFINE_CLEAR(SkillValues)

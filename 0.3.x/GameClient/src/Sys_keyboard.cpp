@@ -53,7 +53,7 @@ KeyBoard::KeyBoard()
     key_delay = 0;
     menu_enter_wait = 0;
     enter_wait = 0;
-    grid_enter_wait = 0;
+    grid_key_wait = 0;
     walk_key_held = false;
     wasd_key_used = false;
     attack_key_used = false;
@@ -80,8 +80,8 @@ char KeyBoard::WasDeletePressed()
 // turn; any failure lets go of the modifier keys.
 void KeyBoard::PollKeyboard()
 {
-    if (grid_enter_wait > 0)
-        grid_enter_wait--;
+    if (grid_key_wait > 0)
+        grid_key_wait--;
     if (!MainForm->isActive())
         return;
     try
@@ -320,32 +320,32 @@ bool KeyBoard::HandleMenuKeys()
             if ((MainForm->DIKeyboardState1->Keys[DIK_RETURN] & 0x80) != 0)
             {
                 unhandled = false;
-                if (grid_enter_wait <= 0)
+                if (grid_key_wait <= 0)
                 {
-                    grid_enter_wait = 24;
+                    grid_key_wait = 24;
                     MainForm->animation->menu->AddSelectedLetter();
                 }
                 else
-                    grid_enter_wait = 24;
+                    grid_key_wait = 24;
             }
             if ((MainForm->DIKeyboardState1->Keys[DIK_BACK] & 0x80) != 0)
             {
                 unhandled = false;
-                if (grid_enter_wait <= 0)
+                if (grid_key_wait <= 0)
                 {
-                    grid_enter_wait = 24;
+                    grid_key_wait = 24;
                     MainForm->sfx->PlaySfx(SfxSound_Send);
                     MainForm->animation->menu->DeleteLastLetter();
                 }
                 else
-                    grid_enter_wait = 24;
+                    grid_key_wait = 24;
             }
             if ((MainForm->DIKeyboardState1->Keys[DIK_LEFT] & 0x80) != 0)
             {
                 unhandled = false;
-                if (grid_enter_wait <= 0)
+                if (grid_key_wait <= 0)
                 {
-                    grid_enter_wait = 16;
+                    grid_key_wait = 16;
                     if (MainForm->animation->menu->grid_column > 0)
                     {
                         MainForm->sfx->PlaySfx(SfxSound_ItemPickup);
@@ -357,9 +357,9 @@ bool KeyBoard::HandleMenuKeys()
             if ((MainForm->DIKeyboardState1->Keys[DIK_RIGHT] & 0x80) != 0)
             {
                 unhandled = false;
-                if (grid_enter_wait <= 0)
+                if (grid_key_wait <= 0)
                 {
-                    grid_enter_wait = 16;
+                    grid_key_wait = 16;
                     if (MainForm->animation->menu->grid_column < 5)
                     {
                         MainForm->sfx->PlaySfx(SfxSound_ItemPickup);
@@ -371,9 +371,9 @@ bool KeyBoard::HandleMenuKeys()
             if ((MainForm->DIKeyboardState1->Keys[DIK_UP] & 0x80) != 0)
             {
                 unhandled = false;
-                if (grid_enter_wait <= 0)
+                if (grid_key_wait <= 0)
                 {
-                    grid_enter_wait = 16;
+                    grid_key_wait = 16;
                     if (MainForm->animation->menu->grid_row > 0)
                     {
                         MainForm->sfx->PlaySfx(SfxSound_ItemPickup);
@@ -385,9 +385,9 @@ bool KeyBoard::HandleMenuKeys()
             if ((MainForm->DIKeyboardState1->Keys[DIK_DOWN] & 0x80) != 0)
             {
                 unhandled = false;
-                if (grid_enter_wait <= 0)
+                if (grid_key_wait <= 0)
                 {
-                    grid_enter_wait = 16;
+                    grid_key_wait = 16;
                     if (MainForm->animation->menu->grid_row < 5)
                     {
                         MainForm->sfx->PlaySfx(SfxSound_ItemPickup);
@@ -436,7 +436,7 @@ bool KeyBoard::HandleMenuKeys()
                 MainForm->edits->caret_enabled = false;
             }
             if (unhandled)
-                grid_enter_wait = 0;
+                grid_key_wait = 0;
         }
     }
     catch (...)
@@ -756,7 +756,6 @@ bool KeyBoard::HandleGameKeys()
             walk_key_held = UpdateWalkDirection();
         }
         // F1 to F8 use the hotkey in that column: the first row, or the second with Shift or Alt.
-        // F1 to F8 use the spell in that column, from the second row with Shift.
         if ((MainForm->DIKeyboardState1->Keys[DIK_F1] & 0x80) != 0)
         {
             if (TakeKeyRepeat(61))
@@ -1440,7 +1439,7 @@ bool KeyBoard::HandleEditKeys()
                     MainForm->edits->Clear();
                     MainForm->net_client->login_failure_count = 0;
                     MainForm->gfx->LoadPasswordScreen();
-                    MainForm->keyboard->grid_enter_wait = 24;
+                    MainForm->keyboard->grid_key_wait = 24;
                     MainForm->animation->SetSubState(MenuScreen_PasswordGrid);
                     if (MainForm->animation->menu->retry_ticks > 0)
                     {

@@ -202,7 +202,7 @@ public:
     bool animation_tick_due;
     bool present_pending;
     char keyboard_acquired;
-    TTimeStamp start_time;
+    TTimeStamp start_stamp;
     int time_value_a;
     int time_value_b;
 
@@ -232,7 +232,7 @@ GraphicSize Class::LoadSurface(int library, int resource_id) \
 { \
     GraphicSize size; \
     HDC dc; \
-    HDC CompatibleDC; \
+    HDC compatible_dc; \
     size.width = -1; \
     MainForm->resource_bitmap->Width = 0; \
     MainForm->resource_bitmap->Height = 0; \
@@ -276,13 +276,13 @@ GraphicSize Class::LoadSurface(int library, int resource_id) \
     } \
     else \
     { \
-        CompatibleDC = CreateCompatibleDC(0); \
-        SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle); \
+        compatible_dc = CreateCompatibleDC(0); \
+        SelectObject(compatible_dc, MainForm->resource_bitmap->Handle); \
         if (surface->GetDC(&dc)) \
         { \
             try \
             { \
-                BitBlt(dc, 0, 0, size.width, size.height, CompatibleDC, 0, 0, SRCCOPY); \
+                BitBlt(dc, 0, 0, size.width, size.height, compatible_dc, 0, 0, SRCCOPY); \
             } \
             catch (...) \
             { \
@@ -292,7 +292,7 @@ GraphicSize Class::LoadSurface(int library, int resource_id) \
             } \
             surface->ReleaseDC(dc); \
         } \
-        DeleteDC(CompatibleDC); \
+        DeleteDC(compatible_dc); \
     } \
     if (size.width > 0) \
         surface->SetColorKey(DDCKEY_SRCBLT, color_key); \
@@ -306,7 +306,7 @@ GraphicSize Class::LoadSurface(HMODULE library, int resource_id) \
 { \
     GraphicSize size; \
     HDC dc; \
-    HDC CompatibleDC; \
+    HDC compatible_dc; \
     size.width = -1; \
     MainForm->resource_bitmap->Width = 0; \
     MainForm->resource_bitmap->Height = 0; \
@@ -350,13 +350,13 @@ GraphicSize Class::LoadSurface(HMODULE library, int resource_id) \
     } \
     else \
     { \
-        CompatibleDC = CreateCompatibleDC(0); \
-        SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle); \
+        compatible_dc = CreateCompatibleDC(0); \
+        SelectObject(compatible_dc, MainForm->resource_bitmap->Handle); \
         if (surface->GetDC(&dc)) \
         { \
             try \
             { \
-                BitBlt(dc, 0, 0, size.width, size.height, CompatibleDC, 0, 0, SRCCOPY); \
+                BitBlt(dc, 0, 0, size.width, size.height, compatible_dc, 0, 0, SRCCOPY); \
             } \
             catch (...) \
             { \
@@ -366,7 +366,7 @@ GraphicSize Class::LoadSurface(HMODULE library, int resource_id) \
             } \
             surface->ReleaseDC(dc); \
         } \
-        DeleteDC(CompatibleDC); \
+        DeleteDC(compatible_dc); \
     } \
     return size; \
 }
@@ -482,7 +482,7 @@ GraphicSize Class::LoadItemSlot(HMODULE library, int resource_id) \
 { \
     GraphicSize size; \
     HDC dc; \
-    HDC CompatibleDC; \
+    HDC compatible_dc; \
     size.width = -1; \
     MainForm->resource_bitmap->Width = 0; \
     MainForm->resource_bitmap->Height = 0; \
@@ -526,13 +526,13 @@ GraphicSize Class::LoadItemSlot(HMODULE library, int resource_id) \
     } \
     else \
     { \
-        CompatibleDC = CreateCompatibleDC(0); \
-        SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle); \
+        compatible_dc = CreateCompatibleDC(0); \
+        SelectObject(compatible_dc, MainForm->resource_bitmap->Handle); \
         if (item_slot_surface->GetDC(&dc)) \
         { \
             try \
             { \
-                BitBlt(dc, 0, 0, size.width, size.height, CompatibleDC, 0, 0, SRCCOPY); \
+                BitBlt(dc, 0, 0, size.width, size.height, compatible_dc, 0, 0, SRCCOPY); \
             } \
             catch (...) \
             { \
@@ -542,7 +542,7 @@ GraphicSize Class::LoadItemSlot(HMODULE library, int resource_id) \
             } \
             item_slot_surface->ReleaseDC(dc); \
         } \
-        DeleteDC(CompatibleDC); \
+        DeleteDC(compatible_dc); \
     } \
     if (size.width > 0) \
         item_slot_surface->SetColorKey(DDCKEY_SRCBLT, color_key); \
@@ -556,7 +556,7 @@ GraphicSize Class::LoadBackground(HMODULE library, int resource_id) \
 { \
     GraphicSize size; \
     HDC dc; \
-    HDC CompatibleDC; \
+    HDC compatible_dc; \
     size.width = -1; \
     MainForm->resource_bitmap->Width = 0; \
     MainForm->resource_bitmap->Height = 0; \
@@ -600,13 +600,13 @@ GraphicSize Class::LoadBackground(HMODULE library, int resource_id) \
     } \
     else \
     { \
-        CompatibleDC = CreateCompatibleDC(0); \
-        SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle); \
+        compatible_dc = CreateCompatibleDC(0); \
+        SelectObject(compatible_dc, MainForm->resource_bitmap->Handle); \
         if (background_surface->GetDC(&dc)) \
         { \
             try \
             { \
-                BitBlt(dc, 0, 0, size.width, size.height, CompatibleDC, 0, 0, SRCCOPY); \
+                BitBlt(dc, 0, 0, size.width, size.height, compatible_dc, 0, 0, SRCCOPY); \
             } \
             catch (...) \
             { \
@@ -616,7 +616,7 @@ GraphicSize Class::LoadBackground(HMODULE library, int resource_id) \
             } \
             background_surface->ReleaseDC(dc); \
         } \
-        DeleteDC(CompatibleDC); \
+        DeleteDC(compatible_dc); \
     } \
     return size; \
 }

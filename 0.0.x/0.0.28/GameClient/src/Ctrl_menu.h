@@ -121,7 +121,7 @@ struct MenuController
     char is_entering_game;
     char map_needed;
     char item_file_needed;
-    char reserved_file_needed;
+    char guild_file_needed;
     char class_file_needed;
     char npc_file_needed;
     char skill_file_needed;
@@ -140,13 +140,13 @@ struct MenuController
     void StartRequestDelay();
     bool IsRequestDelayDone();
     void SetMapNeeded(char needed);
-    void SetReservedFileNeeded(char needed);
+    void SetGuildFileNeeded(char needed);
     void SetClassFileNeeded(char needed);
     void SetItemFileNeeded(char needed);
     void SetNpcFileNeeded(char needed);
     void SetSkillFileNeeded(char needed);
     char IsMapNeeded();
-    char IsReservedFileNeeded();
+    char IsGuildFileNeeded();
     char IsClassFileNeeded();
     char IsItemFileNeeded();
     char IsNpcFileNeeded();

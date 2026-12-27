@@ -77,8 +77,8 @@ struct AnimationController
 {
     String account_name;
     String account_password;
-    String account_detail_a;
-    String account_detail_b;
+    String account_real_name;
+    String account_location;
     String account_email;
     unsigned char name_max_length;
     InterfaceController *interface_controller;

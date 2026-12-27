@@ -43,9 +43,9 @@ ChatController::ChatController()
     group_colors = new TStringList();
     group_icons = new TStringList();
     group_senders = new TStringList();
+    group_indents = new TStringList();
     private_lines[0] = new TStringList();
     private_lines[1] = new TStringList();
-    private_lines[2] = new TStringList();
     private_colors[0] = new TStringList();
     private_colors[1] = new TStringList();
     private_indents[0] = new TStringList();
@@ -98,7 +98,7 @@ void ChatController::ClosePrivateTab(int tab)
     if (tab == 1)
     {
         first_private_name = "";
-        private_lines[1]->Clear();
+        private_lines[0]->Clear();
         private_colors[0]->Clear();
         private_indents[0]->Clear();
         scroll_offsets[0] = 0;
@@ -113,7 +113,7 @@ void ChatController::ClosePrivateTab(int tab)
     if (tab == 2)
     {
         second_private_name = "";
-        private_lines[2]->Clear();
+        private_lines[1]->Clear();
         private_colors[1]->Clear();
         private_indents[1]->Clear();
         scroll_offsets[1] = 0;
@@ -156,9 +156,9 @@ void ChatController::ResetChat()
     group_colors->Clear();
     group_icons->Clear();
     group_senders->Clear();
+    group_indents->Clear();
     private_lines[0]->Clear();
     private_lines[1]->Clear();
-    private_lines[2]->Clear();
     private_colors[0]->Clear();
     private_colors[1]->Clear();
     private_indents[0]->Clear();
@@ -215,7 +215,7 @@ void ChatController::ScrollUp()
     int line_count;
     tab = active_tab;
     if (tab <= 2)
-        line_count = private_lines[tab]->Count;
+        line_count = private_lines[tab - 1]->Count;
     if (active_tab == 3)
         line_count = local_lines->Count;
     if (active_tab == 4)
@@ -244,7 +244,7 @@ void ChatController::ScrollDown()
     int line_count;
     tab = active_tab;
     if (tab <= 2)
-        line_count = private_lines[tab]->Count;
+        line_count = private_lines[tab - 1]->Count;
     if (active_tab == 3)
         line_count = local_lines->Count;
     if (active_tab == 4)
@@ -280,7 +280,7 @@ void ChatController::DragScrollbar(int mouse_y)
         if (thumb_position > 50)
             thumb_position = 50;
         if (active_tab <= 2)
-            line_count = private_lines[active_tab]->Count;
+            line_count = private_lines[active_tab - 1]->Count;
         if (active_tab == 3)
             line_count = local_lines->Count;
         if (active_tab == 4)
@@ -349,14 +349,14 @@ void ChatController::AddPrivateMessage(int tab_index, int color, String sender, 
     int line_start = 0;
     int j = 0;
     text = sender + "  " + text;
-    if (private_lines[tab_index + 1]->Count > 100)
+    if (private_lines[tab_index]->Count > 100)
     {
         do
         {
-            private_lines[tab_index + 1]->Delete(0);
+            private_lines[tab_index]->Delete(0);
             private_colors[tab_index]->Delete(0);
             private_indents[tab_index]->Delete(0);
-        } while (private_lines[tab_index + 1]->Count > 100);
+        } while (private_lines[tab_index]->Count > 100);
     }
     int wrap_width = 420;
     int line_count;
@@ -421,7 +421,7 @@ void ChatController::AddPrivateMessage(int tab_index, int color, String sender, 
             for (int line_index = 0; line_index < line_count; line_index++)
             {
                 private_colors[tab_index]->Add(IntToStr(color));
-                private_lines[tab_index + 1]->Add(wrapped_lines[line_index]);
+                private_lines[tab_index]->Add(wrapped_lines[line_index]);
                 if (line_index)
                     private_indents[tab_index]->Add(IntToStr(name_width));
                 else
@@ -437,13 +437,13 @@ void ChatController::AddPrivateMessage(int tab_index, int color, String sender, 
     // Stays at the bottom while auto scroll is on or the thumb is down.
     if (auto_scroll || !auto_scroll && scrollbar_positions[tab_index] == 50)
     {
-        if (private_lines[tab_index + 1]->Count > 7)
-            scroll_offsets[tab_index] = private_lines[tab_index + 1]->Count - 7;
+        if (private_lines[tab_index]->Count > 7)
+            scroll_offsets[tab_index] = private_lines[tab_index]->Count - 7;
         else
             scroll_offsets[tab_index] = 0;
         scrollbar_positions[tab_index] = 50;
     }
-    else if (scroll_offsets[tab_index] > 0 && private_lines[tab_index + 1]->Count >= 100)
+    else if (scroll_offsets[tab_index] > 0 && private_lines[tab_index]->Count >= 100)
     {
         scroll_offsets[tab_index]--;
         if (scroll_offsets[tab_index] == 0)
@@ -601,7 +601,7 @@ void ChatController::AddGroupMessage(int icon, int color, String sender, String 
             group_colors->Delete(0);
             group_icons->Delete(0);
             group_senders->Delete(0);
-            private_lines[0]->Delete(0);
+            group_indents->Delete(0);
         } while (group_lines->Count > MAX_CHAT_LINES);
     }
     int wrap_width = 420;
@@ -671,12 +671,12 @@ void ChatController::AddGroupMessage(int icon, int color, String sender, String 
                 if (line_index)
                 {
                     group_icons->Add(String(-1));
-                    private_lines[0]->Add(IntToStr(name_width));
+                    group_indents->Add(IntToStr(name_width));
                 }
                 else
                 {
                     group_icons->Add(IntToStr(icon));
-                    private_lines[0]->Add("0");
+                    group_indents->Add("0");
                 }
             }
             MainForm->draw_canvas->Handle = 0;

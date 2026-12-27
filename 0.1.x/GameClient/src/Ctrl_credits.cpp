@@ -91,17 +91,17 @@ void CreditsController::LoadCredits()
 {
     int file_size;
     char *buffer;
-    int h_file;
+    int file_handle;
     String file_text;
     TStringList *lines = new TStringList();
     try
     {
-        h_file = FileOpen(MainForm->strings->GetDataFilePath(DataFile_Credits), fmOpenRead);
-        file_size = FileSeek(h_file, 0, 2);
-        FileSeek(h_file, 0, 0);
+        file_handle = FileOpen(MainForm->strings->GetDataFilePath(DataFile_Credits), fmOpenRead);
+        file_size = FileSeek(file_handle, 0, 2);
+        FileSeek(file_handle, 0, 0);
         buffer = new char[file_size + 1];
-        FileRead(h_file, buffer, file_size);
-        FileClose(h_file);
+        FileRead(file_handle, buffer, file_size);
+        FileClose(file_handle);
         data_file_size = file_size;
         file_text = buffer;
         file_text.SetLength(file_size);
@@ -109,7 +109,7 @@ void CreditsController::LoadCredits()
     }
     catch (...)
     {
-        FileClose(h_file);
+        FileClose(file_handle);
     }
     try
     {
@@ -166,7 +166,7 @@ void CreditsController::LoadCredits()
 }
 
 // Checks data\dat001.edf against data\dat002.edf, which holds "DAT001.ID{" and then four fields split by ":".
-// field 1 = (file size x 3013) - 11, read back with integer division
+// field 1 = (file size x 2003) - 11, read back with integer division
 // field 2 = not read
 // field 3 = the count of the letters a, e and o
 // field 4 = file size x 21
@@ -175,24 +175,24 @@ bool CreditsController::VerifyCredits()
     int position;
     char *buffer;
     bool valid;
-    int h_file;
+    int file_handle;
     valid = true;
     String file_text;
     try
     {
-        h_file = FileOpen(MainForm->strings->GetDataFilePath(DataFile_CreditsCheck), fmOpenRead);
-        position = FileSeek(h_file, 0, 2);
-        FileSeek(h_file, 0, 0);
+        file_handle = FileOpen(MainForm->strings->GetDataFilePath(DataFile_CreditsCheck), fmOpenRead);
+        position = FileSeek(file_handle, 0, 2);
+        FileSeek(file_handle, 0, 0);
         buffer = new char[position + 1];
-        FileRead(h_file, buffer, position);
-        FileClose(h_file);
+        FileRead(file_handle, buffer, position);
+        FileClose(file_handle);
         file_text = buffer;
         file_text.SetLength(position);
         delete[] buffer;
     }
     catch (...)
     {
-        FileClose(h_file);
+        FileClose(file_handle);
     }
     if (file_text.Length() <= 14)
         valid = false;

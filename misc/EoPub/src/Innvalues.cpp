@@ -156,7 +156,7 @@ void InnValues::Load()
     }
 }
 
-void Innvalues_UnusedLiterals1()
+void UnusedInnText()
 {
     "";
 }

@@ -50,7 +50,8 @@ struct ChatController
     TStringList *group_colors;
     TStringList *group_icons;
     TStringList *group_senders;
-    TStringList *private_lines[3];
+    TStringList *group_indents;
+    TStringList *private_lines[2];
     TStringList *private_colors[2];
     TStringList *private_indents[2];
     char tab_has_unread[6];

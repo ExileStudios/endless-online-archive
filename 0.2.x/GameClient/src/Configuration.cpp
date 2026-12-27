@@ -83,9 +83,9 @@ Config::Config()
     {
         app_path = ".\\";
     }
-    String lp_file_name = app_path + "screen";
+    String screen_path = app_path + "screen";
     screen_folder_exists = false;
-    if (!access(lp_file_name.c_str(), 0))
+    if (!access(screen_path.c_str(), 0))
         screen_folder_exists = true;
 }
 
@@ -222,28 +222,28 @@ bool Config::LoadSettings()
 {
     int file_size;
     char *file_bytes;
-    int handle;
-    TStringList *file_lines;
+    int file_handle;
+    TStringList *lines;
     String path = "./config/setup.ini";
     if (access(path.c_str(), 0))
         return false;
     String file_text;
-    file_lines = new TStringList();
+    lines = new TStringList();
     try
     {
-        handle = FileOpen(path.c_str(), fmOpenRead);
-        file_size = FileSeek(handle, 0, 2);
-        FileSeek(handle, 0, 0);
+        file_handle = FileOpen(path.c_str(), fmOpenRead);
+        file_size = FileSeek(file_handle, 0, 2);
+        FileSeek(file_handle, 0, 0);
         file_bytes = new char[file_size + 1];
-        FileRead(handle, file_bytes, file_size);
-        FileClose(handle);
+        FileRead(file_handle, file_bytes, file_size);
+        FileClose(file_handle);
         file_text = file_bytes;
         file_text.SetLength(file_size);
         delete[] file_bytes;
     }
     catch (...)
     {
-        FileClose(handle);
+        FileClose(file_handle);
         return false;
     }
     try
@@ -262,7 +262,7 @@ bool Config::LoadSettings()
                         if ((unsigned char)file_text[i] != '\n' && (unsigned char)file_text[i] != '\r')
                             line = line + file_text[i];
                     }
-                    file_lines->Add(line);
+                    lines->Add(line);
                     line_start = i + 1;
                     break;
                 }
@@ -270,31 +270,31 @@ bool Config::LoadSettings()
                     line = line + file_text[i];
             }
         } while (file_text.Length() >= line_start);
-        for (int line_index = 0; line_index < file_lines->Count; line_index++)
+        for (int line_index = 0; line_index < lines->Count; line_index++)
         {
             key_name = "";
             value_text = "";
             int position = 1;
             int equals_count = 0;
-            if (!file_lines->Strings[line_index].Length())
+            if (!lines->Strings[line_index].Length())
                 continue;
-            if (file_lines->Strings[line_index][1] == '#')
+            if (lines->Strings[line_index][1] == '#')
                 continue;
-            if (file_lines->Strings[line_index][1] == '[')
+            if (lines->Strings[line_index][1] == '[')
                 continue;
-            while (file_lines->Strings[line_index].Length() >= position)
+            while (lines->Strings[line_index].Length() >= position)
             {
-                if (file_lines->Strings[line_index][position] == '=')
+                if (lines->Strings[line_index][position] == '=')
                     equals_count++;
                 else
                 {
                     if (!equals_count)
                     {
-                        if (file_lines->Strings[line_index][position] != ' ')
-                            key_name += (char)file_lines->Strings[line_index][position];
+                        if (lines->Strings[line_index][position] != ' ')
+                            key_name += (char)lines->Strings[line_index][position];
                     }
                     if (equals_count == 1)
-                        value_text += (char)file_lines->Strings[line_index][position];
+                        value_text += (char)lines->Strings[line_index][position];
                 }
                 position++;
             }
@@ -561,19 +561,19 @@ void Config::SetUseBitBltDraw(char use_bit_blt)
     use_bit_blt_draw = use_bit_blt;
 }
 
-void Config::SetMusicEnabled(int enabled)
+void Config::SetMusicVolume(int volume)
 {
-    music_volume = enabled;
+    music_volume = volume;
 }
 
-void Config::SetSoundVolume(int enabled)
+void Config::SetSoundVolume(int volume)
 {
-    sound_volume = enabled;
+    sound_volume = volume;
 }
 
-void Config::SetScale(int count)
+void Config::SetScale(int new_scale)
 {
-    scale = count;
+    scale = new_scale;
 }
 
 void Config::SetExtendedTooltip(bool value)

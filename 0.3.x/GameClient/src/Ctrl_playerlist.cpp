@@ -13,16 +13,16 @@
 PlayerlistController::PlayerlistController()
 {
     filter_mode = PlayerFilter_All;
-    shown_record_values = new TStringList();
+    shown_levels = new TStringList();
     shown_icon_types = new TStringList();
     shown_names = new TStringList();
-    shown_second_texts = new TStringList();
+    shown_titles = new TStringList();
     shown_guild_tags = new TStringList();
     shown_class_names = new TStringList();
-    all_record_values = new TStringList();
+    all_levels = new TStringList();
     all_icon_types = new TStringList();
     all_names = new TStringList();
-    all_second_texts = new TStringList();
+    all_titles = new TStringList();
     all_guild_tags = new TStringList();
     all_class_names = new TStringList();
     scroll_up_hovered = false;
@@ -65,16 +65,16 @@ void PlayerlistController::Clear()
 {
     top_line = 0;
     scroll_thumb_offset = 0;
-    shown_record_values->Clear();
+    shown_levels->Clear();
     shown_icon_types->Clear();
     shown_names->Clear();
-    shown_second_texts->Clear();
+    shown_titles->Clear();
     shown_guild_tags->Clear();
     shown_class_names->Clear();
-    all_record_values->Clear();
+    all_levels->Clear();
     all_icon_types->Clear();
     all_names->Clear();
-    all_second_texts->Clear();
+    all_titles->Clear();
     all_guild_tags->Clear();
     all_class_names->Clear();
 }
@@ -84,16 +84,16 @@ void PlayerlistController::Clear()
 // is cut off the shown entries.
 void PlayerlistController::ApplyFilter()
 {
-    shown_record_values->Clear();
+    shown_levels->Clear();
     shown_icon_types->Clear();
     shown_names->Clear();
-    shown_second_texts->Clear();
+    shown_titles->Clear();
     shown_guild_tags->Clear();
     shown_class_names->Clear();
-    all_record_values->Sort();
+    all_levels->Sort();
     all_icon_types->Sort();
     all_names->Sort();
-    all_second_texts->Sort();
+    all_titles->Sort();
     all_guild_tags->Sort();
     all_class_names->Sort();
     for (int i = 0; i < all_names->Count; i++)
@@ -129,10 +129,10 @@ void PlayerlistController::ApplyFilter()
         }
         if (filter_mode == PlayerFilter_All || social_match || icon_match || same_guild)
         {
-            shown_record_values->Add(all_record_values->Strings[i]);
+            shown_levels->Add(all_levels->Strings[i]);
             shown_icon_types->Add(all_icon_types->Strings[i]);
             shown_names->Add(all_names->Strings[i]);
-            shown_second_texts->Add(all_second_texts->Strings[i]);
+            shown_titles->Add(all_titles->Strings[i]);
             shown_guild_tags->Add(all_guild_tags->Strings[i]);
             shown_class_names->Add(all_class_names->Strings[i]);
         }
@@ -142,15 +142,15 @@ void PlayerlistController::ApplyFilter()
         String entry = "";
         String shown_name = shown_names->Strings[j];
         int shown_prefix_length = shown_name.Length() + 1;
-        entry = shown_record_values->Strings[j];
+        entry = shown_levels->Strings[j];
         entry.Delete(1, shown_prefix_length);
-        shown_record_values->Strings[j] = entry;
+        shown_levels->Strings[j] = entry;
         entry = shown_icon_types->Strings[j];
         entry.Delete(1, shown_prefix_length);
         shown_icon_types->Strings[j] = entry;
-        entry = shown_second_texts->Strings[j];
+        entry = shown_titles->Strings[j];
         entry.Delete(1, shown_prefix_length);
-        shown_second_texts->Strings[j] = entry;
+        shown_titles->Strings[j] = entry;
         entry = shown_guild_tags->Strings[j];
         entry.Delete(1, shown_prefix_length);
         shown_guild_tags->Strings[j] = entry;
@@ -161,16 +161,16 @@ void PlayerlistController::ApplyFilter()
 }
 
 // Adds a player to the full list; empty texts show as a dash.
-void PlayerlistController::AddPlayer(String record_value, int icon_type, String name, String second_text,
+void PlayerlistController::AddPlayer(String level, int icon_type, String name, String title,
     String guild_tag, String class_name)
 {
-    all_record_values->Add(name + " " + record_value);
+    all_levels->Add(name + " " + level);
     all_icon_types->Add(name + " " + IntToStr(icon_type));
     all_names->Add(Capitalize(name));
-    if (second_text.Length() >= 1)
-        all_second_texts->Add(name + " " + Capitalize(second_text));
+    if (title.Length() >= 1)
+        all_titles->Add(name + " " + Capitalize(title));
     else
-        all_second_texts->Add(name + " -");
+        all_titles->Add(name + " -");
     if (guild_tag.Length() >= 1)
         all_guild_tags->Add(name + " " + Capitalize(guild_tag));
     else
@@ -184,10 +184,10 @@ void PlayerlistController::AddPlayer(String record_value, int icon_type, String 
 // Empties the shown lists.
 PlayerlistController::~PlayerlistController()
 {
-    shown_record_values->Clear();
+    shown_levels->Clear();
     shown_icon_types->Clear();
     shown_names->Clear();
-    shown_second_texts->Clear();
+    shown_titles->Clear();
     shown_guild_tags->Clear();
     shown_class_names->Clear();
 }

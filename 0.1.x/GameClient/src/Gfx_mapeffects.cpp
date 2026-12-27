@@ -41,7 +41,7 @@ void EffectGraphics::AgeGraphics()
     }
 }
 
-void Gfx_mapeffects_UnusedLiterals1()
+void UnusedEffectTexts()
 {
     "";
 }
@@ -74,11 +74,11 @@ void EffectGraphics::LoadPendingGraphic()
         {
             if (!it->is_loaded)
             {
-                if (it->idle_ticks > 1)
+                if (it->fail_count > 1)
                 {
-                    if (it->idle_ticks == 2)
+                    if (it->fail_count == 2)
                     {
-                        it->idle_ticks = 250;
+                        it->fail_count = 250;
                         it->FreeResource();
                         pending_count--;
                         if (!pending_count)
@@ -94,12 +94,12 @@ void EffectGraphics::LoadPendingGraphic()
                     it->height = size.height;
                     if (size.width == -1)
                     {
-                        it->idle_ticks++;
+                        it->fail_count++;
                         break;
                     }
                     it->is_loaded = true;
                     it->unfetched_frames = 0;
-                    it->idle_ticks = 0;
+                    it->fail_count = 0;
                     pending_count--;
                     if (!pending_count)
                         queue_drained = true;
@@ -185,7 +185,7 @@ GraphicSize EffectGraphics::GetGraphicSize(int graphic_id)
 
 void EffectGraphics::QueueGraphic(int graphic_id)
 {
-    EffectWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    EffectWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }

@@ -19,7 +19,7 @@ NpcValues::NpcValues(String prefix, char keep_parts)
     is_downloading = false;
     is_loaded = false;
     has_bad_record = false;
-    header_read = false;
+    file_missing = false;
     has_bad_drop = false;
     has_bad_message = false;
     checksum_high = 0;
@@ -39,27 +39,27 @@ void NpcValues::ReadHeader()
 {
     int file_handle;
     char *header_bytes;
-    int file_length;
+    int file_size;
     String header_path = file_prefix + "001.enf";
     try
     {
         file_handle = FileOpen(header_path.c_str(), fmOpenRead);
-        file_length = FileSeek(file_handle, 0, 2);
-        if (file_length < 0)
+        file_size = FileSeek(file_handle, 0, 2);
+        if (file_size < 0)
         {
-            header_read = true;
+            file_missing = true;
             return;
         }
         FileSeek(file_handle, 0, 0);
         header_bytes = new char[11];
         FileRead(file_handle, header_bytes, 10);
         FileClose(file_handle);
-        data = header_bytes;
-        data.SetLength(file_length);
+        file_text = header_bytes;
+        file_text.SetLength(file_size);
         delete[] header_bytes;
-        if (data.Length() < 10)
+        if (file_text.Length() < 10)
             return;
-        if (data[1] != 'E' || data[2] != 'N' || data[3] != 'F')
+        if (file_text[1] != 'E' || file_text[2] != 'N' || file_text[3] != 'F')
             return;
         read_position = 4;
         checksum_high = DecodeNumber(2);
@@ -77,15 +77,15 @@ void NpcValues::ReadHeader()
 // Writes one part of the NPC file as the server sent it.
 void NpcValues::SaveFilePart(int part_number, String data)
 {
-    String lp_file_name = file_prefix;
+    String part_path = file_prefix;
     if (part_number < 10)
-        lp_file_name = lp_file_name + "00" + IntToStr(part_number) + ".enf";
+        part_path = part_path + "00" + IntToStr(part_number) + ".enf";
     else
-        lp_file_name = lp_file_name + "0" + IntToStr(part_number) + ".enf";
-    basic_ofstream<char, char_traits<char> > handle;
-    handle.open(lp_file_name.c_str(), std::ios::binary);
-    handle << data.c_str();
-    handle.close();
+        part_path = part_path + "0" + IntToStr(part_number) + ".enf";
+    basic_ofstream<char, char_traits<char> > file;
+    file.open(part_path.c_str(), std::ios::binary);
+    file << data.c_str();
+    file.close();
 }
 
 // Loads the npc records from the numbered .enf files, checking each file's mark and reading up to 900 records from
@@ -119,25 +119,25 @@ void NpcValues::Load()
                 file_size = FileSeek(file_handle, 0, 2);
                 if (file_size < 0)
                 {
-                    header_read = true;
+                    file_missing = true;
                     return;
                 }
                 FileSeek(file_handle, 0, 0);
                 buffer = new char[file_size + 1];
                 FileRead(file_handle, buffer, file_size);
                 FileClose(file_handle);
-                data = buffer;
-                data.SetLength(file_size);
+                file_text = buffer;
+                file_text.SetLength(file_size);
                 delete[] buffer;
-                if (data.Length() < 14)
+                if (file_text.Length() < 14)
                     return;
-                if (data[1] != 'E' || data[2] != 'N' || data[3] != 'F')
+                if (file_text[1] != 'E' || file_text[2] != 'N' || file_text[3] != 'F')
                     return;
                 if (keep_file_parts)
-                    file_parts->Add(data);
+                    file_parts->Add(file_text);
                 read_position = 4;
                 PubfileHeader *header = new PubfileHeader(file_name);
-                header->file_length = data.Length();
+                header->file_length = file_text.Length();
                 header->checksum_high = DecodeNumber(2);
                 header->checksum_low = DecodeNumber(2);
                 header->record_count = DecodeNumber(2);
@@ -154,7 +154,7 @@ void NpcValues::Load()
                         has_bad_record = true;
                         header->load_state = 3;
                     }
-                    String npc_name = data.SubString(read_position, name_length);
+                    String npc_name = file_text.SubString(read_position, name_length);
                     NpcValue *npc = new NpcValue(Count() + 1);
                     npc->name = npc_name;
                     read_position += name_length;
@@ -181,14 +181,14 @@ void NpcValues::Load()
                     records.insert(records.end(), npc);
                     header->records_read++;
                     records_read++;
-                    if (read_position - 1 == data.Length())
+                    if (read_position - 1 == file_text.Length())
                     {
                         if (header->load_state != 3)
                             header->load_state = 0;
                         break;
                     }
                 }
-                data = "";
+                file_text = "";
             }
             catch (...)
             {
@@ -204,18 +204,18 @@ void NpcValues::Load()
 void NpcValues::DeleteFiles()
 {
     char file_found = true;
-    String lp_file_name;
+    String part_path;
     try
     {
         for (int i = 1; i <= 100 && file_found; i++)
         {
-            lp_file_name = file_prefix;
+            part_path = file_prefix;
             if (i < 10)
-                lp_file_name = lp_file_name + "00" + IntToStr(i) + ".enf";
+                part_path = part_path + "00" + IntToStr(i) + ".enf";
             else
-                lp_file_name = lp_file_name + "0" + IntToStr(i) + ".enf";
-            if (!access(lp_file_name.c_str(), 0))
-                remove(lp_file_name.c_str());
+                part_path = part_path + "0" + IntToStr(i) + ".enf";
+            if (!access(part_path.c_str(), 0))
+                remove(part_path.c_str());
             else
                 file_found = false;
         }
@@ -291,7 +291,7 @@ void NpcValues::LoadFrom(String folder)
     Clear();
     is_loaded = false;
     has_bad_record = false;
-    header_read = false;
+    file_missing = false;
     Load();
 }
 
@@ -326,7 +326,7 @@ unsigned char NpcValues::ReadByte()
     unsigned char value;
     try
     {
-        value = data[read_position];
+        value = file_text[read_position];
         value--;
     }
     catch (...)

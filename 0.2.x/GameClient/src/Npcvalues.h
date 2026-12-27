@@ -38,7 +38,7 @@ struct NpcValues
     int received_part_count;
     char is_loaded;
     bool has_bad_record;
-    bool header_read;
+    bool file_missing;
     String file_name;
     String file_path;
     int records_read;
@@ -46,7 +46,7 @@ struct NpcValues
     int checksum_high;
     int checksum_low;
     int record_count;
-    String data;
+    String file_text;
     int read_position;
     vector<NpcValue> records;
     int unused_value;
@@ -67,7 +67,7 @@ struct NpcValues
     unsigned int Count();
     void ClearHeaders();
     char ReadByte();
-    int DecodeNumber(unsigned char encoded);
+    int DecodeNumber(unsigned char byte_count);
 };
 
 #endif

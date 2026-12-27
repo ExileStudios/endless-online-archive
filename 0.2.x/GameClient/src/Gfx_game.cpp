@@ -727,7 +727,7 @@ void GameGraphics::DrawItemAmountText()
     MainForm->draw_canvas->Font->Size = 10;
     int prompt_text_id = 57;
     if (MainForm->animation->game->amount_box_kind == AmountBoxKind_JunkItem ||
-        MainForm->animation->game->amount_box_kind == AmountBoxKind_Amount)
+        MainForm->animation->game->amount_box_kind == AmountBoxKind_GiveItem)
         prompt_text_id = prompt_text_id + MainForm->animation->game->amount_box_kind - 1;
     if (MainForm->animation->game->amount_box_kind == AmountBoxKind_TradeAddItem)
         prompt_text_id = 107;
@@ -953,8 +953,8 @@ void GameGraphics::DrawLockerWindow()
                     GraphicSize graphic_size = MainForm->gfx->items->GetGraphicSize(graphic);
                     item_id = slot_x + 21;
                     item_id -= graphic_size.width / 2;
-                    int item_x = slot_y + 58 - graphic_size.height / 2;
-                    MainForm->gfx->game->BlitClipped(item_id, item_x,
+                    int item_y = slot_y + 58 - graphic_size.height / 2;
+                    MainForm->gfx->game->BlitClipped(item_id, item_y,
                         MainForm->gfx->items->GetGraphic(graphic).resource->surface,
                         MainForm->gfx->items->GetGraphic(graphic).resource->surface_rect);
                 }
@@ -1508,13 +1508,13 @@ void GameGraphics::DrawShopWindow()
     int top_row = MainForm->animation->shop->GetTopRow();
     int item_count = MainForm->animation->shop->shown_items.size();
     int row = 0;
-    int i = top_row;
-    while (i < item_count && top_row + 5 > i)
+    int index = top_row;
+    while (index < item_count && top_row + 5 > index)
     {
         MainForm->OffscreenSurface->BltFast(MainForm->animation->shop->window_x + 18,
             MainForm->animation->shop->window_y + 37 * row + 50, MainForm->gfx->shop->item_slot_surface,
             &MainForm->gfx->shop->item_slot_rect, DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
-        item_id = MainForm->animation->shop->shown_items[i].item_id;
+        item_id = MainForm->animation->shop->shown_items[index].item_id;
         graphic = MainForm->item_values->GetGraphic(item_id) - 1;
         if (graphic >= 0)
         {
@@ -1531,7 +1531,7 @@ void GameGraphics::DrawShopWindow()
                 MainForm->redraw_needed = true;
         }
         row++;
-        i++;
+        index++;
     }
     if (MainForm->animation->shop->scroll_up_hovered)
         MainForm->OffscreenSurface->BltFast(MainForm->animation->shop->window_x + 252,
@@ -1577,7 +1577,7 @@ void GameGraphics::DrawLearnWindow()
     int top_line;
     int skill_count;
     int row;
-    TPoint icon_width;
+    TPoint icon_size;
     MainForm->OffscreenSurface->BltFast(MainForm->animation->learn->window_x, MainForm->animation->learn->window_y,
         MainForm->gfx->shop->background_surface, &MainForm->gfx->shop->background_rect, DDBLTFAST_WAIT);
     if (MainForm->animation->learn->page <= LearnPage_SkillList)
@@ -1600,16 +1600,16 @@ void GameGraphics::DrawLearnWindow()
         int i = top_line;
         while (i < skill_count && i < top_line + 5)
         {
-            int arg = MainForm->animation->learn->shown_skills[i].skill_id;
-            icon_id = MainForm->skill_values->GetIcon(arg);
+            int skill_id = MainForm->animation->learn->shown_skills[i].skill_id;
+            icon_id = MainForm->skill_values->GetIcon(skill_id);
             if (icon_id >= 0)
             {
                 if (MainForm->gfx->icons->RequestGraphic(icon_id))
                 {
-                    icon_width.x = 34;
-                    icon_width.y = 32;
-                    int icon_x = MainForm->animation->learn->window_x + 30 - icon_width.x / 2;
-                    int icon_y = MainForm->animation->learn->window_y + 37 * row + 58 - icon_width.y / 2;
+                    icon_size.x = 34;
+                    icon_size.y = 32;
+                    int icon_x = MainForm->animation->learn->window_x + 30 - icon_size.x / 2;
+                    int icon_y = MainForm->animation->learn->window_y + 37 * row + 58 - icon_size.y / 2;
                     MainForm->gfx->game->BlitClipped(icon_x, icon_y,
                         MainForm->gfx->icons->GetGraphic(icon_id).resource->surface,
                         MainForm->gfx->icons->GetGraphic(icon_id).resource->GetIconRect(0));
@@ -1860,13 +1860,13 @@ void GameGraphics::DrawPaperdollWindow()
 {
     int status_icon;
     int window_x;
-    int origin_y;
+    int window_y;
     TPoint slot_offset;
     MainForm->OffscreenSurface->BltFast(MainForm->animation->paperdoll->window_x,
         MainForm->animation->paperdoll->window_y, paperdoll_surface,
-        &GetPaperdollFrameRect(MainForm->animation->paperdoll->frame_index), DDBLTFAST_WAIT);
+        &GetPaperdollFrameRect(MainForm->animation->paperdoll->gender), DDBLTFAST_WAIT);
     window_x = MainForm->animation->paperdoll->window_x;
-    origin_y = MainForm->animation->paperdoll->window_y;
+    window_y = MainForm->animation->paperdoll->window_y;
     status_icon = 9;
     if (MainForm->animation->paperdoll->icon_type == 4)
         status_icon = 12;
@@ -1878,7 +1878,7 @@ void GameGraphics::DrawPaperdollWindow()
         status_icon = 15;
     if (MainForm->animation->paperdoll->icon_type == 6)
         status_icon = 10;
-    MainForm->OffscreenSurface->BltFast(window_x + 241, origin_y + 262, MainForm->gfx->interface_graphics->small_icons,
+    MainForm->OffscreenSurface->BltFast(window_x + 241, window_y + 262, MainForm->gfx->interface_graphics->small_icons,
         &MainForm->gfx->interface_graphics->GetSmallIconRect(status_icon), DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
     if (MainForm->animation->paperdoll->weapon_graphic > 0)
     {
@@ -3094,10 +3094,10 @@ void GameGraphics::DrawMsgBoardText()
         {
             String author = MainForm->animation->message_board->posts[i].author;
             String subject = MainForm->animation->message_board->posts[i].subject;
-            int value = window_x + 22;
+            int text_x = window_x + 22;
             int text_y = 16 * row + window_y + 48;
-            MainForm->text_canvas->TextOut(value, text_y, MainForm->net_client->Capitalize(author));
-            MainForm->text_canvas->TextOut(value + 116, text_y, subject);
+            MainForm->text_canvas->TextOut(text_x, text_y, MainForm->net_client->Capitalize(author));
+            MainForm->text_canvas->TextOut(text_x + 116, text_y, subject);
             row++;
         }
     }
@@ -3674,7 +3674,7 @@ void GameGraphics::DrawLearnText()
             int list_text_y = MainForm->animation->learn->window_y + LIST_ROW_HEIGHT * list_row + 48;
             MainForm->text_canvas->TextOut(list_text_x, list_text_y, list_line);
             MainForm->text_canvas->Font->Style = TFontStyles();
-            if (MainForm->animation->learn->page == LearnPage_Unknown15)
+            if (MainForm->animation->learn->page == LearnPage_TwoColumns)
                 MainForm->text_canvas->TextOut(list_text_x + 120, list_text_y,
                     MainForm->animation->learn->line_right_texts->Strings[j]);
             list_row++;
@@ -3766,7 +3766,7 @@ void GameGraphics::DrawShopText()
 // Draws both trade sides' names with their item counts and status texts, and each visible item's name and amount.
 void GameGraphics::DrawTradeText()
 {
-    int partner_row;
+    int row;
     int window_x;
     int window_y;
     int partner_count;
@@ -3799,7 +3799,7 @@ void GameGraphics::DrawTradeText()
         MainForm->net_client->Capitalize(MainForm->animation->trade->own_status_text));
     int top_row = MainForm->animation->trade->GetPartnerTopRow();
     int item_count = MainForm->animation->trade->partner_items.size();
-    partner_row = 0;
+    row = 0;
     if (MainForm->animation->trade->tooltip->IsVisible())
         MainForm->text_canvas->Font->Color = (TColor)0x46484B;
     for (int i = top_row; i < item_count && top_row + 5 > i; i++)
@@ -3809,10 +3809,10 @@ void GameGraphics::DrawTradeText()
         String partner_item_name = MainForm->item_values->GetName(partner_item_id);
         int partner_item_type = MainForm->item_values->GetType(partner_item_id);
         int partner_text_x = MainForm->animation->trade->window_x + 86;
-        int partner_text_y = MainForm->animation->trade->window_y + ITEM_AMOUNT_ROW_HEIGHT * partner_row + 53;
+        int partner_text_y = MainForm->animation->trade->window_y + ITEM_AMOUNT_ROW_HEIGHT * row + 53;
         MainForm->text_canvas->TextOut(partner_text_x, partner_text_y,
             MainForm->net_client->Capitalize(partner_item_name));
-        partner_text_y = MainForm->animation->trade->window_y + ITEM_AMOUNT_ROW_HEIGHT * partner_row + 68;
+        partner_text_y = MainForm->animation->trade->window_y + ITEM_AMOUNT_ROW_HEIGHT * row + 68;
         // Items of type 12 show the gender they are for beside the amount.
         if (partner_item_type == EifItemType_Armor)
         {
@@ -3825,12 +3825,12 @@ void GameGraphics::DrawTradeText()
         }
         else
             MainForm->text_canvas->TextOut(partner_text_x, partner_text_y, "x " + IntToStr(partner_amount));
-        partner_row++;
+        row++;
     }
     MainForm->text_canvas->Font->Color = (TColor)0xC8C8C8;
     top_row = MainForm->animation->trade->GetOwnTopRow();
     item_count = MainForm->animation->trade->own_items.size();
-    partner_row = 0;
+    row = 0;
     int j;
     for (j = top_row; j < item_count && top_row + 5 > j; j++)
     {
@@ -3839,9 +3839,9 @@ void GameGraphics::DrawTradeText()
         String own_item_name = MainForm->item_values->GetName(own_item_id);
         int own_item_type = MainForm->item_values->GetType(own_item_id);
         int own_text_x = MainForm->animation->trade->window_x + 352;
-        int own_text_y = MainForm->animation->trade->window_y + ITEM_AMOUNT_ROW_HEIGHT * partner_row + 53;
+        int own_text_y = MainForm->animation->trade->window_y + ITEM_AMOUNT_ROW_HEIGHT * row + 53;
         MainForm->text_canvas->TextOut(own_text_x, own_text_y, MainForm->net_client->Capitalize(own_item_name));
-        own_text_y = MainForm->animation->trade->window_y + ITEM_AMOUNT_ROW_HEIGHT * partner_row + 68;
+        own_text_y = MainForm->animation->trade->window_y + ITEM_AMOUNT_ROW_HEIGHT * row + 68;
         if (own_item_type == EifItemType_Armor)
         {
             if (!MainForm->item_values->GetGender(own_item_id))
@@ -3853,7 +3853,7 @@ void GameGraphics::DrawTradeText()
         }
         else
             MainForm->text_canvas->TextOut(own_text_x, own_text_y, "x " + IntToStr(own_amount));
-        partner_row++;
+        row++;
     }
 }
 

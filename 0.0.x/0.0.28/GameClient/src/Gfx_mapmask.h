@@ -11,8 +11,8 @@ struct MaskWrapper
     unsigned short width;
     unsigned short height;
     char is_loaded;
-    char was_used;
-    unsigned short idle_ticks;
+    char fetched;
+    unsigned short unfetched_frames;
 
     MaskWrapper();
     MaskWrapper(int requested_id);

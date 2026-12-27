@@ -426,7 +426,7 @@ void UiTabItems::FillGrid(TElTreeStringGrid *grid)
         size_cells = item->ColumnText;
         size_cells->Add(WideString(grid_ui->data_grid->CellText("Size", record->size)));
         range_cells = item->ColumnText;
-        range_cells->Add(WideString(grid_ui->data_grid->CellText("Range", record->spare_byte)));
+        range_cells->Add(WideString(grid_ui->data_grid->CellText("Range", record->area)));
         first_data_cells = item->ColumnText;
         first_data_cells->Add(WideString(NumberText(record->spec_value)));
         second_data_cells = item->ColumnText;

@@ -10,7 +10,7 @@
 #include <DBTables.hpp>
 #pragma package(smart_init)
 
-void Sys_edit_UnusedLiterals1()
+void UnusedEditTexts()
 {
     "";
     "";

@@ -42,11 +42,11 @@ void WallGraphics::AgeGraphics()
 {
     for (vector<WallWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
     {
-        if (!it->was_used && it->is_loaded)
-            it->idle_ticks++;
+        if (!it->fetched && it->is_loaded)
+            it->unfetched_frames++;
         else
-            it->idle_ticks = 0;
-        it->was_used = false;
+            it->unfetched_frames = 0;
+        it->fetched = false;
     }
 }
 
@@ -83,7 +83,7 @@ void WallGraphics::LoadPendingGraphic()
                 if (size.width != -1 && size.height != 1)
                 {
                     it->is_loaded = true;
-                    it->idle_ticks = 0;
+                    it->unfetched_frames = 0;
                     pending_count--;
                 }
                 if (!pending_count)
@@ -104,7 +104,7 @@ bool WallGraphics::PurgeUnusedGraphics()
         result = false;
         for (vector<WallWrapper>::iterator it = entries.begin(); it != entries.end(); it++)
         {
-            if (it->idle_ticks >= 42)
+            if (it->unfetched_frames >= 42)
             {
                 it->FreeResource();
                 entries.erase(it);
@@ -141,8 +141,8 @@ void WallGraphics::LoadGraphicNow(int graphic_id)
     }
     if (!result && (Application->Active || MainForm->config->GetFullscreen() == 0))
     {
-        WallWrapper handle(graphic_id);
-        entries.insert(entries.end(), handle);
+        WallWrapper wrapper(graphic_id);
+        entries.insert(entries.end(), wrapper);
         for (it = entries.begin(); it != entries.end(); it++)
         {
             if (!it->is_loaded && graphic_id == it->graphic_id)
@@ -155,7 +155,7 @@ void WallGraphics::LoadGraphicNow(int graphic_id)
                 if (size.width != -1 && size.height != 1)
                 {
                     it->is_loaded = true;
-                    it->idle_ticks = 0;
+                    it->unfetched_frames = 0;
                 }
                 break;
             }
@@ -191,7 +191,7 @@ WallWrapper WallGraphics::GetGraphic(int graphic_id)
     {
         if (graphic_id == i->graphic_id && i->is_loaded)
         {
-            i->was_used = true;
+            i->fetched = true;
             break;
         }
     }
@@ -215,8 +215,8 @@ GraphicSize WallGraphics::GetGraphicSize(int graphic_id)
 
 void WallGraphics::QueueGraphic(int graphic_id)
 {
-    WallWrapper handle(graphic_id);
-    entries.insert(entries.end(), handle);
+    WallWrapper wrapper(graphic_id);
+    entries.insert(entries.end(), wrapper);
     pending_count++;
 }
 

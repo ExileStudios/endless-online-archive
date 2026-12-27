@@ -30,29 +30,32 @@ void MapItems::UpdateHoverLabel()
                 {
                     if (!(*it).label_shown)
                     {
-                        ItemValue handle = MainForm->item_values->GetItem((*it).item_id);
+                        ItemValue item_value = MainForm->item_values->GetItem((*it).item_id);
                         if ((*it).amount > 1)
                         {
                             // Gold, item 1, shows its amount first; other stacks show it after the name.
                             if ((*it).item_id == ItemId_Gold)
                             {
-                                String label_text = IntToStr((*it).amount) + " " + handle.name;
-                                MainForm->gfx->sprites->ShowNameLabel(label_text, handle.special + 2, handle.element);
+                                String label_text = IntToStr((*it).amount) + " " + item_value.name;
+                                MainForm->gfx->sprites->ShowNameLabel(label_text, item_value.special + 2,
+                                    item_value.element);
                             }
                             else
                             {
-                                String stack_label = handle.name + " x" + IntToStr((*it).amount);
-                                MainForm->gfx->sprites->ShowNameLabel(stack_label, handle.special + 2, handle.element);
+                                String stack_label = item_value.name + " x" + IntToStr((*it).amount);
+                                MainForm->gfx->sprites->ShowNameLabel(stack_label, item_value.special + 2,
+                                    item_value.element);
                             }
                         }
                         else if ((*it).item_id == ItemId_Gold)
                         {
-                            String single_gold_label = "1 " + handle.name;
-                            MainForm->gfx->sprites->ShowNameLabel(single_gold_label, handle.special + 2,
-                                handle.element);
+                            String single_gold_label = "1 " + item_value.name;
+                            MainForm->gfx->sprites->ShowNameLabel(single_gold_label, item_value.special + 2,
+                                item_value.element);
                         }
                         else
-                            MainForm->gfx->sprites->ShowNameLabel(handle.name, handle.special + 2, handle.element);
+                            MainForm->gfx->sprites->ShowNameLabel(item_value.name, item_value.special + 2,
+                                item_value.element);
                         (*it).label_shown = true;
                         MainForm->redraw_needed = true;
                     }
@@ -149,19 +152,19 @@ void MapItems::SortByPosition()
         swapped = false;
         for (int i = 0; i < (int)(GetCount() - 1); i++)
         {
-            MapItem handle;
+            MapItem swap;
             if (items[i].y == items[i + 1].y && items[i].x > items[i + 1].x)
             {
-                handle = items[i];
+                swap = items[i];
                 items[i] = items[i + 1];
-                items[i + 1] = handle;
+                items[i + 1] = swap;
                 swapped = true;
             }
             if (items[i].y > items[i + 1].y)
             {
-                handle = items[i];
+                swap = items[i];
                 items[i] = items[i + 1];
-                items[i + 1] = handle;
+                items[i + 1] = swap;
                 swapped = true;
             }
         }
@@ -173,9 +176,9 @@ void MapItems::AddItem(int uid, int item_id, int x, int y, int amount)
 {
     if (!HasItem(uid))
     {
-        MapItem handle(uid, item_id, x, y, amount);
-        handle.removal_countdown = MAP_ITEM_REMOVAL_TICKS;
-        items.insert(items.end(), handle);
+        MapItem new_item(uid, item_id, x, y, amount);
+        new_item.removal_countdown = MAP_ITEM_REMOVAL_TICKS;
+        items.insert(items.end(), new_item);
     }
 }
 
@@ -184,12 +187,12 @@ void MapItems::AddProtectedItem(int uid, int item_id, int x, int y, int amount, 
 {
     if (!HasItem(uid))
     {
-        MapItem handle(uid, item_id, x, y, amount);
-        handle.owner_id = owner_id;
-        handle.protection_ticks = protection_ticks;
-        handle.removal_countdown = MAP_ITEM_REMOVAL_TICKS;
-        items.insert(items.end(), handle);
-        protected_items.insert(protected_items.end(), handle);
+        MapItem new_item(uid, item_id, x, y, amount);
+        new_item.owner_id = owner_id;
+        new_item.protection_ticks = protection_ticks;
+        new_item.removal_countdown = MAP_ITEM_REMOVAL_TICKS;
+        items.insert(items.end(), new_item);
+        protected_items.insert(protected_items.end(), new_item);
     }
 }
 

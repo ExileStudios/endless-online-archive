@@ -14,8 +14,8 @@ IconWrapper::IconWrapper(int requested_id)
 {
     graphic_id = requested_id;
     is_loaded = false;
-    was_used = false;
-    idle_ticks = 0;
+    has_resource = false;
+    fail_count = 0;
     fetched = false;
     unfetched_frames = 0;
 }
@@ -26,10 +26,10 @@ IconWrapper::~IconWrapper()
 
 void IconWrapper::CreateResource()
 {
-    if (!was_used)
+    if (!has_resource)
     {
         resource = new IconResource();
-        was_used = true;
+        has_resource = true;
     }
 }
 
@@ -38,6 +38,6 @@ void IconWrapper::FreeResource()
     if (is_loaded)
     {
         delete resource;
-        was_used = false;
+        has_resource = false;
     }
 }

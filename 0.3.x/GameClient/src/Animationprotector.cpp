@@ -713,11 +713,11 @@ void AnimationController::UpdateIntroAndDelays()
                 if (!account_confirm_mode)
                 {
                     MainForm->net_client->sender->SendAccountCreateWithoutCode(account_name, account_password,
-                        account_detail_a, account_detail_b, account_email);
+                        account_real_name, account_location, account_email);
                     account_name = "";
                     account_password = "";
-                    account_detail_a = "";
-                    account_detail_b = "";
+                    account_real_name = "";
+                    account_location = "";
                     account_email = "";
                     menu->is_message_open = false;
                 }

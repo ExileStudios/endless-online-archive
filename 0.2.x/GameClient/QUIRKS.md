@@ -22,7 +22,7 @@ it does instead, so the comments in `src/` can stay about what the code is for.
                 MainForm->class_values->download_requested = false;
                 if (MainForm->class_values->checksum_high != class_checksum_high ||
                     MainForm->class_values->checksum_low != class_checksum_low ||
-                    MainForm->class_values->header_record_count != class_record_count)
+                    MainForm->class_values->record_count != class_record_count)
                 {
                     MainForm->class_values->received_part_count = 1;
                     MainForm->class_values->expected_part_count = skill_record_count / CLASS_RECORDS_PER_FILE + 1;
@@ -57,7 +57,7 @@ it does instead, so the comments in `src/` can stay about what the code is for.
   - spell count: `Packetproces.cpp` `int skill_record_count = DecodeNumber(packet.SubString(34, 2));` the third
     value of the spell group (bytes 30, 32, 34), compared with the spell file's record_count
   - class count: `Packetproces.cpp` `int class_record_count = DecodeNumber(packet.SubString(40, 2));` the third
-    value of the class group (bytes 36, 38, 40), compared with the class file's header_record_count and not used after
+    value of the class group (bytes 36, 38, 40), compared with the class file's record_count and not used after
 - **When it happens:** Each time a character enters the game while the class file on disk differs from the server's (a
   checksum word or the record count). The welcome reply (`AC_RESULT` of `OP_PLAY`) comes through `Client::ReceiveData`,
   the class parts (`AC_SYN5`) through `Client::HandleRawPacket`, and `TMainForm::OnIdle` sends the part requests with
@@ -93,7 +93,7 @@ it does instead, so the comments in `src/` can stay about what the code is for.
                 MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None, MainForm->strings->GetDialogText(DialogText_RecruiterNotFoundNeeds, false),
                     MainForm->strings->GetDialogText(DialogText_RecruiterNotFoundNeeds, true));
     ...
-            if (guild_reply == GuildReply_Unknown14)
+            if (guild_reply == GuildReply_NotPresent)
                 MainForm->animation->game->ShowMessageBox(DialogButtons_Ok, ConfirmAction_None, MainForm->strings->GetDialogText(DialogText_RefusedRanking, false),
                     MainForm->strings->GetDialogText(DialogText_RecruiterNotFoundNeeds, true));
 ```
@@ -1794,11 +1794,12 @@ void GameController::StartSpotCountdown(int x, int y)
 - **The amount box has a title strip and a prompt for kind 3, but no caller opens the box with kind 3.** `Gfx_game.cpp`,
   `GameGraphics::DrawItemAmountText`; `TMainForm.cpp`, `TMainForm::OnIdle`.
   - Code:
-    `int title_id = 57; if (MainForm->animation->game->amount_box_kind == AmountBoxKind_JunkItem || MainForm->animation->game->amount_box_kind == 3) title_id = title_id + MainForm->animation->game->amount_box_kind - 1; if (animation->game->amount_box_kind == AmountBoxKind_Amount) OffscreenSurface->BltFast(animation->game->amount_box_x + 11, animation->game->amount_box_y + 10, gfx->interface_graphics->control_sheet, &gfx->game->amount_title_rect, DDBLTFAST_WAIT);`
+    `int title_id = 57; if (MainForm->animation->game->amount_box_kind == AmountBoxKind_JunkItem || MainForm->animation->game->amount_box_kind == 3) title_id = title_id + MainForm->animation->game->amount_box_kind - 1; if (animation->game->amount_box_kind == AmountBoxKind_GiveItem) OffscreenSurface->BltFast(animation->game->amount_box_x + 11, animation->game->amount_box_y + 10, gfx->interface_graphics->control_sheet, &gfx->game->amount_title_rect, DDBLTFAST_WAIT);`
   - What it does: Step by step: - `OpenAmountBox` and `OpenAmountBoxAtTile` store their first argument in
     `amount_box_kind`; the search below finds no other store. - The seventeen call sites pass 1, 2, 4, 5, 6, 7, 8, 9, 10
-    or 11 (calls below). - So `amount_box_kind == AmountBoxKind_Amount` never holds: the strip `junk_title_rect` and the
-    third prompt text are not drawn, and the mouse handler `Mouser::HandleMouseDown` has no kind-3 branch of its own.
+    or 11 (calls below). - So `amount_box_kind == AmountBoxKind_GiveItem` never holds: the strip `junk_title_rect` and
+    the third prompt text are not drawn, and the mouse handler `Mouser::HandleMouseDown` has no kind-3 branch of its
+    own.
   - When it happens: The amount box opens from the inventory, bank, guild, shop and trade clicks listed below, and from
     dropping an item on a map tile (`OpenAmountBoxAtTile`). Called from `BankController::MouseDown`,
     `BankController::MouseDown`, `GuildController::MouseDown`, `InventoryController::MouseDown`,
@@ -2083,8 +2084,9 @@ void GameController::StartSpotCountdown(int x, int y)
     `TMainForm::HandleMMTimerEvent` calls `KeyBoard::PollKeyboard`, which calls `HandleMenuKeys`, and the grid is
     entered by Enter or a click on the account name screen. The searches below find the one line that starts the test
     and the two places that open this box. Called from `KeyBoard::PollKeyboard`, `TMainForm::HandleMMTimerEvent`. The
-    search for `Keys\[DIK_0\] & 0x80\) != 0 \|\|` finds 1 line(s). The search for `GetText\(384\)` finds 0 line(s).
-    Reachable with the shipped code: reachable. Any player who types on the password grid.
+    search for `Keys\[DIK_0\] & 0x80\) != 0 \|\|` finds 1 line(s). The search for
+    `GetText\(GameText_UseYourArrowkeysAnd\)` finds 2 line(s). Reachable with the shipped code: reachable. Any player
+    who types on the password grid.
   - What you see: A player who tries to type a password sees the box for most keys, but 2, 4, 6 and 8 give no answer, so
     the box does not come up for them.
 - **On the account name screen, once a name is typed, a click anywhere moves on to the password grid.** `Sys_mouse.cpp`,

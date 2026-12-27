@@ -127,7 +127,7 @@ bool Config::ReadSwitch(String key)
     return false;
 }
 
-void Configuration_UnusedLiterals1()
+void UnusedDefaultTexts()
 {
     "DEFAULT";
     "0";

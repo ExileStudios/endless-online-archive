@@ -114,15 +114,15 @@ void Class::ClearHeaders() \
 }
 
 // Reads one byte at the read position, stored plus one; a value past 252 reads as 0.
-// Shared body: a class defines its ReadByte with DEFINE_READ_BYTE(TheClass); each class has its own data,
-// read_position.
+// Shared body: a class defines its ReadByte with DEFINE_READ_BYTE(TheClass); each class has its own
+// file_text, read_position.
 #define DEFINE_READ_BYTE(Class) \
 char Class::ReadByte() \
 { \
     unsigned char value; \
     try \
     { \
-        value = data[read_position]; \
+        value = file_text[read_position]; \
         value--; \
     } \
     catch (...) \

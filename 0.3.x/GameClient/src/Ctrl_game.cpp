@@ -61,7 +61,7 @@ GameController::GameController()
     amount_item_id = -1;
     amount_ok_hovered = false;
     amount_cancel_hovered = false;
-    restricted_map_id = -1;
+    jail_map_id = -1;
     form_visible = false;
     form_x = 155;
     form_y = 32;
@@ -1359,10 +1359,10 @@ void GameController::ShowInputFormRows(int first_row)
     MainForm->edits->SetCaseMode(EditId_FormFourthRow, form_row_case_modes[first_row + 3]);
     MainForm->edits->SetCaseMode(EditId_FormFifthRow, form_row_case_modes[first_row + 4]);
     MainForm->edits->SetPasswordMode(EditId_FormFirstRow, form_row_password_flags[first_row]);
-    MainForm->edits->SetPasswordMode(EditId_FormSecondRow, second_row_password_flags[first_row]);
-    MainForm->edits->SetPasswordMode(EditId_FormThirdRow, third_row_password_flags[first_row]);
-    MainForm->edits->SetPasswordMode(EditId_FormFourthRow, fourth_row_password_flags[first_row]);
-    MainForm->edits->SetPasswordMode(EditId_FormFifthRow, fifth_row_password_flags[first_row]);
+    MainForm->edits->SetPasswordMode(EditId_FormSecondRow, form_row_password_flags[first_row + 1]);
+    MainForm->edits->SetPasswordMode(EditId_FormThirdRow, form_row_password_flags[first_row + 2]);
+    MainForm->edits->SetPasswordMode(EditId_FormFourthRow, form_row_password_flags[first_row + 3]);
+    MainForm->edits->SetPasswordMode(EditId_FormFifthRow, form_row_password_flags[first_row + 4]);
 }
 
 // Stores the texts of the five edits back into the rows on screen.
@@ -1728,7 +1728,7 @@ void GameController::ToggleGhostWalk()
     }
 }
 
-// True when enough time passed since the last call; every call restarts the time.
+// Always true.
 bool GameController::IsActionDelayElapsed()
 {
     return true;

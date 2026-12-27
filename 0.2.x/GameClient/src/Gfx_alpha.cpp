@@ -94,7 +94,7 @@ int ExtBlts::AlphaBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface, TDx
 {
     unsigned int source_pair;
     unsigned int dest_pair;
-    char *source_pixel;
+    char *dest_pixel;
     unsigned int blended_blue;
     TDDSurfaceDesc *source_desc;
     TDDSurfaceDesc *dest_desc;
@@ -112,7 +112,7 @@ int ExtBlts::AlphaBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface, TDx
     unsigned int blended_green;
     int packed_full;
     int packed_alpha;
-    char *source;
+    char *source_pixel;
     char odd_width;
     int result;
     int columns_left;
@@ -152,17 +152,17 @@ int ExtBlts::AlphaBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface, TDx
             }
             packed_full = 0x400040;
             packed_alpha = alpha / 4 | (alpha / 4 << 16);
-            source_pixel = (char *)dest_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
-            source = (char *)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
+            dest_pixel = (char *)dest_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
+            source_pixel = (char *)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
             do
             {
                 columns_left = width;
                 while (columns_left-- > 0)
                 {
-                    source_pair = *(int *)source;
+                    source_pair = *(int *)source_pixel;
                     if (source_pair)
                     {
-                        dest_pair = *(int *)source_pixel;
+                        dest_pair = *(int *)dest_pixel;
                         dest_red = (dest_pair >> 10) & 0x1F001F;
                         source_red = (source_pair >> 10) & 0x1F001F;
                         dest_green = (dest_pair >> 5) & 0x1F001F;
@@ -179,40 +179,40 @@ int ExtBlts::AlphaBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface, TDx
                             ((unsigned int)((source_blue + packed_full - dest_blue) * alpha) >> 8) + dest_blue -
                                 packed_alpha & 0x1F001F;
                         if ((source_pair >> 16) == 0)
-                            *(int *)source_pixel =
+                            *(int *)dest_pixel =
                                 ((blended_blue | (blended_red | blended_green)) & 0xFFFF) | (dest_pair & -65536);
                         else if ((source_pair & 0xFFFF) == 0)
-                            *(int *)source_pixel =
+                            *(int *)dest_pixel =
                                 ((blended_blue | (blended_red | blended_green)) & -65536) | (dest_pair & 0xFFFF);
                         else
-                            *(int *)source_pixel = blended_blue | (blended_red | blended_green);
+                            *(int *)dest_pixel = blended_blue | (blended_red | blended_green);
                     }
-                    source_pixel = source_pixel + 4;
-                    source += 4;
+                    dest_pixel = dest_pixel + 4;
+                    source_pixel += 4;
                 }
                 if (odd_width)
                 {
-                    source_pair = *(unsigned short *)source;
+                    source_pair = *(unsigned short *)source_pixel;
                     if (source_pair)
                     {
-                        dest_pair = *(unsigned short *)source_pixel;
+                        dest_pair = *(unsigned short *)dest_pixel;
                         dest_red = (dest_pair >> 10) & 0x1F;
                         source_red = (source_pair >> 10) & 0x1F;
                         dest_green = (dest_pair >> 5) & 0x1F;
                         source_green = (source_pair >> 5) & 0x1F;
                         dest_blue = dest_pair & 0x1F;
                         source_blue = source_pair & 0x1F;
-                        *(short *)source_pixel =
+                        *(short *)dest_pixel =
                             (short)(((short)((unsigned int)((source_red - dest_red) * alpha) >> 8) + dest_red) << 10) |
                                 (short)(((short)((unsigned int)((source_green - dest_green) * alpha) >> 8) +
                                     dest_green) << 5) |
                                 (short)((unsigned int)((source_blue - dest_blue) * alpha) >> 8) + dest_blue;
                     }
-                    source_pixel = source_pixel + 2;
-                    source += 2;
+                    dest_pixel = dest_pixel + 2;
+                    source_pixel += 2;
                 }
-                source_pixel = source_pixel + dest_skip;
-                source += source_skip;
+                dest_pixel = dest_pixel + dest_skip;
+                source_pixel += source_skip;
             } while (--rows_left > 0);
         }
         if (pixel_format == 565)
@@ -231,17 +231,17 @@ int ExtBlts::AlphaBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface, TDx
             }
             packed_full = 0x400040;
             packed_alpha = alpha / 4 | (alpha / 4 << 16);
-            source_pixel = (char *)dest_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
-            source = (char *)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
+            dest_pixel = (char *)dest_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
+            source_pixel = (char *)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
             do
             {
                 columns_left = width;
                 while (columns_left-- > 0)
                 {
-                    source_pair = *(int *)source;
+                    source_pair = *(int *)source_pixel;
                     if (source_pair)
                     {
-                        dest_pair = *(int *)source_pixel;
+                        dest_pair = *(int *)dest_pixel;
                         dest_red = (dest_pair >> 11) & 0x1F001F;
                         source_red = (source_pair >> 11) & 0x1F001F;
                         dest_green = (dest_pair >> 5) & 0x3F003F;
@@ -258,57 +258,57 @@ int ExtBlts::AlphaBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface, TDx
                             ((unsigned int)((source_blue + packed_full - dest_blue) * alpha) >> 8) + dest_blue -
                                 packed_alpha & 0x1F001F;
                         if ((source_pair >> 16) == 0)
-                            *(int *)source_pixel =
+                            *(int *)dest_pixel =
                                 ((blended_blue | (blended_red | blended_green)) & 0xFFFF) | (dest_pair & -65536);
                         else if ((source_pair & 0xFFFF) == 0)
-                            *(int *)source_pixel =
+                            *(int *)dest_pixel =
                                 ((blended_blue | (blended_red | blended_green)) & -65536) | (dest_pair & 0xFFFF);
                         else
-                            *(int *)source_pixel = blended_blue | (blended_red | blended_green);
+                            *(int *)dest_pixel = blended_blue | (blended_red | blended_green);
                     }
-                    source_pixel = source_pixel + 4;
-                    source += 4;
+                    dest_pixel = dest_pixel + 4;
+                    source_pixel += 4;
                 }
                 if (odd_width)
                 {
-                    source_pair = *(unsigned short *)source;
+                    source_pair = *(unsigned short *)source_pixel;
                     if (source_pair)
                     {
-                        dest_pair = *(unsigned short *)source_pixel;
+                        dest_pair = *(unsigned short *)dest_pixel;
                         dest_red = (dest_pair >> 11) & 0x1F;
                         source_red = (source_pair >> 11) & 0x1F;
                         dest_green = (dest_pair >> 5) & 0x3F;
                         source_green = (source_pair >> 5) & 0x3F;
                         dest_blue = dest_pair & 0x1F;
                         source_blue = source_pair & 0x1F;
-                        *(short *)source_pixel =
+                        *(short *)dest_pixel =
                             (short)(((short)((unsigned int)((source_red - dest_red) * alpha) >> 8) + dest_red) << 11) |
                                 (short)(((short)((unsigned int)((source_green - dest_green) * alpha) >> 8) +
                                     dest_green) << 5) |
                                 (short)((unsigned int)((source_blue - dest_blue) * alpha) >> 8) + dest_blue;
                     }
-                    source_pixel = source_pixel + 2;
-                    source += 2;
+                    dest_pixel = dest_pixel + 2;
+                    source_pixel += 2;
                 }
-                source_pixel = source_pixel + dest_skip;
-                source += source_skip;
+                dest_pixel = dest_pixel + dest_skip;
+                source_pixel += source_skip;
             } while (--rows_left > 0);
         }
         if (pixel_format == 16)
         {
             dest_skip = dest_desc->Pitch - 2 * width;
             source_skip = source_desc->Pitch - 2 * width;
-            source_pixel = (char *)dest_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
-            source = (char *)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
+            dest_pixel = (char *)dest_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
+            source_pixel = (char *)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
             do
             {
                 columns_left = width;
                 while (columns_left-- > 0)
                 {
-                    source_pair = *(unsigned short *)source;
+                    source_pair = *(unsigned short *)source_pixel;
                     if (source_pair)
                     {
-                        dest_pair = *(unsigned short *)source_pixel;
+                        dest_pair = *(unsigned short *)dest_pixel;
                         dest_red = dest_desc->Internal_DDSURFACEDESC2_Ptr->ddpfPixelFormat.dwRBitMask & dest_pair;
                         source_red = source_desc->Internal_DDSURFACEDESC2_Ptr->ddpfPixelFormat.dwRBitMask & source_pair;
                         dest_green = dest_desc->Internal_DDSURFACEDESC2_Ptr->ddpfPixelFormat.dwGBitMask & dest_pair;
@@ -326,30 +326,30 @@ int ExtBlts::AlphaBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface, TDx
                         blended_blue =
                             dest_desc->Internal_DDSURFACEDESC2_Ptr->ddpfPixelFormat.dwBBitMask &
                                 ((unsigned int)((source_blue - dest_blue) * alpha) >> 8) + dest_blue;
-                        *(short *)source_pixel = blended_red | blended_green | (short)blended_blue;
+                        *(short *)dest_pixel = blended_red | blended_green | (short)blended_blue;
                     }
-                    source_pixel = source_pixel + 2;
-                    source += 2;
+                    dest_pixel = dest_pixel + 2;
+                    source_pixel += 2;
                 }
-                source_pixel = source_pixel + dest_skip;
-                source += source_skip;
+                dest_pixel = dest_pixel + dest_skip;
+                source_pixel += source_skip;
             } while (--rows_left > 0);
         }
         if (pixel_format == 24)
         {
             dest_skip = dest_desc->Pitch - 3 * width;
             source_skip = source_desc->Pitch - 3 * width;
-            source_pixel = (char *)dest_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
-            source = (char *)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
+            dest_pixel = (char *)dest_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
+            source_pixel = (char *)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
             do
             {
                 columns_left = width;
                 while (columns_left-- > 0)
                 {
-                    source_pair = *(int *)source;
+                    source_pair = *(int *)source_pixel;
                     if ((source_pair & 0xFFFFFF) != 0)
                     {
-                        dest_pair = *(int *)source_pixel;
+                        dest_pair = *(int *)dest_pixel;
                         dest_red = (dest_pair >> 16) & 0xFF;
                         source_red = (source_pair >> 16) & 0xFF;
                         dest_green = (dest_pair >> 8) & 0xFF;
@@ -360,34 +360,34 @@ int ExtBlts::AlphaBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface, TDx
                             ((((unsigned int)((source_red - dest_red) * alpha) >> 8) + dest_red) << 16) |
                                 ((((unsigned int)((source_green - dest_green) * alpha) >> 8) + dest_green) << 8) |
                                 ((unsigned int)((source_blue - dest_blue) * alpha) >> 8) + dest_blue;
-                        *(unsigned short *)source_pixel = (unsigned short)dest_pair & 0xFFFF;
-                        source_pixel = source_pixel + 2;
-                        *source_pixel = dest_pair >> 16;
-                        source_pixel++;
+                        *(unsigned short *)dest_pixel = (unsigned short)dest_pair & 0xFFFF;
+                        dest_pixel = dest_pixel + 2;
+                        *dest_pixel = dest_pair >> 16;
+                        dest_pixel++;
                     }
                     else
-                        source_pixel = source_pixel + 3;
-                    source += 3;
+                        dest_pixel = dest_pixel + 3;
+                    source_pixel += 3;
                 }
-                source_pixel = source_pixel + dest_skip;
-                source += source_skip;
+                dest_pixel = dest_pixel + dest_skip;
+                source_pixel += source_skip;
             } while (--rows_left > 0);
         }
         if (pixel_format == 32)
         {
             dest_skip = dest_desc->Pitch - 4 * width;
             source_skip = source_desc->Pitch - 4 * width;
-            source_pixel = (char *)dest_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
-            source = (char *)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
+            dest_pixel = (char *)dest_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
+            source_pixel = (char *)source_desc->Internal_DDSURFACEDESC2_Ptr->lpSurface;
             do
             {
                 columns_left = width;
                 while (columns_left-- > 0)
                 {
-                    source_pair = *(int *)source;
+                    source_pair = *(int *)source_pixel;
                     if ((source_pair & 0xFFFFFF) != 0)
                     {
-                        dest_pair = *(int *)source_pixel;
+                        dest_pair = *(int *)dest_pixel;
                         dest_red = dest_pair & 0xFF0000;
                         source_red = source_pair & 0xFF0000;
                         dest_green = dest_pair & 0xFF00;
@@ -398,13 +398,13 @@ int ExtBlts::AlphaBlt(int dest_x, int dest_y, TDx_DrawSurface *dest_surface, TDx
                             (((unsigned int)((source_red - dest_red) * alpha) >> 8) + dest_red & 0xFF0000) |
                                 (((unsigned int)((source_green - dest_green) * alpha) >> 8) + dest_green & 0xFF00) |
                                 ((unsigned int)((source_blue - dest_blue) * alpha) >> 8) + dest_blue;
-                        *(int *)source_pixel = dest_pair;
+                        *(int *)dest_pixel = dest_pair;
                     }
-                    source_pixel = source_pixel + 4;
-                    source += 4;
+                    dest_pixel = dest_pixel + 4;
+                    source_pixel += 4;
                 }
-                source_pixel = source_pixel + dest_skip;
-                source += source_skip;
+                dest_pixel = dest_pixel + dest_skip;
+                source_pixel += source_skip;
             } while (--rows_left > 0);
         }
         dest_surface->Unlock(&dest_rect);

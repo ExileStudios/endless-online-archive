@@ -1413,12 +1413,12 @@ void SpriteGraphics::DrawPreviewPlayers(int group)
     {
         for (i = 0; i < (int)MainForm->players->GetCount(); i++)
         {
-            Player handle = MainForm->players->GetPlayer(i);
-            if (handle.draw_group == group)
+            Player player = MainForm->players->GetPlayer(i);
+            if (player.draw_group == group)
             {
-                player_x = handle.x;
-                int player_y = handle.y;
-                if (handle.direction >= FacingDirection_Up)
+                player_x = player.x;
+                int player_y = player.y;
+                if (player.direction >= FacingDirection_Up)
                 {
                     blt_fx->FX = 2;
                     is_mirrored = true;
@@ -1432,16 +1432,16 @@ void SpriteGraphics::DrawPreviewPlayers(int group)
                 frame_rect.right = player_x + 34;
                 frame_rect.top = player_y - 18;
                 frame_rect.bottom = player_y + 66;
-                if (handle.direction > FacingDirection_Left)
+                if (player.direction > FacingDirection_Left)
                 {
                     frame_rect.left += 18;
                     frame_rect.right += 18;
                 }
-                if ((handle.direction == FacingDirection_Down) || handle.direction == FacingDirection_Right)
-                    BlitFrame(frame_rect, handle.resources->front_sheet, handle.resources->GetFrameRect(0),
+                if ((player.direction == FacingDirection_Down) || player.direction == FacingDirection_Right)
+                    BlitFrame(frame_rect, player.resources->front_sheet, player.resources->GetFrameRect(0),
                         false, true);
                 else
-                    BlitFrame(frame_rect, handle.resources->back_sheet, handle.resources->GetFrameRect(0), false, true);
+                    BlitFrame(frame_rect, player.resources->back_sheet, player.resources->GetFrameRect(0), false, true);
             }
         }
     }
@@ -1650,12 +1650,12 @@ void SpriteGraphics::DrawNameLabel()
         {
             for (k = 0; k < (int)MainForm->map_items->GetCount(); k++)
             {
-                MapItem handle = MainForm->map_items->GetItem(k);
-                if (handle.label_shown)
+                MapItem map_item = MainForm->map_items->GetItem(k);
+                if (map_item.label_shown)
                 {
-                    int item_label_x = 32 * handle.x - 32 * handle.y + MainForm->map->GetScrollOffsetX() + 306 -
+                    int item_label_x = 32 * map_item.x - 32 * map_item.y + MainForm->map->GetScrollOffsetX() + 306 -
                         (MainForm->gfx->hover_label->text_width - 4) / 2;
-                    int item_label_y = 16 * handle.x + 16 * handle.y + MainForm->map->GetScrollOffsetY() + 135 -
+                    int item_label_y = 16 * map_item.x + 16 * map_item.y + MainForm->map->GetScrollOffsetY() + 135 -
                         MainForm->gfx->hover_label->text_height;
                     item_label_x += MainForm->animation->interface_controller->shake_offset;
                     MainForm->gfx->game->BlitClipped(item_label_x, item_label_y, MainForm->gfx->hover_label->surface,
@@ -1806,7 +1806,7 @@ void SpriteGraphics::FreeEmoteBuffer()
 void SpriteGraphics::DrawLayerToEmoteBuffer(int x_offset, int y_offset, int library, int resource_id)
 {
     HDC dc;
-    HDC CompatibleDC;
+    HDC compatible_dc;
     if (emote_buffer_created)
     {
         MainForm->resource_bitmap->Width = 0;
@@ -1834,14 +1834,14 @@ void SpriteGraphics::DrawLayerToEmoteBuffer(int x_offset, int y_offset, int libr
         }
         else
         {
-            CompatibleDC = CreateCompatibleDC(0);
-            SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle);
+            compatible_dc = CreateCompatibleDC(0);
+            SelectObject(compatible_dc, MainForm->resource_bitmap->Handle);
             if (emote_buffer->surface->GetDC(&dc))
             {
                 try
                 {
                     TransparentBlt(dc, 0 - x_offset, 0 - y_offset, MainForm->resource_bitmap->Width,
-                        MainForm->resource_bitmap->Height, CompatibleDC, 0, 0, MainForm->resource_bitmap->Width,
+                        MainForm->resource_bitmap->Height, compatible_dc, 0, 0, MainForm->resource_bitmap->Width,
                         MainForm->resource_bitmap->Height, 0);
                 }
                 catch (Exception &)
@@ -1849,7 +1849,7 @@ void SpriteGraphics::DrawLayerToEmoteBuffer(int x_offset, int y_offset, int libr
                 }
                 emote_buffer->surface->ReleaseDC(dc);
             }
-            DeleteDC(CompatibleDC);
+            DeleteDC(compatible_dc);
         }
     }
 }
@@ -1888,14 +1888,14 @@ void SpriteGraphics::DrawLayerToEmoteBufferPixelKeyed(int x_offset, int y_offset
         }
         else
         {
-            HDC CompatibleDC = CreateCompatibleDC(0);
-            SelectObject(CompatibleDC, MainForm->resource_bitmap->Handle);
+            HDC compatible_dc = CreateCompatibleDC(0);
+            SelectObject(compatible_dc, MainForm->resource_bitmap->Handle);
             if (emote_buffer->surface->GetDC(&dc))
             {
                 try
                 {
                     TransparentBlt(dc, 0 - x_offset, 0 - y_offset, MainForm->resource_bitmap->Width,
-                        MainForm->resource_bitmap->Height, CompatibleDC, 0, 0, MainForm->resource_bitmap->Width,
+                        MainForm->resource_bitmap->Height, compatible_dc, 0, 0, MainForm->resource_bitmap->Width,
                         MainForm->resource_bitmap->Height, RGB(key_red, key_green, key_blue));
                 }
                 catch (Exception &)
@@ -1903,7 +1903,7 @@ void SpriteGraphics::DrawLayerToEmoteBufferPixelKeyed(int x_offset, int y_offset
                 }
                 emote_buffer->surface->ReleaseDC(dc);
             }
-            DeleteDC(CompatibleDC);
+            DeleteDC(compatible_dc);
         }
     }
 }

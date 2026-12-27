@@ -209,10 +209,10 @@ void Notification::Draw()
                         mark_x = mark_x + 7;
                     MainForm->gfx->game->BlitClippedAlpha(icon_x + mark_x, mark_y + icon_pos,
                         MainForm->gfx->interface_graphics->hud_icons,
-                        MainForm->gfx->interface_graphics->GetInventoryWideButtonRect(STATUS_MARK_BACKING), 150);
+                        MainForm->gfx->interface_graphics->GetStatusMarkRect(STATUS_MARK_BACKING), 150);
                     MainForm->OffscreenSurface->BltFast(icon_x + mark_x + 9, mark_y + icon_pos + 8,
                         MainForm->gfx->interface_graphics->hud_icons,
-                        &MainForm->gfx->interface_graphics->GetInventoryWideButtonRect(status),
+                        &MainForm->gfx->interface_graphics->GetStatusMarkRect(status),
                         DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
                 }
                 if (amount_text.Length() > 0)
@@ -238,10 +238,10 @@ void Notification::Draw()
                     spell_mark_y = 19;
                     MainForm->gfx->game->BlitClippedAlpha(icon_pos + spell_mark_x, icon_y + spell_mark_y,
                         MainForm->gfx->interface_graphics->hud_icons,
-                        MainForm->gfx->interface_graphics->GetInventoryWideButtonRect(STATUS_MARK_BACKING), 150);
+                        MainForm->gfx->interface_graphics->GetStatusMarkRect(STATUS_MARK_BACKING), 150);
                     MainForm->OffscreenSurface->BltFast(icon_pos + spell_mark_x + 9, icon_y + spell_mark_y + 8,
                         MainForm->gfx->interface_graphics->hud_icons,
-                        &MainForm->gfx->interface_graphics->GetInventoryWideButtonRect(status),
+                        &MainForm->gfx->interface_graphics->GetStatusMarkRect(status),
                         DDBLTFAST_SRCCOLORKEY | DDBLTFAST_WAIT);
                 }
             }
